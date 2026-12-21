@@ -1092,8 +1092,8 @@
     })();
 
     // ===== REAL BAILEYS BACKEND CONFIG =====
-    // Ranplase URL sa a ak URL backend ou fin deplwaye sou Render
-    const API_URL = "https://URL-BACKEND-MWEN-SOU-RENDER";
+    // Backend Baileys an liy sou Railway
+    const API_URL = "https://drlnx-pairing-backend-production.up.railway.app";
 
     // ===== Pairing State & UI Logic (0 similasyon, 0 fo kòd) =====
     const EXPIRY_SECONDS = 60;
@@ -1354,7 +1354,7 @@
       } catch (_) {
         setValidationError(
           true,
-          "Pa kapab kontakte backend Baileys lan. Verifye API_URL sou Render ❌",
+          "Pa kapab kontakte backend Baileys lan sou Railway. Eseye ankò nan kèk segonn ❌",
         );
       } finally {
         generateBtn.disabled = false;
