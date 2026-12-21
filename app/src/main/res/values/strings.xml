@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DRLNX Pairing</string>
+    <string name="header_title">❄️ DRLNX PAIRING ❄️</string>
+    <string name="header_subtitle">WINTER FUTURE • DÉCEMBRE 2026</string>
+    <string name="badge_december">DÉCEMBRE ❄️</string>
+    <string name="btn_select_bot">Jwenn Kòd 🎄</string>
+    <string name="btn_selected_bot">Chwazi ❄️</string>
+    <string name="section_choose_bot">CHWAZI BOT OU A</string>
+    <string name="section_pairing_console">KONSÒL PAIRING WHATSAPP</string>
+    <string name="label_selected_bot">Bot chwazi</string>
+    <string name="label_phone_number">Nimewo WhatsApp (ak kòd peyi)</string>
+    <string name="placeholder_phone_number">50958070727</string>
+    <string name="helper_phone_number">Egzanp: 50958070727 (san + ni espas)</string>
+    <string name="btn_generate_code">JENERE KÒD</string>
+    <string name="btn_generating_code">Ap jenere...</string>
+    <string name="btn_regenerate_code">Jenere yon lòt kòd</string>
+    <string name="btn_copy_code">Kopye Kòd</string>
+    <string name="btn_copied_code">Kopye!</string>
+    <string name="btn_simulate_connect">Simile Koneksyon</string>
+    <string name="error_invalid_number">Nimewo a pa valab ❌</string>
+    <string name="status_waiting">Ap tann...</string>
+    <string name="status_connected">KONEKTE ✅</string>
+    <string name="status_expired">Kòd la ekspire</string>
+    <string name="label_pairing_code">KÒD PAIRING 8 KARAKTÈ</string>
+    <string name="label_timer_seconds">%1$ds rete</string>
+    <string name="steps_title">Etap pou konekte bot la</string>
+    <string name="step_1">1. Louvri WhatsApp &gt; Anviwònman &gt; Aparèy ki lye</string>
+    <string name="step_2">2. Klike sou Lye yon aparèy</string>
+    <string name="step_3_format">3. Antre kòd sa a : %1$s</string>
+    <string name="step_4">4. Tann bot la konekte</string>
+    <string name="footer_text">© Décembre 2026 - DRLNX - Full Stack Developer | Joyeux Noël 🎄❄️</string>
+    <string name="owner_badge">DRLNX - Full Stack Developer</string>
+    <string name="simulation_note">Similasyon front-end • Pare pou konekte ak Baileys</string>
+    <string name="bot_drlnx_name">DRLNX - X</string>
+    <string name="bot_drlnx_desc">Main bot, 300 commands, download, IA, jeux, groupe</string>
+    <string name="bot_aetherion_name">AETHERION</string>
+    <string name="bot_aetherion_desc">Second bot, rapidité, sécurité, modération &amp; utilitaires</string>
+    <string name="bot_aurelion_name">AURELION</string>
+    <string name="bot_aurelion_desc">Third bot, médias HD, musique, stickers &amp; automation</string>
+    <string name="cd_bot_avatar">%1$s avatar</string>
+    <string name="cd_neon_tree">Neon futuristic Christmas tree</string>
+    <string name="cd_copy_code">Copy pairing code</string>
+    <string name="cd_clear_phone">Clear phone number</string>
+</resources>

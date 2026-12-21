@@ -1,0 +1,6 @@
+{
+  "name": "DRLNX Pairing",
+  "description": "Futuristic Winter December 2026 WhatsApp bot pairing hub for DRLNX - X, AETHERION, and AURELION.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
