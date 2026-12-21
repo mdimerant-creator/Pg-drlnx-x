@@ -334,6 +334,7 @@ app.get("/", (_req, res) => {
       "POST /api/pairing",
       "POST /pairing",
       "POST /api/verify-premium",
+      "GET /status",
       "GET /api/status?bot=...&number=...",
     ],
   });
@@ -454,6 +455,23 @@ async function handlePairingRequest(req, res) {
 
 app.post("/api/pairing", handlePairingRequest);
 app.post("/pairing", handlePairingRequest);
+
+// Real live connected session counts per bot
+app.get("/status", (_req, res) => {
+  const counts = {
+    aetherion: 0,
+    aurelion: 0,
+    nexus: 0,
+    kryptix: 0,
+    darlensv8: 0,
+  };
+  for (const entry of sessions.values()) {
+    if (entry.connected && Object.prototype.hasOwnProperty.call(counts, entry.botKey)) {
+      counts[entry.botKey] += 1;
+    }
+  }
+  return res.json(counts);
+});
 
 // Live connection status endpoint
 app.get("/api/status", (req, res) => {

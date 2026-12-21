@@ -1360,6 +1360,160 @@
         flex-direction: column;
       }
     }
+
+    /* Live Online Count Badge under each bot name */
+    .online-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+    .online-count.is-offline {
+      color: #9CA3AF;
+      border-color: rgba(156, 163, 175, 0.35);
+    }
+    .online-count.pulse-update {
+      transform: scale(1.06);
+      border-color: rgba(0, 255, 136, 0.55);
+    }
+
+    /* Top-right Language Switcher with special click effects */
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 12px;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      position: relative;
+      overflow: visible;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1.4px solid rgba(255, 255, 255, 0.24);
+      background: rgba(11, 20, 53, 0.68);
+      color: #E2E8F0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.25s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease,
+                  color 0.25s ease;
+    }
+    .lang-btn-inner {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+    }
+    .lang-btn-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .lang-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      border-color: rgba(255, 215, 0, 0.68);
+      box-shadow: 0 6px 18px rgba(255, 215, 0, 0.25);
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #FEF08A 0%, #FACC15 48%, #D97706 100%);
+      border-color: #FEF9C3;
+      color: #110B02;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 4px 14px rgba(217, 119, 6, 0.45);
+    }
+    /* Special press effect: pop + 3D tilt + golden shockwave + flash sweep + sparkles */
+    .lang-btn.lang-burst {
+      animation: langPopBurst 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes langPopBurst {
+      0%   { transform: scale(0.88) rotate(-4deg); }
+      35%  { transform: scale(1.16) rotate(3deg); }
+      65%  { transform: scale(0.97) rotate(-1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .lang-btn.lang-burst .lang-btn-clip::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.92), transparent);
+      transform: skewX(-24deg);
+      animation: langFlashSweep 0.48s ease-out forwards;
+    }
+    @keyframes langFlashSweep {
+      to { left: 155%; }
+    }
+    .lang-ring {
+      position: absolute;
+      inset: -2px;
+      border-radius: 16px;
+      border: 2.5px solid #FDE047;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+      pointer-events: none;
+      z-index: 0;
+      animation: langShockwave 0.55s ease-out forwards;
+    }
+    @keyframes langShockwave {
+      0% { transform: scale(0.95); opacity: 0.95; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .lang-spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FEF08A;
+      box-shadow: 0 0 8px #FACC15, 0 0 14px #FFFFFF;
+      pointer-events: none;
+      z-index: 4;
+      animation: langSparkFly 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes langSparkFly {
+      0% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.2); opacity: 0; }
+    }
+    .i18n-flash {
+      animation: i18nFadeSlide 0.32s ease;
+    }
+    @keyframes i18nFadeSlide {
+      0% { opacity: 0.35; transform: translateY(3px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -1391,11 +1545,27 @@
       <circle class="bulb-glow" cx="940" cy="19" r="5.5" fill="#FF2D55" />
     </svg>
 
+    <!-- Top-right Language Switcher -->
+    <nav class="lang-bar" aria-label="Language switcher">
+      <button class="lang-btn active" type="button" data-lang="ht" aria-pressed="true">
+        <span class="lang-btn-clip"></span>
+        <span class="lang-btn-inner">🇭🇹 HT</span>
+      </button>
+      <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false">
+        <span class="lang-btn-clip"></span>
+        <span class="lang-btn-inner">🇫🇷 FR</span>
+      </button>
+      <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">
+        <span class="lang-btn-clip"></span>
+        <span class="lang-btn-inner">🇺🇸 EN</span>
+      </button>
+    </nav>
+
     <!-- Header -->
     <header class="header-card">
       <div class="header-center">
         <h1 class="header-title">❄️ DRLNX PAIRING ❄️</h1>
-        <p class="header-subtitle">WINTER FUTURE • DÉCEMBRE 2026</p>
+        <p class="header-subtitle" data-i18n="headerSubtitle">Konekte bot ou a nan 10 segond</p>
         <span class="owner-pill">DRLNX - Full Stack Developer</span>
       </div>
 
@@ -1419,7 +1589,7 @@
     </header>
 
     <!-- Bot Selection -->
-    <h2 class="section-heading">CHWAZI BOT OU A</h2>
+    <h2 class="section-heading" data-i18n="sectionTitle">Chwazi Bot Ou</h2>
     <section class="bots-grid" id="bots-grid">
       <article class="bot-card theme-aetherion selected" data-bot-id="aetherion" data-bot-name="AETHERION">
         <div>
@@ -1433,7 +1603,8 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">AETHERION</h3>
-              <p class="bot-desc">17 gwoup, 300 commands : anime, dl, ia, jeux, groupe, outils, infos, musique, économie</p>
+              <div class="online-count" id="count-aetherion">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descAetherion">17 gwoup, 300 commands : anime, dl, ia, jeux, groupe, outils, infos, musique, économie</p>
             </div>
           </div>
         </div>
@@ -1442,8 +1613,8 @@
             <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou AETHERION" />
             <div class="card-inline-msg" aria-live="polite"></div>
             <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button">JWENN KÒD</button>
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
             </div>
           </div>
           <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
@@ -1452,7 +1623,7 @@
               <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
             </svg>
             <div class="glass-shards"></div>
-            <div class="glass-label"><span>❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
           </div>
         </div>
       </article>
@@ -1469,7 +1640,8 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">AURELION</h3>
-              <p class="bot-desc">10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities</p>
+              <div class="online-count" id="count-aurelion">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descAurelion">10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities</p>
             </div>
           </div>
         </div>
@@ -1478,8 +1650,8 @@
             <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou AURELION" />
             <div class="card-inline-msg" aria-live="polite"></div>
             <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button">JWENN KÒD</button>
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
             </div>
           </div>
           <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
@@ -1488,7 +1660,7 @@
               <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
             </svg>
             <div class="glass-shards"></div>
-            <div class="glass-label"><span>❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
           </div>
         </div>
       </article>
@@ -1505,7 +1677,8 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">NEXUS-X-ULTIMATE</h3>
-              <p class="bot-desc">Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto</p>
+              <div class="online-count" id="count-nexus">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descNexus">Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto</p>
             </div>
           </div>
         </div>
@@ -1514,8 +1687,8 @@
             <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou NEXUS-X-ULTIMATE" />
             <div class="card-inline-msg" aria-live="polite"></div>
             <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button">JWENN KÒD</button>
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
             </div>
           </div>
           <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
@@ -1524,7 +1697,7 @@
               <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
             </svg>
             <div class="glass-shards"></div>
-            <div class="glass-label"><span>❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
           </div>
         </div>
       </article>
@@ -1541,7 +1714,8 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">KRYPTIX-MD</h3>
-              <p class="bot-desc">Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping &amp; .menu</p>
+              <div class="online-count" id="count-kryptix">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descKryptix">Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping &amp; .menu</p>
             </div>
           </div>
         </div>
@@ -1550,8 +1724,8 @@
             <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou KRYPTIX-MD" />
             <div class="card-inline-msg" aria-live="polite"></div>
             <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button">JWENN KÒD</button>
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
             </div>
           </div>
           <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
@@ -1560,7 +1734,7 @@
               <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
             </svg>
             <div class="glass-shards"></div>
-            <div class="glass-label"><span>❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
           </div>
         </div>
       </article>
@@ -1578,7 +1752,8 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">👑 DARLENS-BOT-V8 - PREMIUM</h3>
-              <p class="bot-desc">Luxury Gold Edition : 300+ kòmand, 13 meni, jwèt, gwoup, AI, downloader &amp; baj 👑 VIP</p>
+              <div class="online-count" id="count-darlensv8">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descDarlensv8">Luxury Gold Edition : 300+ kòmand, 13 meni, jwèt, gwoup, AI, downloader &amp; baj 👑 VIP</p>
             </div>
           </div>
         </div>
@@ -1587,15 +1762,15 @@
             <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou DARLENS-BOT-V8" />
             <div class="card-inline-msg" aria-live="polite"></div>
             <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button">JWENN KÒD</button>
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
             </div>
           </div>
           <div class="premium-lock-overlay" id="darlensv8-lock-overlay">
             <div class="glass-shards"></div>
             <div class="premium-lock-title">
               <span class="premium-lock-icon" id="darlensv8-lock-icon">🔒</span>
-              <span>PREMIUM V8 FÈMEN</span>
+              <span data-i18n="premiumLockedTitle">PREMIUM V8 FÈMEN</span>
             </div>
             <div class="premium-lock-row">
               <input
@@ -1604,9 +1779,10 @@
                 type="password"
                 autocomplete="off"
                 placeholder="ANTRE KÒD PREMIUM V8"
+                data-i18n-placeholder="enterPremium"
                 aria-label="ANTRE KÒD PREMIUM V8"
               />
-              <button class="premium-unlock-btn" id="darlensv8-unlock-btn" type="button">DEBLOKE 🔓</button>
+              <button class="premium-unlock-btn" id="darlensv8-unlock-btn" type="button" data-i18n="unlock">DEBLOKE 🔓</button>
             </div>
             <div class="premium-error-msg" id="darlensv8-error-msg" aria-live="polite"></div>
           </div>
@@ -1618,7 +1794,7 @@
     <section class="console-card" id="pairing-console">
       <div class="console-header">
         <div>
-          <div class="console-kicker">KONSÒL PAIRING WHATSAPP</div>
+          <div class="console-kicker" data-i18n="consoleKicker">KONSÒL PAIRING WHATSAPP</div>
           <div class="selected-bot-label" id="selected-bot-label">Bot chwazi: AETHERION</div>
         </div>
         <div class="key-icon-circle" aria-hidden="true">
@@ -1631,7 +1807,7 @@
       </div>
 
       <div class="input-header">
-        <label class="input-label" for="phone-input">Nimewo WhatsApp (ak kòd peyi)</label>
+        <label class="input-label" for="phone-input" data-i18n="enterNumber">ANTRÈ NIMEWO W</label>
         <button class="example-chip" id="fill-example-btn" type="button">50958070727</button>
       </div>
 
@@ -1648,20 +1824,20 @@
         <button class="clear-btn" id="clear-btn" type="button" aria-label="Clear phone number">&times;</button>
       </div>
 
-      <p class="helper-text" id="helper-text">Egzanp: 50958070727 (san + ni espas)</p>
-      <p class="error-text" id="error-text">Nimewo a pa valab ❌</p>
+      <p class="helper-text" id="helper-text" data-i18n="phoneHelper">Mete nimewo w, jenere kòd la</p>
+      <p class="error-text" id="error-text" data-i18n="invalidNumber">Nimewo a pa valab ❌</p>
 
       <button class="generate-btn" id="generate-btn" type="button">
-        <span>JENERE KÒD</span>
+        <span data-i18n="generate">JENERE KÒD</span>
       </button>
 
       <!-- Pairing Code Result -->
       <div class="code-panel" id="code-panel">
         <div class="code-top">
-          <span class="code-label">KÒD PAIRING 8 KARAKTÈ</span>
+          <span class="code-label" data-i18n="codeLabel8">KÒD PAIRING 8 KARAKTÈ</span>
           <span class="status-badge" id="status-badge">
             <span class="pulse-dot" id="pulse-dot"></span>
-            <span id="status-text">Ap tann...</span>
+            <span id="status-text" data-i18n="waiting">Ap tann...</span>
           </span>
         </div>
 
@@ -1675,24 +1851,24 @@
         </div>
 
         <div class="code-actions" id="waiting-actions">
-          <button class="action-btn copy-btn" id="copy-btn" type="button">Kopye Kòd</button>
+          <button class="action-btn copy-btn" id="copy-btn" type="button" data-i18n="copyCode">Kopye Kòd</button>
         </div>
 
-        <button class="regen-btn" id="regen-btn" type="button" style="display: none;">
+        <button class="regen-btn" id="regen-btn" type="button" style="display: none;" data-i18n="regenCode">
           Jenere yon lòt kòd
         </button>
       </div>
 
-      <!-- Creole Steps -->
+      <!-- Steps -->
       <div class="steps-card">
-        <div class="steps-title">Etap pou konekte bot la</div>
-        <div class="step-line">1. Louvri WhatsApp &gt; Anviwònman &gt; Aparèy ki lye</div>
-        <div class="step-line">2. Klike sou Lye yon aparèy</div>
+        <div class="steps-title" data-i18n="stepsTitle">Etap pou konekte bot la</div>
+        <div class="step-line" data-i18n="step1">1. Louvri WhatsApp &gt; Anviwònman &gt; Aparèy ki lye</div>
+        <div class="step-line" data-i18n="step2">2. Klike sou Lye yon aparèy</div>
         <div class="step-line highlight" id="step-code-line">3. Antre kòd sa a : XXXX-XXXX</div>
-        <div class="step-line">4. Tann bot la konekte</div>
+        <div class="step-line" data-i18n="step4">4. Tann bot la konekte</div>
       </div>
 
-      <p class="sim-note">Koneksyon vre ak WhatsApp via Baileys • Sesyon sove otomatikman</p>
+      <p class="sim-note" data-i18n="simNote">Koneksyon vre ak WhatsApp via Baileys • Sesyon sove otomatikman</p>
     </section>
 
     <footer class="footer">
@@ -1754,6 +1930,285 @@
       draw();
     })();
 
+    // ===== Translations (HT default / FR / EN) =====
+    const translations = {
+      ht: {
+        headerSubtitle: "Konekte bot ou a nan 10 segond",
+        sectionTitle: "Chwazi Bot Ou",
+        enterNumber: "ANTRÈ NIMEWO W",
+        generate: "JENERE KÒD",
+        getCode: "JWENN KÒD",
+        connected: "KONEKTE",
+        onlineWord: "konekte",
+        enterPremium: "ANTRÈ KÒD PREMIUM V8",
+        unlock: "DEBLOKE 🔓",
+        wrongCode: "KÒD PREMIUM PA BON",
+        contactDarlens: "Kontakte Darlens pou jwenn kòd la",
+        premiumUnlocked: "PREMIUM DEBLOKE",
+        premiumLockedTitle: "PREMIUM V8 FÈMEN",
+        tapGlass: "❄️ PEZE GLAS LA POU KASE L ❄️",
+        consoleKicker: "KONSÒL PAIRING WHATSAPP",
+        selectedBotPrefix: "Bot chwazi",
+        phoneHelper: "Mete nimewo w, jenere kòd la",
+        invalidNumber: "Nimewo a pa valab ❌",
+        generating: "AP JENERE",
+        codeFound: "✓ KÒD JWENN !",
+        noCodeYet: "Pa gen kòd ankò — peze JENERE KÒD dabò.",
+        codeLabel8: "KÒD PAIRING 8 KARAKTÈ",
+        waiting: "Ap tann...",
+        reconnecting: "Ap rekonekte...",
+        expired: "Kòd la ekspire",
+        leftSuffix: "rete",
+        copyCode: "Kopye Kòd",
+        copied: "Kopye!",
+        regenCode: "Jenere yon lòt kòd",
+        stepsTitle: "Etap pou konekte bot la",
+        step1: "1. Louvri WhatsApp > Anviwònman > Aparèy ki lye",
+        step2: "2. Klike sou Lye yon aparèy",
+        step3Prefix: "3. Antre kòd sa a :",
+        step4: "4. Tann bot la konekte",
+        simNote: "Koneksyon vre ak WhatsApp via Baileys • Sesyon sove otomatikman",
+        descAetherion: "17 gwoup, 300 commands : anime, dl, ia, jeux, groupe, outils, infos, musique, économie",
+        descAurelion: "10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities",
+        descNexus: "Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto",
+        descKryptix: "Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping & .menu",
+        descDarlensv8: "Luxury Gold Edition : 300+ kòmand, 13 meni, jwèt, gwoup, AI, downloader & baj 👑 VIP",
+      },
+      fr: {
+        headerSubtitle: "Connectez votre bot en 10 secondes",
+        sectionTitle: "Choisissez Votre Bot",
+        enterNumber: "ENTREZ VOTRE NUMÉRO",
+        generate: "GÉNÉRER LE CODE",
+        getCode: "OBTENIR LE CODE",
+        connected: "CONNECTÉ",
+        onlineWord: "connecté",
+        enterPremium: "ENTREZ LE CODE PREMIUM V8",
+        unlock: "DÉBLOQUER 🔓",
+        wrongCode: "CODE PREMIUM INCORRECT",
+        contactDarlens: "Contactez Darlens pour obtenir le code",
+        premiumUnlocked: "PREMIUM DÉBLOQUÉ",
+        premiumLockedTitle: "PREMIUM V8 VERROUILLÉ",
+        tapGlass: "❄️ APPUYEZ SUR LA GLACE POUR LA CASSER ❄️",
+        consoleKicker: "CONSOLE PAIRING WHATSAPP",
+        selectedBotPrefix: "Bot choisi",
+        phoneHelper: "Entrez votre numéro, générez le code",
+        invalidNumber: "Numéro invalide ❌",
+        generating: "GÉNÉRATION",
+        codeFound: "✓ CODE TROUVÉ !",
+        noCodeYet: "Pas encore de code — cliquez sur GÉNÉRER LE CODE d'abord.",
+        codeLabel8: "CODE PAIRING 8 CARACTÈRES",
+        waiting: "En attente...",
+        reconnecting: "Reconnexion...",
+        expired: "Code expiré",
+        leftSuffix: "restant",
+        copyCode: "Copier le code",
+        copied: "Copié!",
+        regenCode: "Générer un autre code",
+        stepsTitle: "Étapes pour connecter le bot",
+        step1: "1. Ouvrez WhatsApp > Paramètres > Appareils connectés",
+        step2: "2. Cliquez sur Connecter un appareil",
+        step3Prefix: "3. Entrez ce code :",
+        step4: "4. Attendez que le bot se connecte",
+        simNote: "Connexion réelle WhatsApp via Baileys • Session sauvegardée automatiquement",
+        descAetherion: "17 groupes, 300 commandes : anime, dl, ia, jeux, groupe, outils, infos, musique, économie",
+        descAurelion: "10 catégories, 100 commandes : Free Fire, IA, médias, téléchargement, groupe, jeux, outils",
+        descNexus: "Système néon violet/bleu : cartes IA, analytics, antilink, .stickercr, .menu avec photo",
+        descKryptix: "Cyber bot vert matrix : 17 catégories, téléchargeur 4 étapes, anime HD, purgeall, .ping & .menu",
+        descDarlensv8: "Édition Or Luxe : 300+ commandes, 13 menus, jeux, groupe, IA, téléchargement & badge 👑 VIP",
+      },
+      en: {
+        headerSubtitle: "Connect your bot in 10 seconds",
+        sectionTitle: "Choose Your Bot",
+        enterNumber: "ENTER YOUR NUMBER",
+        generate: "GENERATE CODE",
+        getCode: "GET CODE",
+        connected: "CONNECTED",
+        onlineWord: "online",
+        enterPremium: "ENTER PREMIUM V8 CODE",
+        unlock: "UNLOCK 🔓",
+        wrongCode: "WRONG PREMIUM CODE",
+        contactDarlens: "Contact Darlens to get the code",
+        premiumUnlocked: "PREMIUM UNLOCKED",
+        premiumLockedTitle: "PREMIUM V8 LOCKED",
+        tapGlass: "❄️ TAP THE GLASS TO BREAK IT ❄️",
+        consoleKicker: "WHATSAPP PAIRING CONSOLE",
+        selectedBotPrefix: "Selected bot",
+        phoneHelper: "Enter your number, generate the code",
+        invalidNumber: "Invalid number ❌",
+        generating: "GENERATING",
+        codeFound: "✓ CODE FOUND !",
+        noCodeYet: "No code yet — press GENERATE CODE first.",
+        codeLabel8: "8-CHARACTER PAIRING CODE",
+        waiting: "Waiting...",
+        reconnecting: "Reconnecting...",
+        expired: "Code expired",
+        leftSuffix: "left",
+        copyCode: "Copy Code",
+        copied: "Copied!",
+        regenCode: "Generate another code",
+        stepsTitle: "Steps to connect the bot",
+        step1: "1. Open WhatsApp > Settings > Linked Devices",
+        step2: "2. Tap Link a Device",
+        step3Prefix: "3. Enter this code :",
+        step4: "4. Wait for the bot to connect",
+        simNote: "Real WhatsApp connection via Baileys • Session saved automatically",
+        descAetherion: "17 groups, 300 commands: anime, dl, ai, games, group, tools, info, music, economy",
+        descAurelion: "10 categories, 100 commands: Free Fire, AI, media, downloader, group, games, utilities",
+        descNexus: "Neon violet/blue system: AI cards, analytics, antilink, .stickercr, .menu with photo",
+        descKryptix: "Matrix green cyber bot: 17 categories, 4-step downloader, HD anime, purgeall, .ping & .menu",
+        descDarlensv8: "Luxury Gold Edition: 300+ commands, 13 menus, games, group, AI, downloader & 👑 VIP badge",
+      },
+    };
+
+    const ONLINE_BOT_IDS = ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8"];
+    const lastOnlineCounts = {};
+    let currentLang = "ht";
+
+    function t(key) {
+      const pack = translations[currentLang] || translations.ht;
+      return pack[key] || translations.ht[key] || key;
+    }
+
+    function getPremiumErrText() {
+      return `❌ ${t("wrongCode")} - ${t("contactDarlens")}`;
+    }
+
+    function renderOnlineBadge(botId, count, pulse = false) {
+      const el = document.getElementById(`count-${botId}`);
+      if (!el) return;
+      if (typeof count === "number" && Number.isFinite(count)) {
+        lastOnlineCounts[botId] = Math.max(0, Math.floor(count));
+      }
+      const val = lastOnlineCounts[botId];
+      if (typeof val !== "number") {
+        el.classList.remove("is-offline");
+        el.textContent = `🟢 ... ${t("onlineWord")}`;
+        return;
+      }
+      if (val <= 0) {
+        el.classList.add("is-offline");
+        el.textContent = `🔴 0 ${t("onlineWord")}`;
+      } else {
+        el.classList.remove("is-offline");
+        el.textContent = `🟢 ${val} ${t("onlineWord")}`;
+      }
+      if (pulse) {
+        el.classList.remove("pulse-update");
+        void el.offsetWidth;
+        el.classList.add("pulse-update");
+        setTimeout(() => el.classList.remove("pulse-update"), 500);
+      }
+    }
+
+    async function fetchOnlineCounts() {
+      try {
+        const res = await fetch(`${API_URL}/status`, { method: "GET" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== "object") return;
+        ONLINE_BOT_IDS.forEach((botId) => {
+          if (typeof data[botId] === "number" && Number.isFinite(data[botId])) {
+            const changed = lastOnlineCounts[botId] !== data[botId];
+            renderOnlineBadge(botId, data[botId], changed);
+          }
+        });
+      } catch (_) {
+        // Keep last known counts (or "... konekte") if API doesn't respond
+      }
+    }
+
+    function triggerLangButtonEffect(btn) {
+      if (!btn) return;
+      btn.classList.remove("lang-burst");
+      void btn.offsetWidth;
+      btn.classList.add("lang-burst");
+
+      const ring = document.createElement("span");
+      ring.className = "lang-ring";
+      btn.appendChild(ring);
+      setTimeout(() => ring.remove(), 580);
+
+      for (let i = 0; i < 6; i++) {
+        const spark = document.createElement("span");
+        spark.className = "lang-spark";
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+        const dist = 26 + Math.random() * 16;
+        spark.style.setProperty("--sx", `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty("--sy", `${Math.sin(angle) * dist}px`);
+        btn.appendChild(spark);
+        setTimeout(() => spark.remove(), 580);
+      }
+    }
+
+    function setLang(lang, withEffect = false, clickedBtn = null) {
+      const safeLang = translations[lang] ? lang : "ht";
+      currentLang = safeLang;
+      document.documentElement.lang = safeLang;
+      try {
+        localStorage.setItem("site_lang", safeLang);
+      } catch (_) {}
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const isActive = btn.dataset.lang === safeLang;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+      if (withEffect && clickedBtn) triggerLangButtonEffect(clickedBtn);
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key && translations[safeLang][key] !== undefined) {
+          el.textContent = translations[safeLang][key];
+          if (withEffect) {
+            el.classList.remove("i18n-flash");
+            void el.offsetWidth;
+            el.classList.add("i18n-flash");
+          }
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key && translations[safeLang][key] !== undefined) {
+          el.setAttribute("placeholder", translations[safeLang][key]);
+          el.setAttribute("aria-label", translations[safeLang][key]);
+        }
+      });
+
+      document.querySelectorAll(".bot-card").forEach((card) => {
+        const genBtn = card.querySelector(".btn-generate");
+        const getBtn = card.querySelector(".btn-get");
+        if (genBtn) genBtn.dataset.defaultLabel = t("generate");
+        if (getBtn) getBtn.dataset.defaultLabel = t("getCode");
+      });
+
+      const lbl = document.getElementById("selected-bot-label");
+      if (lbl && typeof selectedBotName === "string") {
+        lbl.textContent = `${t("selectedBotPrefix")}: ${selectedBotName}`;
+      }
+      const stepLine = document.getElementById("step-code-line");
+      if (stepLine) {
+        const codeText = (typeof currentCode === "string" && currentCode) ? currentCode : "XXXX-XXXX";
+        stepLine.textContent = `${t("step3Prefix")} ${codeText}`;
+      }
+      const v8Err = document.getElementById("darlensv8-error-msg");
+      if (v8Err && v8Err.classList.contains("visible")) {
+        v8Err.textContent = getPremiumErrText();
+      }
+      const timerEl = document.getElementById("timer-text");
+      if (timerEl && typeof secondsRemaining === "number") {
+        timerEl.textContent = `${secondsRemaining}s ${t("leftSuffix")}`;
+      }
+      const statusEl = document.getElementById("status-text");
+      const badgeEl = document.getElementById("status-badge");
+      if (statusEl && badgeEl) {
+        if (badgeEl.classList.contains("connected")) statusEl.textContent = `${t("connected")} ✅`;
+        else if (badgeEl.classList.contains("expired")) statusEl.textContent = t("expired");
+      }
+
+      ONLINE_BOT_IDS.forEach((botId) => renderOnlineBadge(botId));
+    }
+
     // ===== REAL BAILEYS BACKEND CONFIG =====
     // Backend Baileys an liy sou Railway
     const API_URL = "https://pg-drlnx-x-production.up.railway.app";
@@ -1799,7 +2254,7 @@
       selectedBotId = card.dataset.botId;
       selectedBotName = card.dataset.botName;
       botCards.forEach((c) => c.classList.toggle("selected", c === card));
-      selectedBotLabel.textContent = `Bot chwazi: ${selectedBotName}`;
+      selectedBotLabel.textContent = `${t("selectedBotPrefix")}: ${selectedBotName}`;
     }
 
     function setCardMessage(card, text, isOk = false) {
@@ -1816,9 +2271,9 @@
       btn.classList.remove("is-success");
       btn.classList.toggle("is-loading", loading);
       if (loading) {
-        btn.innerHTML = '<span>AP JENERE</span><span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>';
+        btn.innerHTML = `<span>${t("generating")}</span><span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>`;
       } else {
-        btn.textContent = btn.dataset.defaultLabel || (btn.classList.contains("btn-get") ? "JWENN KÒD" : "JENERE KÒD");
+        btn.textContent = btn.dataset.defaultLabel || (btn.classList.contains("btn-get") ? t("getCode") : t("generate"));
       }
     }
 
@@ -1827,10 +2282,10 @@
       btn.disabled = false;
       btn.classList.remove("is-loading");
       btn.classList.add("is-success");
-      btn.textContent = "✓ KÒD JWENN !";
+      btn.textContent = t("codeFound");
       setTimeout(() => {
         btn.classList.remove("is-success");
-        btn.textContent = btn.dataset.defaultLabel || (btn.classList.contains("btn-get") ? "JWENN KÒD" : "JENERE KÒD");
+        btn.textContent = btn.dataset.defaultLabel || (btn.classList.contains("btn-get") ? t("getCode") : t("generate"));
       }, 2800);
     }
 
@@ -1866,7 +2321,6 @@
     const PREMIUM_STORAGE_UNLOCKED = "drlnx_darlensv8_unlocked";
     const PREMIUM_STORAGE_CODE = "drlnx_darlensv8_code";
     const PREMIUM_CODE_SHA256 = "1d524a2e4cda69ef95e32bd40246032eab9bcdf8173590efaf10d2c2c00a1895";
-    const PREMIUM_ERR_TEXT = "❌ KÒD PREMIUM PA BON - Kontakte Darlens pou jwenn kòd la";
 
     let darlensv8Unlocked = false;
     let darlensv8Code = "";
@@ -1931,7 +2385,7 @@
         overlay.classList.remove("unlocked");
       }
       if (errEl) {
-        errEl.textContent = errorMsg || PREMIUM_ERR_TEXT;
+        errEl.textContent = errorMsg || getPremiumErrText();
         errEl.classList.add("visible");
       }
     }
@@ -1978,7 +2432,7 @@
           const entered = (codeInput ? codeInput.value : "").trim();
           if (!entered) {
             if (errEl) {
-              errEl.textContent = PREMIUM_ERR_TEXT;
+              errEl.textContent = getPremiumErrText();
               errEl.classList.add("visible");
             }
             card.classList.remove("premium-shake");
@@ -2018,9 +2472,10 @@
             } catch (_) {}
             selectBotCard(card);
             applyDarlensv8Unlocked(card, true);
+            setCardMessage(card, `🔓 ${t("premiumUnlocked")}`, true);
           } else {
             if (errEl) {
-              errEl.textContent = PREMIUM_ERR_TEXT;
+              errEl.textContent = getPremiumErrText();
               errEl.classList.add("visible");
             }
             if (codeInput) codeInput.select();
@@ -2102,7 +2557,7 @@
           const raw = (input ? input.value : phoneInput.value).trim();
           if (!isValidWhatsAppNumber(raw)) {
             if (input) input.classList.add("invalid");
-            setCardMessage(card, "Nimewo a pa valab ❌");
+            setCardMessage(card, t("invalidNumber"));
             return;
           }
           phoneInput.value = raw;
@@ -2112,7 +2567,7 @@
           const result = await handleGenerate(genBtn);
           if (result && result.ok) {
             setButtonSuccess(genBtn);
-            setCardMessage(card, result.connected ? "KONEKTE ✅" : `Kòd: ${result.code || "SOVE"}`, true);
+            setCardMessage(card, result.connected ? `${t("connected")} ✅` : `Kòd: ${result.code || "SOVE"}`, true);
           } else {
             setButtonLoading(genBtn, false);
             if (result && result.error) setCardMessage(card, result.error);
@@ -2130,13 +2585,13 @@
             syncClearButton();
             currentCode = saved.code;
             pairingCodeEl.textContent = saved.code;
-            stepCodeLine.textContent = `3. Antre kòd sa a : ${saved.code}`;
+            stepCodeLine.textContent = `${t("step3Prefix")} ${saved.code}`;
             codePanel.className = saved.connected ? "code-panel visible connected" : "code-panel visible";
             setButtonSuccess(getBtn);
-            setCardMessage(card, `Kòd ou: ${saved.code}`, true);
+            setCardMessage(card, `${saved.code}`, true);
             pairingConsole.scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
-            setCardMessage(card, "Pa gen kòd ankò — peze JENERE KÒD dabò.");
+            setCardMessage(card, t("noCodeYet"));
           }
         });
       }
@@ -2222,18 +2677,18 @@
       currentCode = code;
       activeNumber = cleanNumber;
       pairingCodeEl.textContent = code;
-      stepCodeLine.textContent = `3. Antre kòd sa a : ${code}`;
+      stepCodeLine.textContent = `${t("step3Prefix")} ${code}`;
 
       codePanel.className = "code-panel visible";
       statusBadge.className = "status-badge";
       pulseDot.style.display = "inline-block";
-      statusText.textContent = "Ap tann...";
+      statusText.textContent = t("waiting");
 
       timerRow.style.display = "flex";
       waitingActions.style.display = "flex";
       regenBtn.style.display = "none";
       copyBtn.classList.remove("copied");
-      copyBtn.textContent = "Kopye Kòd";
+      copyBtn.textContent = t("copyCode");
 
       secondsRemaining = Number(expiresInSeconds) > 0 ? Number(expiresInSeconds) : EXPIRY_SECONDS;
       updateTimerUI();
@@ -2257,7 +2712,7 @@
       const urgent = secondsRemaining <= 15;
       progressFill.style.width = `${pct}%`;
       progressFill.classList.toggle("urgent", urgent);
-      timerText.textContent = `${secondsRemaining}s rete`;
+      timerText.textContent = `${secondsRemaining}s ${t("leftSuffix")}`;
       timerText.classList.toggle("urgent", urgent);
     }
 
@@ -2265,7 +2720,7 @@
       codePanel.className = "code-panel visible expired";
       statusBadge.className = "status-badge expired";
       pulseDot.style.display = "none";
-      statusText.textContent = "Kòd la ekspire";
+      statusText.textContent = t("expired");
       timerRow.style.display = "none";
       waitingActions.style.display = "none";
       regenBtn.style.display = "block";
@@ -2276,7 +2731,7 @@
       codePanel.className = "code-panel visible connected";
       statusBadge.className = "status-badge connected";
       pulseDot.style.display = "none";
-      statusText.textContent = "KONEKTE ✅";
+      statusText.textContent = `${t("connected")} ✅`;
       pairingCodeEl.textContent = currentCode || "LYE AK BOT LA";
       timerRow.style.display = "none";
       waitingActions.style.display = "none";
@@ -2285,18 +2740,20 @@
       botCards.forEach((c) => {
         if (c.dataset.botId === selectedBotId) c.classList.add("is-connected");
       });
+      fetchOnlineCounts();
     }
 
     async function handleGenerate() {
       const raw = phoneInput.value.trim();
       const cleanNumber = cleanWhatsAppDigits(raw);
       if (!isValidWhatsAppNumber(raw)) {
-        setValidationError(true, "Nimewo a pa valab ❌");
-        return { ok: false, error: "Nimewo a pa valab ❌" };
+        setValidationError(true, t("invalidNumber"));
+        return { ok: false, error: t("invalidNumber") };
       }
 
       if (selectedBotId === "darlensv8" && (!darlensv8Unlocked || !darlensv8Code)) {
-        setValidationError(true, PREMIUM_ERR_TEXT);
+        const pErr = getPremiumErrText();
+        setValidationError(true, pErr);
         const v8Card = document.querySelector('.bot-card[data-bot-id="darlensv8"]');
         if (v8Card) {
           v8Card.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2304,18 +2761,18 @@
           void v8Card.offsetWidth;
           v8Card.classList.add("premium-shake");
         }
-        return { ok: false, error: PREMIUM_ERR_TEXT };
+        return { ok: false, error: pErr };
       }
 
       setValidationError(false);
       stopTimers();
       codePanel.className = "code-panel";
       currentCode = "";
-      stepCodeLine.textContent = "3. Antre kòd sa a : XXXX-XXXX";
+      stepCodeLine.textContent = `${t("step3Prefix")} XXXX-XXXX`;
 
       generateBtn.disabled = true;
       generateBtn.classList.add("is-loading");
-      generateBtn.innerHTML = '<span>AP JENERE</span><span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>';
+      generateBtn.innerHTML = `<span>${t("generating")}</span><span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>`;
 
       try {
         const payload = { bot: selectedBotId, number: cleanNumber };
@@ -2337,11 +2794,12 @@
 
         if (!response.ok) {
           if (selectedBotId === "darlensv8" && response.status === 403) {
-            relockDarlensv8(PREMIUM_ERR_TEXT);
-            setValidationError(true, PREMIUM_ERR_TEXT);
-            return { ok: false, error: PREMIUM_ERR_TEXT };
+            const pErr = getPremiumErrText();
+            relockDarlensv8(pErr);
+            setValidationError(true, pErr);
+            return { ok: false, error: pErr };
           }
-          const msg = data.error || (response.status === 400 ? "Nimewo a pa valab" : "Erè koneksyon ak sèvè Baileys lan.");
+          const msg = data.error || (response.status === 400 ? t("invalidNumber") : "Erè koneksyon ak sèvè Baileys lan.");
           setValidationError(true, msg.includes("❌") ? msg : `${msg} ❌`);
           return { ok: false, error: msg.includes("❌") ? msg : `${msg} ❌` };
         }
@@ -2383,7 +2841,7 @@
       } finally {
         generateBtn.disabled = false;
         generateBtn.classList.remove("is-loading");
-        generateBtn.innerHTML = "<span>JENERE KÒD</span>";
+        generateBtn.innerHTML = `<span data-i18n="generate">${t("generate")}</span>`;
       }
     }
 
@@ -2402,12 +2860,29 @@
         document.body.removeChild(temp);
       }
       copyBtn.classList.add("copied");
-      copyBtn.textContent = "Kopye!";
+      copyBtn.textContent = t("copied");
       setTimeout(() => {
         copyBtn.classList.remove("copied");
-        copyBtn.textContent = "Kopye Kòd";
+        copyBtn.textContent = t("copyCode");
       }, 2000);
     });
+
+    // Wire language switcher buttons + load saved language + start 30s GET /status polling
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setLang(btn.dataset.lang, true, btn);
+      });
+    });
+
+    let initialLang = "ht";
+    try {
+      const savedLang = localStorage.getItem("site_lang");
+      if (savedLang && translations[savedLang]) initialLang = savedLang;
+    } catch (_) {}
+    setLang(initialLang, false);
+
+    fetchOnlineCounts();
+    setInterval(fetchOnlineCounts, 30000);
   </script>
 </body>
 </html>
