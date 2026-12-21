@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const IMAGES = ['small_menu1.jpg', 'small_menu2.jpg', 'small_menu3.jpg', 'small_menu4.jpg', 'small_menu5.jpg'];
+const IMAGES = ['menu1.jpg', 'menu2.jpg', 'menu3.jpg', 'menu4.jpg', 'menu5.jpg'];
+let lastImageIndex = -1;
 
 const GROUPES = {
   dl: {
@@ -116,8 +117,13 @@ function construireMenuPrincipal() {
 }
 
 async function envoyerAvecPhoto(sock, jid, texte, logPrefix) {
-  const random = IMAGES[Math.floor(Math.random() * IMAGES.length)];
-  const cheminPhoto = path.join(__dirname, '..', 'assets', random);
+  let idx = Math.floor(Math.random() * IMAGES.length);
+  if (IMAGES.length > 1 && idx === lastImageIndex) {
+    idx = (idx + 1 + Math.floor(Math.random() * (IMAGES.length - 1))) % IMAGES.length;
+  }
+  lastImageIndex = idx;
+  const random = IMAGES[idx];
+  const cheminPhoto = path.join(__dirname, '..', 'assets', 'aetherion', random);
   console.log('>>> [' + logPrefix + '] Foto:', cheminPhoto, 'Existe:', fs.existsSync(cheminPhoto));
 
   try {
