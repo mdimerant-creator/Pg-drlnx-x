@@ -17,3 +17,19 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+# Ignore large/generated/session/temp files for clean GitHub sync
+.build-outputs/
+app/build/
+build/
+*.apk
+node_modules/
+sessions/
+session/
+*.bak
+*.log
+bot.log
+*TEXT*.txt
+*tout-kod*.txt
+public/assets/aistudio/
+drlnx-pairing-website.zip

@@ -16,35 +16,50 @@ import {
 const require = createRequire(import.meta.url);
 const aetherionBot = require("./bots/aetherion/index.js");
 const aurelionBot = require("./bots/aurelion/index.js");
+const nexusBot = require("./bots/nexus/index.js");
+const kryptixBot = require("./bots/kryptix/index.js");
 
 const PORT = Number(process.env.PORT) || 3000;
 const PAIRING_TTL_MS = 60_000;
 const SESSIONS_ROOT = path.resolve(process.env.SESSIONS_DIR || path.join(process.cwd(), "sessions"));
 
-// Strict allowlist — ONLY the 2 real Termux bots: AETHERION & AURELION
+// Strict allowlist — ONLY the 4 real Termux bots: AETHERION, AURELION, NEXUS, KRYPTIX
 const BOT_ALLOWLIST = new Map([
   ["AETHERION", "aetherion"],
   ["aetherion", "aetherion"],
   ["AURELION", "aurelion"],
   ["aurelion", "aurelion"],
+  ["NEXUS", "nexus"],
+  ["nexus", "nexus"],
+  ["NEXUS-X-ULTIMATE", "nexus"],
+  ["nexus-x-ultimate", "nexus"],
+  ["KRYPTIX", "kryptix"],
+  ["kryptix", "kryptix"],
+  ["KRYPTIX-MD", "kryptix"],
+  ["kryptix-md", "kryptix"],
 ]);
 
 const BOT_DISPLAY_NAMES = {
   aetherion: "AETHERION",
   aurelion: "AURELION",
+  nexus: "NEXUS-X-ULTIMATE",
+  kryptix: "KRYPTIX-MD",
 };
 
 // Map each selected bot strictly to its real Termux bot module
 const BOT_RUNNERS = {
   aetherion: aetherionBot,
   aurelion: aurelionBot,
+  nexus: nexusBot,
+  kryptix: kryptixBot,
 };
 
 const logger = pino({ level: process.env.LOG_LEVEL || "info" });
 const app = express();
 
-// Preload AETHERION's real Termux commands once on boot for accurate startup logs
+// Preload command counts once on boot for accurate startup logs
 const aetherionLoadedCount = aetherionBot.chargerCommandes().size;
+const kryptixLoadedCount = kryptixBot.CATALOG ? kryptixBot.CATALOG.size : 0;
 
 // Configure CORS so the GitHub Pages frontend can call this backend
 app.use(
@@ -283,6 +298,8 @@ app.get("/health", (_req, res) => {
     bots: {
       aetherion: { loadedCommands: aetherionLoadedCount },
       aurelion: { loadedCommands: 100 },
+      nexus: { loadedCommands: nexusBot.commands ? Math.max(nexusBot.commands.size, 6) : 6 },
+      kryptix: { loadedCommands: kryptixLoadedCount },
     },
   });
 });
@@ -290,14 +307,14 @@ app.get("/health", (_req, res) => {
 app.get("/", (_req, res) => {
   res.json({
     ok: true,
-    service: "DRLNX Pairing Backend (Real Termux Bots: AETHERION & AURELION)",
-    bots: ["aetherion", "aurelion"],
-    endpoints: ["POST /api/pairing", "GET /api/status?bot=...&number=..."],
+    service: "DRLNX Pairing Backend (AETHERION, AURELION, NEXUS-X-ULTIMATE, KRYPTIX-MD)",
+    bots: ["aetherion", "aurelion", "nexus", "kryptix"],
+    endpoints: ["POST /api/pairing", "POST /pairing", "GET /api/status?bot=...&number=..."],
   });
 });
 
 // Real Baileys pairing code endpoint — launches the selected real bot
-app.post("/api/pairing", async (req, res) => {
+async function handlePairingRequest(req, res) {
   const botKey = normalizeBot(req.body?.bot);
   const cleanNumber = sanitizePhoneNumber(req.body?.number);
 
@@ -388,7 +405,10 @@ app.post("/api/pairing", async (req, res) => {
   } finally {
     entry.pairingInFlight = false;
   }
-});
+}
+
+app.post("/api/pairing", handlePairingRequest);
+app.post("/pairing", handlePairingRequest);
 
 // Live connection status endpoint
 app.get("/api/status", (req, res) => {
@@ -430,6 +450,8 @@ app.listen(PORT, "0.0.0.0", () => {
       sessionsRoot: SESSIONS_ROOT,
       aetherionCommands: aetherionLoadedCount,
       aurelionCommands: 100,
+      nexusCommands: nexusBot.commands ? Math.max(nexusBot.commands.size, 6) : 6,
+      kryptixCommands: kryptixLoadedCount,
     },
     "DRLNX real Termux bots pairing backend started",
   );

@@ -261,6 +261,109 @@
       box-shadow: 0 0 28px rgba(255, 215, 0, 0.38), 0 10px 28px rgba(5, 8, 22, 0.6);
     }
 
+    /* Kat 3: NEXUS-X-ULTIMATE (vyolèt / ble neon) */
+    .bot-card.theme-nexus {
+      background: linear-gradient(145deg, rgba(46, 16, 101, 0.68), rgba(9, 14, 48, 0.84));
+      border: 1.5px solid rgba(168, 85, 247, 0.78);
+      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.28), inset 0 0 22px rgba(56, 189, 248, 0.08);
+    }
+    .bot-card.theme-nexus:hover {
+      box-shadow: 0 14px 36px rgba(168, 85, 247, 0.48), 0 0 18px rgba(56, 189, 248, 0.32);
+    }
+    .bot-card.theme-nexus.selected {
+      border: 2.2px solid #c084fc;
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.56), 0 0 18px rgba(56, 189, 248, 0.38);
+    }
+    .bot-card.theme-nexus .node-tag {
+      color: #e9d5ff;
+      border-color: rgba(168, 85, 247, 0.6);
+      background: rgba(88, 28, 135, 0.45);
+    }
+    .bot-card.theme-nexus .node-dot {
+      background: #c084fc;
+      box-shadow: 0 0 8px #c084fc;
+    }
+    .bot-card.theme-nexus .avatar-ring {
+      border-color: #a855f7;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.55), 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+    .bot-card.theme-nexus .inline-gen-btn {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      border-color: rgba(192, 132, 252, 0.7);
+    }
+
+    /* Kat 4: KRYPTIX-MD (vèt matrix / nwa) */
+    .bot-card.theme-kryptix {
+      background: linear-gradient(145deg, rgba(4, 24, 14, 0.86), rgba(2, 6, 4, 0.94));
+      border: 1.5px solid rgba(34, 197, 94, 0.75);
+      box-shadow: 0 8px 28px rgba(16, 185, 129, 0.24), inset 0 0 22px rgba(34, 197, 94, 0.08);
+    }
+    .bot-card.theme-kryptix:hover {
+      box-shadow: 0 14px 36px rgba(34, 197, 94, 0.42), 0 0 18px rgba(16, 185, 129, 0.30);
+    }
+    .bot-card.theme-kryptix.selected {
+      border: 2.2px solid #4ade80;
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.55), 0 10px 28px rgba(0, 0, 0, 0.72);
+    }
+    .bot-card.theme-kryptix .node-tag {
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(6, 78, 59, 0.5);
+    }
+    .bot-card.theme-kryptix .node-dot {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .bot-card.theme-kryptix .avatar-ring {
+      border-color: #22c55e;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+    }
+    .bot-card.theme-kryptix .inline-gen-btn {
+      background: linear-gradient(135deg, #059669, #15803d);
+      color: #ecfdf5;
+      border-color: rgba(74, 222, 128, 0.7);
+    }
+
+    .inline-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .inline-phone-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(5, 8, 22, 0.72);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .inline-phone-input:focus {
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+    .inline-gen-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .inline-gen-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -930,6 +1033,52 @@
         </div>
         <button class="card-btn" type="button">Jwenn Kòd 🎄</button>
       </article>
+
+      <article class="bot-card theme-nexus" data-bot-id="nexus" data-bot-name="NEXUS-X-ULTIMATE">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>NEXUS • NEON</span>
+            <span class="december-badge">DÉCEMBRE ❄️</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="assets/nexus.jpg" alt="NEXUS-X-ULTIMATE avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">NEXUS-X-ULTIMATE</h3>
+              <p class="bot-desc">Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto</p>
+            </div>
+          </div>
+        </div>
+        <div class="inline-pair" data-inline-bot="nexus">
+          <input class="inline-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou NEXUS-X-ULTIMATE" />
+          <button class="inline-gen-btn" type="button">JENERE KÒD</button>
+        </div>
+        <button class="card-btn" type="button" style="display:none;">Jwenn Kòd 🎄</button>
+      </article>
+
+      <article class="bot-card theme-kryptix" data-bot-id="kryptix" data-bot-name="KRYPTIX-MD">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>MATRIX • 500 CMD</span>
+            <span class="december-badge">DÉCEMBRE ❄️</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="assets/kryptix.jpg" alt="KRYPTIX-MD avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">KRYPTIX-MD</h3>
+              <p class="bot-desc">Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping &amp; .menu</p>
+            </div>
+          </div>
+        </div>
+        <div class="inline-pair" data-inline-bot="kryptix">
+          <input class="inline-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou KRYPTIX-MD" />
+          <button class="inline-gen-btn" type="button">JENERE KÒD</button>
+        </div>
+        <button class="card-btn" type="button" style="display:none;">Jwenn Kòd 🎄</button>
+      </article>
     </section>
 
     <!-- Pairing Console -->
@@ -1126,6 +1275,41 @@
 
         selectedBotLabel.textContent = `Bot chwazi: ${selectedBotName}`;
         pairingConsole.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Inline phone + JENERE KÒD controls inside NEXUS & KRYPTIX cards
+    document.querySelectorAll(".inline-pair").forEach((wrap) => {
+      const card = wrap.closest(".bot-card");
+      const input = wrap.querySelector(".inline-phone-input");
+      const genBtn = wrap.querySelector(".inline-gen-btn");
+
+      wrap.addEventListener("click", (e) => e.stopPropagation());
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^0-9+\s-]/g, "");
+      });
+
+      const triggerInlinePairing = () => {
+        selectedBotId = card.dataset.botId;
+        selectedBotName = card.dataset.botName;
+        botCards.forEach((c) => {
+          const isActive = c === card;
+          c.classList.toggle("selected", isActive);
+          const b = c.querySelector(".card-btn");
+          if (b) b.textContent = isActive ? "Chwazi ❄️" : "Jwenn Kòd 🎄";
+        });
+        selectedBotLabel.textContent = `Bot chwazi: ${selectedBotName}`;
+        if (input.value.trim()) {
+          phoneInput.value = input.value.trim();
+          syncClearButton();
+        }
+        pairingConsole.scrollIntoView({ behavior: "smooth", block: "start" });
+        handleGenerate();
+      };
+
+      genBtn.addEventListener("click", triggerInlinePairing);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") triggerInlinePairing();
       });
     });
 
