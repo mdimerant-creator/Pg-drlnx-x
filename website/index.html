@@ -226,7 +226,7 @@
     /* Bots Grid */
     .bots-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -893,29 +893,10 @@
     <!-- Bot Selection -->
     <h2 class="section-heading">CHWAZI BOT OU A</h2>
     <section class="bots-grid" id="bots-grid">
-      <article class="bot-card selected" data-bot-id="drlnx-x" data-bot-name="DRLNX - X">
+      <article class="bot-card selected" data-bot-id="aetherion" data-bot-name="AETHERION">
         <div>
           <div class="card-top">
-            <span class="node-tag primary"><span class="node-dot"></span>300 CMD</span>
-            <span class="december-badge">DÉCEMBRE ❄️</span>
-          </div>
-          <div class="card-body">
-            <div class="avatar-ring">
-              <img src="bot-drlnx.jpg" alt="DRLNX - X avatar" />
-            </div>
-            <div class="bot-meta">
-              <h3 class="bot-name">DRLNX - X</h3>
-              <p class="bot-desc">Main bot, 300 commands, download, IA, jeux, groupe</p>
-            </div>
-          </div>
-        </div>
-        <button class="card-btn" type="button">Chwazi ❄️</button>
-      </article>
-
-      <article class="bot-card" data-bot-id="aetherion" data-bot-name="AETHERION">
-        <div>
-          <div class="card-top">
-            <span class="node-tag"><span class="node-dot"></span>V2 NODE</span>
+            <span class="node-tag primary"><span class="node-dot"></span>17 GWOUP • 300 CMD</span>
             <span class="december-badge">DÉCEMBRE ❄️</span>
           </div>
           <div class="card-body">
@@ -924,17 +905,17 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">AETHERION</h3>
-              <p class="bot-desc">Second bot, rapidité, sécurité, modération &amp; utilitaires</p>
+              <p class="bot-desc">17 gwoup, 300 commands : anime, dl, ia, jeux, groupe, outils, infos, musique, économie</p>
             </div>
           </div>
         </div>
-        <button class="card-btn" type="button">Jwenn Kòd 🎄</button>
+        <button class="card-btn" type="button">Chwazi ❄️</button>
       </article>
 
       <article class="bot-card" data-bot-id="aurelion" data-bot-name="AURELION">
         <div>
           <div class="card-top">
-            <span class="node-tag"><span class="node-dot"></span>HD CORE</span>
+            <span class="node-tag"><span class="node-dot"></span>100 CMD • FF</span>
             <span class="december-badge">DÉCEMBRE ❄️</span>
           </div>
           <div class="card-body">
@@ -943,7 +924,7 @@
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">AURELION</h3>
-              <p class="bot-desc">Third bot, médias HD, musique, stickers &amp; automation</p>
+              <p class="bot-desc">10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities</p>
             </div>
           </div>
         </div>
@@ -956,7 +937,7 @@
       <div class="console-header">
         <div>
           <div class="console-kicker">KONSÒL PAIRING WHATSAPP</div>
-          <div class="selected-bot-label" id="selected-bot-label">Bot chwazi: DRLNX - X</div>
+          <div class="selected-bot-label" id="selected-bot-label">Bot chwazi: AETHERION</div>
         </div>
         <div class="key-icon-circle" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1100,8 +1081,8 @@
     const STATUS_POLL_MS = 3000;
     const EXAMPLE_NUMBER = "50958070727";
 
-    let selectedBotId = "drlnx-x";
-    let selectedBotName = "DRLNX - X";
+    let selectedBotId = "aetherion";
+    let selectedBotName = "AETHERION";
     let currentCode = "";
     let activeNumber = "";
     let countdownTimer = null;
@@ -1310,7 +1291,7 @@
         const response = await fetch(`${API_URL}/api/pairing`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bot: selectedBotName, number: cleanNumber }),
+          body: JSON.stringify({ bot: selectedBotId, number: cleanNumber }),
         });
 
         let data = {};
@@ -1341,7 +1322,7 @@
           timerRow.style.display = "none";
           waitingActions.style.display = "none";
           regenBtn.style.display = "none";
-          startStatusPolling(selectedBotName, cleanNumber);
+          startStatusPolling(selectedBotId, cleanNumber);
           return;
         }
 
@@ -1350,7 +1331,7 @@
           return;
         }
 
-        setStatusWaiting(data.code, data.expiresIn, selectedBotName, cleanNumber);
+        setStatusWaiting(data.code, data.expiresIn, selectedBotId, cleanNumber);
       } catch (_) {
         setValidationError(
           true,

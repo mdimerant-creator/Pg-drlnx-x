@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import express from "express";
 import cors from "cors";
 import pino from "pino";
@@ -12,15 +13,16 @@ import {
   delay,
 } from "@whiskeysockets/baileys";
 
+const require = createRequire(import.meta.url);
+const aetherionBot = require("./bots/aetherion/index.js");
+const aurelionBot = require("./bots/aurelion/index.js");
+
 const PORT = Number(process.env.PORT) || 3000;
 const PAIRING_TTL_MS = 60_000;
 const SESSIONS_ROOT = path.resolve(process.env.SESSIONS_DIR || path.join(process.cwd(), "sessions"));
 
-// Strict allowlist of bots to prevent arbitrary folder creation / path traversal
+// Strict allowlist — ONLY the 2 real Termux bots: AETHERION & AURELION
 const BOT_ALLOWLIST = new Map([
-  ["DRLNX - X", "drlnx-x"],
-  ["DRLNX-X", "drlnx-x"],
-  ["drlnx-x", "drlnx-x"],
   ["AETHERION", "aetherion"],
   ["aetherion", "aetherion"],
   ["AURELION", "aurelion"],
@@ -28,13 +30,21 @@ const BOT_ALLOWLIST = new Map([
 ]);
 
 const BOT_DISPLAY_NAMES = {
-  "drlnx-x": "DRLNX - X",
   aetherion: "AETHERION",
   aurelion: "AURELION",
 };
 
+// Map each selected bot strictly to its real Termux bot module
+const BOT_RUNNERS = {
+  aetherion: aetherionBot,
+  aurelion: aurelionBot,
+};
+
 const logger = pino({ level: process.env.LOG_LEVEL || "info" });
 const app = express();
+
+// Preload AETHERION's real Termux commands once on boot for accurate startup logs
+const aetherionLoadedCount = aetherionBot.chargerCommandes().size;
 
 // Configure CORS so the GitHub Pages frontend can call this backend
 app.use(
@@ -102,6 +112,7 @@ function getOrCreateEntry(botKey, cleanNumber) {
       codeExpiresAt: 0,
       pairingInFlight: false,
       reconnectTimer: null,
+      commandsCount: 0,
     };
     sessions.set(key, entry);
   }
@@ -163,6 +174,17 @@ async function startSocket(entry) {
 
   entry.sock = sock;
 
+  // Attach the EXACT real Termux bot handler for the selected bot
+  const botRunner = BOT_RUNNERS[entry.botKey];
+  if (!botRunner || typeof botRunner.attachHandlers !== "function") {
+    throw new Error(`No bot handler found for ${entry.botKey}`);
+  }
+  const attached = botRunner.attachHandlers(sock, {
+    number: entry.number,
+    sessionDir: entry.sessionDir,
+  });
+  entry.commandsCount = attached?.commandsCount || 0;
+
   sock.ev.on("creds.update", async () => {
     try {
       await saveCreds();
@@ -180,7 +202,10 @@ async function startSocket(entry) {
       entry.registered = true;
       entry.code = null;
       entry.codeExpiresAt = 0;
-      logger.info({ session: entry.key }, "WhatsApp session connected");
+      logger.info(
+        { session: entry.key, bot: entry.botKey, commands: entry.commandsCount },
+        "Real WhatsApp bot session connected",
+      );
     }
 
     if (connection === "close") {
@@ -203,7 +228,7 @@ async function startSocket(entry) {
         return;
       }
 
-      // Only auto-reconnect sessions that are already registered (linked on phone)
+      // Auto-reconnect registered sessions (linked on phone)
       if (entry.registered || hasSavedCreds(entry.sessionDir)) {
         entry.reconnectTimer = setTimeout(() => {
           startSocket(entry).catch((err) => {
@@ -241,7 +266,7 @@ async function restoreSavedSessions() {
       const sessionDir = getSafeSessionDir(botKey, cleanNumber);
       if (hasSavedCreds(sessionDir)) {
         const entry = getOrCreateEntry(botKey, cleanNumber);
-        logger.info({ session: entry.key }, "Restoring saved WhatsApp session");
+        logger.info({ session: entry.key }, "Restoring saved real bot session");
         startSocket(entry).catch((err) => {
           logger.error({ err, session: entry.key }, "Failed restoring session");
         });
@@ -250,20 +275,28 @@ async function restoreSavedSessions() {
   }
 }
 
-// Health check endpoint for Render
+// Health check endpoint for Railway
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "drlnx-pairing-backend" });
+  res.json({
+    ok: true,
+    service: "drlnx-pairing-backend",
+    bots: {
+      aetherion: { loadedCommands: aetherionLoadedCount },
+      aurelion: { loadedCommands: 100 },
+    },
+  });
 });
 
 app.get("/", (_req, res) => {
   res.json({
     ok: true,
-    service: "DRLNX Pairing Backend (Real Baileys)",
+    service: "DRLNX Pairing Backend (Real Termux Bots: AETHERION & AURELION)",
+    bots: ["aetherion", "aurelion"],
     endpoints: ["POST /api/pairing", "GET /api/status?bot=...&number=..."],
   });
 });
 
-// Real Baileys pairing code endpoint
+// Real Baileys pairing code endpoint — launches the selected real bot
 app.post("/api/pairing", async (req, res) => {
   const botKey = normalizeBot(req.body?.bot);
   const cleanNumber = sanitizePhoneNumber(req.body?.number);
@@ -283,6 +316,7 @@ app.post("/api/pairing", async (req, res) => {
       connected: true,
       bot: BOT_DISPLAY_NAMES[botKey],
       number: cleanNumber,
+      commandsCount: entry.commandsCount,
     });
   }
 
@@ -298,6 +332,7 @@ app.post("/api/pairing", async (req, res) => {
       registered: true,
       bot: BOT_DISPLAY_NAMES[botKey],
       number: cleanNumber,
+      commandsCount: entry.commandsCount,
       message: "Sesyon an deja sove, ap rekonekte...",
     });
   }
@@ -309,11 +344,11 @@ app.post("/api/pairing", async (req, res) => {
   entry.pairingInFlight = true;
 
   try {
-    // Always open a fresh unregistered socket when requesting a new pairing code
+    // Open a dedicated Baileys socket wired to the real selected bot
     const sock = await startSocket(entry);
 
-    // Wait briefly for the Baileys WebSocket handshake before calling requestPairingCode
-    await delay(2200);
+    // Wait briefly for the Baileys WebSocket handshake before requesting pairing code
+    await delay(2500);
 
     if (sock.authState?.creds?.registered) {
       entry.registered = true;
@@ -322,6 +357,7 @@ app.post("/api/pairing", async (req, res) => {
         registered: true,
         bot: BOT_DISPLAY_NAMES[botKey],
         number: cleanNumber,
+        commandsCount: entry.commandsCount,
       });
     }
 
@@ -341,6 +377,7 @@ app.post("/api/pairing", async (req, res) => {
       connected: false,
       bot: BOT_DISPLAY_NAMES[botKey],
       number: cleanNumber,
+      commandsCount: entry.commandsCount,
     });
   } catch (err) {
     logger.error({ err, session: entry.key }, "Baileys requestPairingCode failed");
@@ -381,12 +418,21 @@ app.get("/api/status", (req, res) => {
     expired: !entry.connected && !saved && !entry.code,
     bot: BOT_DISPLAY_NAMES[botKey],
     number: cleanNumber,
+    commandsCount: entry.commandsCount,
   });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
   ensureSessionsRoot();
-  logger.info({ port: PORT, sessionsRoot: SESSIONS_ROOT }, "DRLNX Baileys Pairing backend started");
+  logger.info(
+    {
+      port: PORT,
+      sessionsRoot: SESSIONS_ROOT,
+      aetherionCommands: aetherionLoadedCount,
+      aurelionCommands: 100,
+    },
+    "DRLNX real Termux bots pairing backend started",
+  );
   restoreSavedSessions().catch((err) => {
     logger.error({ err }, "Failed scanning saved sessions on startup");
   });

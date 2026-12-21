@@ -1,7 +1,7 @@
 {
   "name": "drlnx-pairing-backend",
   "version": "1.0.0",
-  "description": "Real WhatsApp Baileys pairing code backend for DRLNX - X, AETHERION, and AURELION.",
+  "description": "Real WhatsApp Baileys pairing backend running the real AETHERION and AURELION Termux bots.",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -12,8 +12,10 @@
   },
   "dependencies": {
     "@whiskeysockets/baileys": "latest",
+    "axios": "^1.6.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "moment": "^2.30.1",
     "pino": "^9.6.0"
   }
 }
