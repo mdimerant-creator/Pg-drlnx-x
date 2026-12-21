@@ -67,7 +67,7 @@ function attachHandlers(sock, options = {}) {
   sock.ev.on('messages.upsert', async ({ messages }) => {
     for (const msg of (messages || [])) {
       try {
-        if (!msg || !msg.message || msg.key.fromMe) continue;
+        if (!msg || !msg.message) continue;
         const jid = msg.key.remoteJid;
         const text = msg.message.conversation || msg.message.extendedTextMessage?.text || '';
         if (!text.startsWith(prefix)) continue;

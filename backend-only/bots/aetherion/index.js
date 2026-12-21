@@ -50,7 +50,7 @@ function attachHandlers(sock, options = {}) {
 
   sock.ev.on('messages.upsert', async ({ messages }) => {
     for (const msg of (messages || [])) {
-      if (!msg || !msg.message || msg.key.fromMe) continue;
+      if (!msg || !msg.message) continue;
       const texte = msg.message.conversation || msg.message.extendedTextMessage?.text || '';
       if (!texte.startsWith(prefix)) continue;
       const args = texte.slice(prefix.length).trim().split(/\s+/);
