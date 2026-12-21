@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const IMAGES = ['menu1.jpg', 'menu2.jpg', 'menu3.jpg', 'menu4.jpg', 'menu5.jpg'];
+const IMAGES = ['small_menu1.jpg', 'small_menu2.jpg', 'small_menu3.jpg', 'small_menu4.jpg', 'small_menu5.jpg'];
 let lastImageIndex = -1;
 
 const GROUPES = {
