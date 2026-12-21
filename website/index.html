@@ -316,6 +316,169 @@
     .bot-card.theme-nexus .avatar-ring { border-color: #A855F7; box-shadow: 0 0 16px rgba(168, 85, 247, 0.55); }
     .bot-card.theme-kryptix .avatar-ring { border-color: #22C55E; box-shadow: 0 0 16px rgba(34, 197, 94, 0.55); }
 
+    /* Kat 5: DARLENS-BOT-V8 PREMIUM (Luxury Black / Gold) */
+    .bot-card.theme-darlensv8 {
+      --accent: #FACC15;
+      --accent2: #B45309;
+      --accent-soft: rgba(250, 204, 21, 0.22);
+      --accent-glow: rgba(250, 204, 21, 0.62);
+      --btn-fg: #0D0902;
+      grid-column: 1 / -1;
+      background: linear-gradient(145deg, rgba(16, 12, 4, 0.94), rgba(5, 4, 2, 0.97));
+      border: 2px solid rgba(250, 204, 21, 0.85);
+      box-shadow: 0 10px 34px rgba(250, 204, 21, 0.22), inset 0 0 28px rgba(250, 204, 21, 0.08);
+    }
+    .bot-card.theme-darlensv8:hover {
+      box-shadow: 0 16px 40px rgba(250, 204, 21, 0.38), inset 0 0 32px rgba(250, 204, 21, 0.14);
+    }
+    .bot-card.theme-darlensv8 .node-tag { color: #FDE047; }
+    .bot-card.theme-darlensv8 .node-dot { background: #FACC15; box-shadow: 0 0 10px #FACC15; }
+    .bot-card.theme-darlensv8 .avatar-ring {
+      width: 84px;
+      height: 84px;
+      background: conic-gradient(#FEF08A, #D97706, #FACC15, #78350F, #FEF08A);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.65);
+    }
+    .bot-card.theme-darlensv8 .bot-name {
+      color: #FDE047;
+      text-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+      flex-wrap: wrap;
+    }
+    .premium-v8-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #110B02;
+      background: linear-gradient(90deg, #FEF08A, #FACC15, #D97706, #FEF08A);
+      background-size: 220% 100%;
+      border: 1px solid #FEF08A;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+      animation: goldBadgeGlow 2.4s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes goldBadgeGlow {
+      0% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 22px rgba(250, 204, 21, 0.92); }
+      100% { background-position: 0% 50%; box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+    }
+    .premium-lock-overlay {
+      position: absolute;
+      inset: -4px;
+      z-index: 9;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(20, 14, 4, 0.92), rgba(8, 6, 2, 0.95));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.8px solid rgba(250, 204, 21, 0.78);
+      box-shadow: inset 0 0 26px rgba(250, 204, 21, 0.2), 0 8px 24px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px;
+      text-align: center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .premium-lock-overlay.unlocked {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .premium-lock-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FDE047;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .premium-lock-icon {
+      font-size: 1.15rem;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+    .premium-lock-row {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      gap: 8px;
+    }
+    .premium-code-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      background: rgba(5, 4, 2, 0.88);
+      color: #FEF9C3;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      outline: none;
+    }
+    .premium-code-input:focus {
+      border-color: #FACC15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    }
+    .premium-unlock-btn {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1.5px solid #FEF08A;
+      background: linear-gradient(135deg, #FACC15, #B45309);
+      color: #0D0902;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .premium-unlock-btn:hover:not(:disabled) {
+      transform: scale(1.04);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.75);
+    }
+    .premium-unlock-btn:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+    .premium-error-msg {
+      min-height: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #FF4D6D;
+      display: none;
+    }
+    .premium-error-msg.visible {
+      display: block;
+    }
+    .bot-card.premium-shake {
+      animation: premiumWrongShake 0.12s linear 3;
+    }
+    @keyframes premiumWrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    @media (max-width: 560px) {
+      .premium-lock-row {
+        flex-direction: column;
+      }
+      .premium-unlock-btn {
+        width: 100%;
+      }
+    }
+
     /* Connected state glow + pulsing green dot */
     .bot-card.is-connected {
       border: 2.2px solid #22C55E !important;
@@ -1401,6 +1564,54 @@
           </div>
         </div>
       </article>
+
+      <!-- Kat 5: DARLENS-BOT-V8 - PREMIUM (Kadna Premium) -->
+      <article class="bot-card theme-darlensv8" data-bot-id="darlensv8" data-bot-name="DARLENS-BOT-V8" data-premium-locked="true">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>👑 VIP • 300+ CMD<span class="conn-dot" title="Konekte"></span></span>
+            <span class="premium-v8-badge">👑 PREMIUM V8</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="assets/darlens-v8.jpg" alt="DARLENS-BOT-V8 Gold King avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">👑 DARLENS-BOT-V8 - PREMIUM</h3>
+              <p class="bot-desc">Luxury Gold Edition : 300+ kòmand, 13 meni, jwèt, gwoup, AI, downloader &amp; baj 👑 VIP</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-action-zone">
+          <div class="card-controls" id="darlensv8-controls">
+            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou DARLENS-BOT-V8" />
+            <div class="card-inline-msg" aria-live="polite"></div>
+            <div class="card-btn-row">
+              <button class="unified-btn btn-generate" type="button">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button">JWENN KÒD</button>
+            </div>
+          </div>
+          <div class="premium-lock-overlay" id="darlensv8-lock-overlay">
+            <div class="glass-shards"></div>
+            <div class="premium-lock-title">
+              <span class="premium-lock-icon" id="darlensv8-lock-icon">🔒</span>
+              <span>PREMIUM V8 FÈMEN</span>
+            </div>
+            <div class="premium-lock-row">
+              <input
+                class="premium-code-input"
+                id="darlensv8-code-input"
+                type="password"
+                autocomplete="off"
+                placeholder="ANTRE KÒD PREMIUM V8"
+                aria-label="ANTRE KÒD PREMIUM V8"
+              />
+              <button class="premium-unlock-btn" id="darlensv8-unlock-btn" type="button">DEBLOKE 🔓</button>
+            </div>
+            <div class="premium-error-msg" id="darlensv8-error-msg" aria-live="polite"></div>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- Pairing Console -->
@@ -1652,7 +1863,80 @@
       }
     }
 
-    // Wire all 4 bot cards: shattering glass (click + touch) + uniform buttons
+    const PREMIUM_STORAGE_UNLOCKED = "drlnx_darlensv8_unlocked";
+    const PREMIUM_STORAGE_CODE = "drlnx_darlensv8_code";
+    const PREMIUM_CODE_SHA256 = "1d524a2e4cda69ef95e32bd40246032eab9bcdf8173590efaf10d2c2c00a1895";
+    const PREMIUM_ERR_TEXT = "❌ KÒD PREMIUM PA BON - Kontakte Darlens pou jwenn kòd la";
+
+    let darlensv8Unlocked = false;
+    let darlensv8Code = "";
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      return "";
+    }
+
+    function applyDarlensv8Unlocked(card, animate = false) {
+      const overlay = document.getElementById("darlensv8-lock-overlay");
+      const lockIcon = document.getElementById("darlensv8-lock-icon");
+      const controls = document.getElementById("darlensv8-controls");
+      const errEl = document.getElementById("darlensv8-error-msg");
+      const input = card ? card.querySelector(".card-phone-input") : null;
+
+      darlensv8Unlocked = true;
+      if (card) card.dataset.premiumLocked = "false";
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.remove("visible");
+      }
+
+      if (!animate) {
+        if (overlay) overlay.style.display = "none";
+        if (controls) controls.classList.add("revealed");
+        return;
+      }
+
+      if (lockIcon) lockIcon.textContent = "🔓";
+      if (overlay) {
+        spawnShards(overlay);
+        overlay.classList.add("unlocked");
+      }
+      setTimeout(() => {
+        if (controls) controls.classList.add("revealed");
+        if (overlay) overlay.style.display = "none";
+        if (input) input.focus();
+      }, 420);
+    }
+
+    function relockDarlensv8(errorMsg) {
+      darlensv8Unlocked = false;
+      darlensv8Code = "";
+      try {
+        localStorage.removeItem(PREMIUM_STORAGE_UNLOCKED);
+        localStorage.removeItem(PREMIUM_STORAGE_CODE);
+      } catch (_) {}
+      const card = document.querySelector('.bot-card[data-bot-id="darlensv8"]');
+      const overlay = document.getElementById("darlensv8-lock-overlay");
+      const lockIcon = document.getElementById("darlensv8-lock-icon");
+      const controls = document.getElementById("darlensv8-controls");
+      const errEl = document.getElementById("darlensv8-error-msg");
+      if (card) card.dataset.premiumLocked = "true";
+      if (controls) controls.classList.remove("revealed");
+      if (lockIcon) lockIcon.textContent = "🔒";
+      if (overlay) {
+        overlay.style.display = "flex";
+        overlay.classList.remove("unlocked");
+      }
+      if (errEl) {
+        errEl.textContent = errorMsg || PREMIUM_ERR_TEXT;
+        errEl.classList.add("visible");
+      }
+    }
+
+    // Wire all 5 bot cards: shattering glass (click + touch) + premium lock (Kat 5) + uniform buttons
     botCards.forEach((card) => {
       const overlay = card.querySelector(".glass-overlay");
       const controls = card.querySelector(".card-controls");
@@ -1670,6 +1954,95 @@
 
       // Prevent clicks inside controls from bubbling
       if (controls) controls.addEventListener("click", (e) => e.stopPropagation());
+
+      // Kat 5: Premium V8 lock wiring
+      if (card.dataset.botId === "darlensv8") {
+        const lockOverlay = document.getElementById("darlensv8-lock-overlay");
+        const codeInput = document.getElementById("darlensv8-code-input");
+        const unlockBtn = document.getElementById("darlensv8-unlock-btn");
+        const errEl = document.getElementById("darlensv8-error-msg");
+
+        if (lockOverlay) lockOverlay.addEventListener("click", (e) => e.stopPropagation());
+
+        try {
+          if (localStorage.getItem(PREMIUM_STORAGE_UNLOCKED) === "true") {
+            const savedCode = localStorage.getItem(PREMIUM_STORAGE_CODE) || "";
+            if (savedCode) {
+              darlensv8Code = savedCode;
+              applyDarlensv8Unlocked(card, false);
+            }
+          }
+        } catch (_) {}
+
+        const attemptUnlock = async () => {
+          const entered = (codeInput ? codeInput.value : "").trim();
+          if (!entered) {
+            if (errEl) {
+              errEl.textContent = PREMIUM_ERR_TEXT;
+              errEl.classList.add("visible");
+            }
+            card.classList.remove("premium-shake");
+            void card.offsetWidth;
+            card.classList.add("premium-shake");
+            return;
+          }
+
+          if (unlockBtn) unlockBtn.disabled = true;
+          let valid = false;
+
+          // Primary check via backend API, fallback to SHA-256 hash when offline
+          try {
+            const res = await fetch(`${API_URL}/api/verify-premium`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ premiumCode: entered }),
+            });
+            if (res.ok) {
+              valid = true;
+            } else if (res.status === 403) {
+              valid = false;
+            } else {
+              valid = (await sha256Hex(entered)) === PREMIUM_CODE_SHA256;
+            }
+          } catch (_) {
+            valid = (await sha256Hex(entered)) === PREMIUM_CODE_SHA256;
+          } finally {
+            if (unlockBtn) unlockBtn.disabled = false;
+          }
+
+          if (valid) {
+            darlensv8Code = entered;
+            try {
+              localStorage.setItem(PREMIUM_STORAGE_UNLOCKED, "true");
+              localStorage.setItem(PREMIUM_STORAGE_CODE, entered);
+            } catch (_) {}
+            selectBotCard(card);
+            applyDarlensv8Unlocked(card, true);
+          } else {
+            if (errEl) {
+              errEl.textContent = PREMIUM_ERR_TEXT;
+              errEl.classList.add("visible");
+            }
+            if (codeInput) codeInput.select();
+            card.classList.remove("premium-shake");
+            void card.offsetWidth;
+            card.classList.add("premium-shake");
+          }
+        };
+
+        if (unlockBtn) unlockBtn.addEventListener("click", attemptUnlock);
+        if (codeInput) {
+          codeInput.addEventListener("input", () => {
+            if (errEl) {
+              errEl.textContent = "";
+              errEl.classList.remove("visible");
+            }
+          });
+          codeInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") attemptUnlock();
+          });
+        }
+      }
 
       // Shattering glass handler (desktop click + mobile touch)
       if (overlay) {
@@ -1922,6 +2295,18 @@
         return { ok: false, error: "Nimewo a pa valab ❌" };
       }
 
+      if (selectedBotId === "darlensv8" && (!darlensv8Unlocked || !darlensv8Code)) {
+        setValidationError(true, PREMIUM_ERR_TEXT);
+        const v8Card = document.querySelector('.bot-card[data-bot-id="darlensv8"]');
+        if (v8Card) {
+          v8Card.scrollIntoView({ behavior: "smooth", block: "center" });
+          v8Card.classList.remove("premium-shake");
+          void v8Card.offsetWidth;
+          v8Card.classList.add("premium-shake");
+        }
+        return { ok: false, error: PREMIUM_ERR_TEXT };
+      }
+
       setValidationError(false);
       stopTimers();
       codePanel.className = "code-panel";
@@ -1933,10 +2318,14 @@
       generateBtn.innerHTML = '<span>AP JENERE</span><span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>';
 
       try {
+        const payload = { bot: selectedBotId, number: cleanNumber };
+        if (selectedBotId === "darlensv8") {
+          payload.premiumCode = darlensv8Code;
+        }
         const response = await fetch(`${API_URL}/api/pairing`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bot: selectedBotId, number: cleanNumber }),
+          body: JSON.stringify(payload),
         });
 
         let data = {};
@@ -1947,6 +2336,11 @@
         }
 
         if (!response.ok) {
+          if (selectedBotId === "darlensv8" && response.status === 403) {
+            relockDarlensv8(PREMIUM_ERR_TEXT);
+            setValidationError(true, PREMIUM_ERR_TEXT);
+            return { ok: false, error: PREMIUM_ERR_TEXT };
+          }
           const msg = data.error || (response.status === 400 ? "Nimewo a pa valab" : "Erè koneksyon ak sèvè Baileys lan.");
           setValidationError(true, msg.includes("❌") ? msg : `${msg} ❌`);
           return { ok: false, error: msg.includes("❌") ? msg : `${msg} ❌` };

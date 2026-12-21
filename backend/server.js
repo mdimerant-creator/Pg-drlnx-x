@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import express from "express";
 import cors from "cors";
@@ -18,12 +19,14 @@ const aetherionBot = require("./bots/aetherion/index.js");
 const aurelionBot = require("./bots/aurelion/index.js");
 const nexusBot = require("./bots/nexus/index.js");
 const kryptixBot = require("./bots/kryptix/index.js");
+const darlensv8Bot = require("./bots/darlensv8/index.js");
 
 const PORT = Number(process.env.PORT) || 3000;
 const PAIRING_TTL_MS = 60_000;
+const PREMIUM_CODE = process.env.PREMIUM_CODE || "DARLENS-V8-2026";
 const SESSIONS_ROOT = path.resolve(process.env.SESSIONS_DIR || path.join(process.cwd(), "sessions"));
 
-// Strict allowlist — ONLY the 4 real Termux bots: AETHERION, AURELION, NEXUS, KRYPTIX
+// Strict allowlist — ONLY the 5 real Termux bots: AETHERION, AURELION, NEXUS, KRYPTIX, DARLENS-BOT-V8
 const BOT_ALLOWLIST = new Map([
   ["AETHERION", "aetherion"],
   ["aetherion", "aetherion"],
@@ -37,6 +40,12 @@ const BOT_ALLOWLIST = new Map([
   ["kryptix", "kryptix"],
   ["KRYPTIX-MD", "kryptix"],
   ["kryptix-md", "kryptix"],
+  ["DARLENSV8", "darlensv8"],
+  ["darlensv8", "darlensv8"],
+  ["DARLENS-V8", "darlensv8"],
+  ["darlens-v8", "darlensv8"],
+  ["DARLENS-BOT-V8", "darlensv8"],
+  ["darlens-bot-v8", "darlensv8"],
 ]);
 
 const BOT_DISPLAY_NAMES = {
@@ -44,6 +53,7 @@ const BOT_DISPLAY_NAMES = {
   aurelion: "AURELION",
   nexus: "NEXUS-X-ULTIMATE",
   kryptix: "KRYPTIX-MD",
+  darlensv8: "DARLENS-BOT-V8",
 };
 
 // Map each selected bot strictly to its real Termux bot module
@@ -52,7 +62,16 @@ const BOT_RUNNERS = {
   aurelion: aurelionBot,
   nexus: nexusBot,
   kryptix: kryptixBot,
+  darlensv8: darlensv8Bot,
 };
+
+function isValidPremiumCode(input) {
+  if (typeof input !== "string") return false;
+  const candidate = Buffer.from(input.trim(), "utf8");
+  const expected = Buffer.from(String(PREMIUM_CODE).trim(), "utf8");
+  if (candidate.length !== expected.length) return false;
+  return crypto.timingSafeEqual(candidate, expected);
+}
 
 const logger = pino({ level: process.env.LOG_LEVEL || "info" });
 const app = express();
@@ -60,6 +79,7 @@ const app = express();
 // Preload command counts once on boot for accurate startup logs
 const aetherionLoadedCount = aetherionBot.chargerCommandes().size;
 const kryptixLoadedCount = kryptixBot.CATALOG ? kryptixBot.CATALOG.size : 0;
+const darlensv8LoadedCount = darlensv8Bot.COMMANDS_COUNT || 300;
 
 // Configure CORS so the GitHub Pages frontend can call this backend
 app.use(
@@ -300,6 +320,7 @@ app.get("/health", (_req, res) => {
       aurelion: { loadedCommands: 100 },
       nexus: { loadedCommands: nexusBot.commands ? Math.max(nexusBot.commands.size, 6) : 6 },
       kryptix: { loadedCommands: kryptixLoadedCount },
+      darlensv8: { loadedCommands: darlensv8LoadedCount, premiumLocked: true },
     },
   });
 });
@@ -307,10 +328,27 @@ app.get("/health", (_req, res) => {
 app.get("/", (_req, res) => {
   res.json({
     ok: true,
-    service: "DRLNX Pairing Backend (AETHERION, AURELION, NEXUS-X-ULTIMATE, KRYPTIX-MD)",
-    bots: ["aetherion", "aurelion", "nexus", "kryptix"],
-    endpoints: ["POST /api/pairing", "POST /pairing", "GET /api/status?bot=...&number=..."],
+    service: "DRLNX Pairing Backend (AETHERION, AURELION, NEXUS-X-ULTIMATE, KRYPTIX-MD, DARLENS-BOT-V8)",
+    bots: ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8"],
+    endpoints: [
+      "POST /api/pairing",
+      "POST /pairing",
+      "POST /api/verify-premium",
+      "GET /api/status?bot=...&number=...",
+    ],
   });
+});
+
+// Verify website Premium V8 lock code (separate from bot VIP 👑 list in lib/premium.js)
+app.post("/api/verify-premium", (req, res) => {
+  const code = req.body?.premiumCode ?? req.body?.code ?? "";
+  if (!isValidPremiumCode(code)) {
+    return res.status(403).json({
+      ok: false,
+      error: "KÒD PREMIUM PA BON - Kontakte Darlens pou jwenn kòd la",
+    });
+  }
+  return res.json({ ok: true, bot: "darlensv8" });
 });
 
 // Real Baileys pairing code endpoint — launches the selected real bot
@@ -323,6 +361,13 @@ async function handlePairingRequest(req, res) {
   }
   if (!cleanNumber) {
     return res.status(400).json({ error: "Nimewo a pa valab" });
+  }
+
+  // Separate website Premium V8 unlock gate for darlensv8 ONLY
+  if (botKey === "darlensv8" && !isValidPremiumCode(req.body?.premiumCode)) {
+    return res.status(403).json({
+      error: "KÒD PREMIUM PA BON - Kontakte Darlens pou jwenn kòd la",
+    });
   }
 
   const entry = getOrCreateEntry(botKey, cleanNumber);
@@ -452,6 +497,7 @@ app.listen(PORT, "0.0.0.0", () => {
       aurelionCommands: 100,
       nexusCommands: nexusBot.commands ? Math.max(nexusBot.commands.size, 6) : 6,
       kryptixCommands: kryptixLoadedCount,
+      darlensv8Commands: darlensv8LoadedCount,
     },
     "DRLNX real Termux bots pairing backend started",
   );
