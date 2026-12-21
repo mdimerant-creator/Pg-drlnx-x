@@ -745,14 +745,6 @@
       color: var(--xmas-green);
     }
 
-    .simulate-btn {
-      background: rgba(0, 255, 136, 0.08);
-      border: 1.2px solid rgba(0, 255, 136, 0.52);
-      color: var(--xmas-green);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-    }
-
     .regen-btn {
       width: 100%;
       height: 48px;
@@ -1021,7 +1013,6 @@
 
         <div class="code-actions" id="waiting-actions">
           <button class="action-btn copy-btn" id="copy-btn" type="button">Kopye Kòd</button>
-          <button class="action-btn simulate-btn" id="simulate-btn" type="button">Simile Koneksyon</button>
         </div>
 
         <button class="regen-btn" id="regen-btn" type="button" style="display: none;">
@@ -1038,7 +1029,7 @@
         <div class="step-line">4. Tann bot la konekte</div>
       </div>
 
-      <p class="sim-note">Similasyon front-end • Pare pou konekte ak Baileys</p>
+      <p class="sim-note">Koneksyon vre ak WhatsApp via Baileys • Sesyon sove otomatikman</p>
     </section>
 
     <footer class="footer">
@@ -1100,14 +1091,21 @@
       draw();
     })();
 
-    // ===== Pairing State & UI Logic =====
+    // ===== REAL BAILEYS BACKEND CONFIG =====
+    // Ranplase URL sa a ak URL backend ou fin deplwaye sou Render
+    const API_URL = "https://URL-BACKEND-MWEN-SOU-RENDER";
+
+    // ===== Pairing State & UI Logic (0 similasyon, 0 fo kòd) =====
     const EXPIRY_SECONDS = 60;
+    const STATUS_POLL_MS = 3000;
     const EXAMPLE_NUMBER = "50958070727";
 
     let selectedBotId = "drlnx-x";
     let selectedBotName = "DRLNX - X";
-    let currentCode = "XXXX-XXXX";
+    let currentCode = "";
+    let activeNumber = "";
     let countdownTimer = null;
+    let statusPollTimer = null;
     let secondsRemaining = EXPIRY_SECONDS;
 
     const botCards = Array.from(document.querySelectorAll(".bot-card"));
@@ -1129,7 +1127,6 @@
     const timerText = document.getElementById("timer-text");
     const waitingActions = document.getElementById("waiting-actions");
     const copyBtn = document.getElementById("copy-btn");
-    const simulateBtn = document.getElementById("simulate-btn");
     const regenBtn = document.getElementById("regen-btn");
     const stepCodeLine = document.getElementById("step-code-line");
 
@@ -1156,8 +1153,9 @@
       clearBtn.classList.toggle("visible", phoneInput.value.length > 0);
     }
 
-    function setValidationError(show) {
+    function setValidationError(show, message = "Nimewo a pa valab ❌") {
       phoneInput.classList.toggle("invalid", show);
+      errorText.textContent = message;
       errorText.classList.toggle("visible", show);
       helperText.style.display = show ? "none" : "block";
     }
@@ -1186,29 +1184,49 @@
       phoneInput.focus();
     });
 
+    function cleanWhatsAppDigits(raw) {
+      return String(raw || "").replace(/\D/g, "");
+    }
+
     function isValidWhatsAppNumber(raw) {
-      const digits = raw.replace(/\D/g, "");
+      const digits = cleanWhatsAppDigits(raw);
       if (digits.length < 8 || digits.length > 15) return false;
       if (digits.startsWith("0")) return false;
       if (new Set(digits).size === 1) return false;
       return true;
     }
 
-    function createRealisticCode() {
-      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      const pick = () => alphabet[Math.floor(Math.random() * alphabet.length)];
-      return `${pick()}${pick()}${pick()}${pick()}-${pick()}${pick()}${pick()}${pick()}`;
-    }
-
-    function stopTimer() {
+    function stopTimers() {
       if (countdownTimer) {
         clearInterval(countdownTimer);
         countdownTimer = null;
       }
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      }
     }
 
-    function setStatusWaiting(code) {
+    function startStatusPolling(botName, cleanNumber) {
+      if (statusPollTimer) clearInterval(statusPollTimer);
+      statusPollTimer = setInterval(async () => {
+        try {
+          const url = `${API_URL}/api/status?bot=${encodeURIComponent(botName)}&number=${encodeURIComponent(cleanNumber)}`;
+          const res = await fetch(url, { method: "GET" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.connected === true) {
+            setStatusConnected();
+          }
+        } catch (_) {
+          // Retry silently on next poll tick until connected or expired
+        }
+      }, STATUS_POLL_MS);
+    }
+
+    function setStatusWaiting(code, expiresInSeconds, botName, cleanNumber) {
       currentCode = code;
+      activeNumber = cleanNumber;
       pairingCodeEl.textContent = code;
       stepCodeLine.textContent = `3. Antre kòd sa a : ${code}`;
 
@@ -1223,19 +1241,21 @@
       copyBtn.classList.remove("copied");
       copyBtn.textContent = "Kopye Kòd";
 
-      secondsRemaining = EXPIRY_SECONDS;
+      secondsRemaining = Number(expiresInSeconds) > 0 ? Number(expiresInSeconds) : EXPIRY_SECONDS;
       updateTimerUI();
 
-      stopTimer();
+      stopTimers();
       countdownTimer = setInterval(() => {
         secondsRemaining -= 1;
         if (secondsRemaining <= 0) {
-          stopTimer();
+          stopTimers();
           setStatusExpired();
         } else {
           updateTimerUI();
         }
       }, 1000);
+
+      startStatusPolling(botName, cleanNumber);
     }
 
     function updateTimerUI() {
@@ -1258,11 +1278,12 @@
     }
 
     function setStatusConnected() {
-      stopTimer();
+      stopTimers();
       codePanel.className = "code-panel visible connected";
       statusBadge.className = "status-badge connected";
       pulseDot.style.display = "none";
       statusText.textContent = "KONEKTE ✅";
+      pairingCodeEl.textContent = currentCode || "LYE AK BOT LA";
       timerRow.style.display = "none";
       waitingActions.style.display = "none";
       regenBtn.style.display = "none";
@@ -1270,32 +1291,79 @@
 
     async function handleGenerate() {
       const raw = phoneInput.value.trim();
+      const cleanNumber = cleanWhatsAppDigits(raw);
       if (!isValidWhatsAppNumber(raw)) {
-        setValidationError(true);
+        setValidationError(true, "Nimewo a pa valab ❌");
         return;
       }
 
       setValidationError(false);
-      stopTimer();
+      stopTimers();
+      codePanel.className = "code-panel";
+      currentCode = "";
+      stepCodeLine.textContent = "3. Antre kòd sa a : XXXX-XXXX";
+
       generateBtn.disabled = true;
-      generateBtn.innerHTML = '<span class="spinner"></span><span>Ap jenere...</span>';
+      generateBtn.innerHTML = '<span class="spinner"></span><span>Ap jenere kòd vre...</span>';
 
-      // TODO : connect to real Baileys POST /api/pairing here
-      // Example payload: { botId: selectedBotId, phoneNumber: raw.replace(/\D/g, "") }
-      await new Promise((resolve) => setTimeout(resolve, 1050));
-      const generatedCode = createRealisticCode();
+      try {
+        const response = await fetch(`${API_URL}/api/pairing`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bot: selectedBotName, number: cleanNumber }),
+        });
 
-      generateBtn.disabled = false;
-      generateBtn.innerHTML = "<span>JENERE KÒD</span>";
-      setStatusWaiting(generatedCode);
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (_) {
+          data = {};
+        }
+
+        if (!response.ok) {
+          const msg = data.error || (response.status === 400 ? "Nimewo a pa valab" : "Erè koneksyon ak sèvè Baileys lan.");
+          setValidationError(true, msg.includes("❌") ? msg : `${msg} ❌`);
+          return;
+        }
+
+        if (data.connected === true) {
+          setStatusConnected();
+          return;
+        }
+
+        if (data.registered === true && !data.code) {
+          activeNumber = cleanNumber;
+          codePanel.className = "code-panel visible";
+          statusBadge.className = "status-badge";
+          pulseDot.style.display = "inline-block";
+          statusText.textContent = "Ap rekonekte...";
+          pairingCodeEl.textContent = "SESYON SOVE";
+          timerRow.style.display = "none";
+          waitingActions.style.display = "none";
+          regenBtn.style.display = "none";
+          startStatusPolling(selectedBotName, cleanNumber);
+          return;
+        }
+
+        if (!data.code) {
+          setValidationError(true, "Backend lan pa retounen okenn kòd vre ❌");
+          return;
+        }
+
+        setStatusWaiting(data.code, data.expiresIn, selectedBotName, cleanNumber);
+      } catch (_) {
+        setValidationError(
+          true,
+          "Pa kapab kontakte backend Baileys lan. Verifye API_URL sou Render ❌",
+        );
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = "<span>JENERE KÒD</span>";
+      }
     }
 
     generateBtn.addEventListener("click", handleGenerate);
     regenBtn.addEventListener("click", handleGenerate);
-
-    simulateBtn.addEventListener("click", () => {
-      setStatusConnected();
-    });
 
     copyBtn.addEventListener("click", async () => {
       try {
