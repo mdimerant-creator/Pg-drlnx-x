@@ -456,8 +456,29 @@ async function handlePairingRequest(req, res) {
 app.post("/api/pairing", handlePairingRequest);
 app.post("/pairing", handlePairingRequest);
 
-// Real live connected session counts per bot
+const HEARTBEAT_TIMEOUT_MS = 30000;
+const activeClients = new Map();
+
+function pruneStaleClients() {
+  const now = Date.now();
+  for (const [id, lastSeen] of activeClients.entries()) {
+    if (now - lastSeen > HEARTBEAT_TIMEOUT_MS) activeClients.delete(id);
+  }
+}
+
+function handleHeartbeat(req, res) {
+  const clientId = String(req.body?.clientId || "").trim().slice(0, 64);
+  if (clientId) activeClients.set(clientId, Date.now());
+  pruneStaleClients();
+  return res.json({ ok: true, activeUsers: activeClients.size });
+}
+
+app.post("/api/heartbeat", handleHeartbeat);
+app.post("/heartbeat", handleHeartbeat);
+
+// Real live connected + registered/reconnecting session counts per bot (never drops to 0 during sync)
 app.get("/status", (_req, res) => {
+  pruneStaleClients();
   const counts = {
     aetherion: 0,
     aurelion: 0,
@@ -466,11 +487,12 @@ app.get("/status", (_req, res) => {
     darlensv8: 0,
   };
   for (const entry of sessions.values()) {
-    if (entry.connected && Object.prototype.hasOwnProperty.call(counts, entry.botKey)) {
+    const isAlive = entry.connected || entry.registered || hasSavedCreds(entry.sessionDir);
+    if (isAlive && Object.prototype.hasOwnProperty.call(counts, entry.botKey)) {
       counts[entry.botKey] += 1;
     }
   }
-  return res.json(counts);
+  return res.json({ ...counts, activeUsers: activeClients.size });
 });
 
 // Live connection status endpoint

@@ -2100,6 +2100,29 @@
       }
     }
 
+    const CLIENT_ID_KEY = "drlnx_client_id";
+    const ONLINE_CACHE_KEY = "drlnx_last_online_counts";
+    let drlnxClientId = "";
+    try {
+      drlnxClientId = localStorage.getItem(CLIENT_ID_KEY) || `c_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(CLIENT_ID_KEY, drlnxClientId);
+      const cachedCounts = JSON.parse(localStorage.getItem(ONLINE_CACHE_KEY) || "{}");
+      ONLINE_BOT_IDS.forEach((botId) => {
+        if (typeof cachedCounts[botId] === "number" && cachedCounts[botId] > 0) {
+          lastOnlineCounts[botId] = cachedCounts[botId];
+        }
+      });
+    } catch (_) {}
+
+    function sendHeartbeat() {
+      if (!drlnxClientId) return;
+      fetch(`${API_URL}/api/heartbeat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId: drlnxClientId })
+      }).catch(() => {});
+    }
+
     async function fetchOnlineCounts() {
       try {
         const res = await fetch(`${API_URL}/status`, { method: "GET" });
@@ -2107,11 +2130,20 @@
         const data = await res.json();
         if (!data || typeof data !== "object") return;
         ONLINE_BOT_IDS.forEach((botId) => {
-          if (typeof data[botId] === "number" && Number.isFinite(data[botId])) {
-            const changed = lastOnlineCounts[botId] !== data[botId];
-            renderOnlineBadge(botId, data[botId], changed);
+          const next = data[botId];
+          if (typeof next !== "number" || !Number.isFinite(next)) return;
+          const prev = lastOnlineCounts[botId];
+          // Never wipe previously connected count (e.g. 4 -> 0) during sync/redeploy
+          if (next === 0 && typeof prev === "number" && prev > 0) {
+            renderOnlineBadge(botId, prev, false);
+            return;
           }
+          const changed = prev !== next;
+          renderOnlineBadge(botId, next, changed);
         });
+        try {
+          localStorage.setItem(ONLINE_CACHE_KEY, JSON.stringify(lastOnlineCounts));
+        } catch (_) {}
       } catch (_) {
         // Keep last known counts (or "... konekte") if API doesn't respond
       }
@@ -2881,6 +2913,13 @@
     } catch (_) {}
     setLang(initialLang, false);
 
+    ONLINE_BOT_IDS.forEach((botId) => {
+      if (typeof lastOnlineCounts[botId] === "number" && lastOnlineCounts[botId] > 0) {
+        renderOnlineBadge(botId, lastOnlineCounts[botId], false);
+      }
+    });
+    sendHeartbeat();
+    setInterval(sendHeartbeat, 12000);
     fetchOnlineCounts();
     setInterval(fetchOnlineCounts, 30000);
   </script>
