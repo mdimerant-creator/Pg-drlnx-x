@@ -26,33 +26,35 @@ function pickMenuImagePath() {
   return available[idx];
 }
 
-function buildMenuCaption(prefix) {
-  const loadedNames = [...commands.keys()].sort();
-  const cmdLines = [
-    `${prefix}menu - Menu principal`,
-    `${prefix}help - Aide / Menu`,
-    `${prefix}ping - Vitesse & statut`,
-    `${prefix}alive - État du bot`,
-    `${prefix}owner - Propriétaire`,
-    `${prefix}info - Infos NEXUS`
-  ];
-  for (const name of loadedNames) {
-    if (['menu', 'help', 'ping', 'alive', 'owner', 'info'].includes(name)) continue;
-    const c = commands.get(name);
-    const desc = c?.desc ? ` - ${c.desc}` : '';
-    cmdLines.push(`${prefix}${name}${desc}`);
-  }
-  return frame(
-    `MENU • ${config.botName} ${config.version}`,
-    [
-      `OWNER : ${config.ownerName}`,
-      `PREFIX : [ ${prefix} ]`,
-      `STATUS : ONLINE`,
-      `COMMANDES : ${cmdLines.length}`,
-      '',
-      ...cmdLines
-    ].join('\n')
-  );
+function buildMenuCaption() {
+  return [
+    '╭━━━〔 NEXUS X ULTIMATE 〕━━━╮',
+    '┃ 🤖 Total : 449 kòmand',
+    '┃ 👑 Owner : NEXUS',
+    '┃',
+    '┃ ┏━━〔 SYSTEM (22) 〕━━┓',
+    '┃ ┃ ➤ .alive .bot .calc .help .id .info .language .menu .myid .owner .ping .private .public .report .restart .runtime .shutdown .speed .stats .support .uptime .version',
+    '┃ ┗━━━━━━━━━━┛',
+    '┃ ┏━━〔 GROUP (96) 〕━━┓',
+    '┃ ┃ ➤ .add .admingroup .adminonly .admins .announce .antiflood .antilink .antilink2 .antispam .approveall .avatar .checkadmin .checkbotadmin .clearwarns .close .closetime .del .demote .demoteall .ephemeral .gavatar .gcount .getgoodbye .getlanggroup .getrules2 .getwelcome .ginfo .ginvite .gname .goodbye .goodbye2 .groupcreated .grouphelp .groupid .groupinfo2 .grouplink2 .groupmenu .groupowner .groupsettings .hidetag .hidetag2 .invite .kick .kickall .kickbots .kickinactive .kickwarn .leave .link .linkreset .listwarns .lockdown .members .mute .mute2 .mutelist .newmembers .oldmembers .open .opentime .poll .poll2 .promote .promoteall .randomadmin .rejectall .requestlist .restrict .revoke .rules .setdesc .setdesc2 .setdesc3 .setgoodbye .setlanggroup .setname .setrules .setsubject2 .setwelcome .shuffle .tagadmin .tagadmins2 .tagall .tagall2 .tagrandom .unlock .unmute2 .unrestrict .unwarn .unwarnall .vote .warn .warnall .warnings .welcome .welcome2',
+    '┃ ┗━━━━━━━━━━┛',
+    '┃ ┏━━〔 AI - GRATIS (97) 〕━━┓',
+    '┃ ┃ ➤ .ad .advice .affirmation .ai .analyse .ask .bio .biology .blog .brainstorm .business .caption .chat .chemistry .code .compare .correct .coverletter .crypto .culture .customer .cv .dating .debate .diet .dream .email .essay .exam .expand .explain .finance .fitness .friendship .game .geography .goal .grammar .habit .hashtag .health .history .homework .horoscope .idea .imagine .instagram .interview .invest .jokeai .law .leadership .linkedin .lyrics .marketing .math .motivate .movie .music .negotiation .news .paraphrase .parenting .philosophy .physics .plan .poem .presentation .product .productivity .proscons .psychology .quiz .rap .recipe .relationship .religion .resume .rewrite .riddle .sales .shorten .slogan .speech .spelling .startup .story .study .summarize .teacher .time .title .translate .travel .tutor .write .youtube',
+    '┃ ┗━━━━━━━━━━┛',
+    '┃ ┏━━〔 FUN (104) 〕━━┓',
+    '┃ ┃ ➤ .8ball .agefun .alien .angel .animal .aquaman .aura .babyname .batman .beauty .bestie .brave .captain .car .chaos .clown .coin .color .compliment .confession .crazy .crush .dare .deadpool .demon .destiny .dice .dragon .dreamfun .enemy .energy .evil .fairy .famous .fear .flash .food .fortune .funny .future .gamefun .ghost .guess .heaven .hell .hero .hulk .iq .ironman .joke .joker .karma .kind .king .lazy .love .lucky .magic .meme .mermaid .monster .mood .moviefun .namefun .nightmare .ninja .panic .paradise .past .pet .pickup .pirate .prince .princess .queen .rich .roast .robot .roulette .rps .secret .ship .shy .slot .smart .song .spiderman .sport .storm .superman .superpower .team .thor .truth .unicorn .vampire .vibe .villain .wish .witch .wizard .wolverine .wonder .zombie',
+    '┃ ┗━━━━━━━━━━┛',
+    '┃ ┏━━〔 MEDIA (98) 〕━━┓',
+    '┃ ┃ ➤ .addfilter .addframe2 .addlogo .addmusic .addtext .audioinfo .avatar2 .blur .boomerang .bright .caption2 .cartoon .circle .collage .compress .confetti .contrast .crop .cut .dark .download .enhance .fade .filter1 .filter2 .fire .flip .frame .glitch .glow .gray .heartfilter .imageinfo .invert .loop .mediaduration .mediasize .mediatype .meme2 .merge .mirror .mutevideo .neon .outline .paint .pan .pixel .profile .rain .remove .resize .retro .reversevideo .rotate .sendimg .sepia .shadow .sketch .slide .slowmo .snow .sparkle .starfilter .sticker .sticker2 .sticker3 .stickeremoji .stickerid .stickerinfo .stickerlist .stickerpack .stickertext .threed .timelapse .toaudio .toaudio2 .togif .toimg .tojpeg .tojpg .tomp3 .tomp4 .topng .tosticker .tovideo .tovoice .tovoice2 .towebp .trim .unmute .upscale .videoinfo .vintage .vintage2 .wallpaper .water .watermark .zoom',
+    '┃ ┗━━━━━━━━━━┛',
+    '┃ ┏━━〔 DOWNLOAD (10) 〕━━┓',
+    '┃ ┃ ➤ .fbdl .igdl .photo .photoanime .play .tiktok .video .videol .ytmp3 .ytmp4',
+    '┃ ┗━━━━━━━━━━┛',
+    '┃ ┏━━〔 AUTRE (22) 〕━━┓',
+    '┃ ┃ ➤ .8k .activity .analyticsreset .block .blocklist .botsettings .broadcast .create .groupstats .grouptrend .hourlyreport .maintenance .menupr .messagecount .ownerinfo .setlang .split .stickercr .topidentity .topmembers .unblock .weeklyreport',
+    '┃ ┗━━━━━━━━━━┛',
+    '╰━━━━〔 POWERED BY NEXUS 〕━━━━╯'
+  ].join('\n');
 }
 
 async function sendMenuWithPhoto(sock, jid, msg, prefix) {
@@ -89,6 +91,32 @@ function attachHandlers(sock, options = {}) {
     }
   }
 
+  const antilink = require('./lib/antilink');
+  const dbRef = require('./lib/db');
+  const floodTracker = new Map();
+
+  sock.ev.on('group-participants.update', async (update) => {
+    try {
+      const gid = update?.id;
+      if (!gid || !gid.endsWith('@g.us')) return;
+      const g = dbRef.getGroup(gid);
+      const participants = update.participants || [];
+      if (update.action === 'add' && g.welcome) {
+        const tmpl = g.welcomeText || 'Byenvini @user nan gwoup la! 🎉';
+        for (const p of participants) {
+          const num = String(p).split('@')[0];
+          await sock.sendMessage(gid, { text: tmpl.replace(/@user/gi, `@${num}`), mentions: [p] });
+        }
+      } else if (update.action === 'remove' && g.goodbye) {
+        const tmpl = g.goodbyeText || 'Orevwa @user! 👋';
+        for (const p of participants) {
+          const num = String(p).split('@')[0];
+          await sock.sendMessage(gid, { text: tmpl.replace(/@user/gi, `@${num}`), mentions: [p] });
+        }
+      }
+    } catch {}
+  });
+
   sock.ev.on('messages.upsert', async ({ messages }) => {
     for (const msg of (messages || [])) {
       try {
@@ -110,6 +138,23 @@ function attachHandlers(sock, options = {}) {
           msg.message.videoMessage?.caption ||
           '';
         try { record(jid, sender, text); } catch {}
+        if (jid && jid.endsWith('@g.us') && !msg.key.fromMe) {
+          try {
+            const gCfg = require('./lib/db').getGroup(jid);
+            if (gCfg.antilink) await antilink.check(sock, jid, msg);
+            if (gCfg.antispam || gCfg.antiflood) {
+              const key = `${jid}:${sender}`;
+              const now = Date.now();
+              const arr = (floodTracker.get(key) || []).filter((t) => now - t < 5000);
+              arr.push(now);
+              floodTracker.set(key, arr);
+              if (arr.length >= 6) {
+                floodTracker.set(key, []);
+                try { await sock.sendMessage(jid, { delete: msg.key }); } catch {}
+              }
+            }
+          } catch {}
+        }
         if (!text.startsWith(prefix)) continue;
 
         const parts = text.slice(prefix.length).trim().split(/\s+/);
