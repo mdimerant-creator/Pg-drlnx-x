@@ -188,6 +188,74 @@ function clearExpiredCode(entry) {
   }
 }
 
+const WELCOME_OWNER_NUMBERS = new Set(["50958070727", "18092508472"]);
+const WELCOME_TRACK_FILE = path.join(SESSIONS_ROOT, ".welcomed_users.json");
+
+function loadWelcomedUsers() {
+  try {
+    if (!fs.existsSync(WELCOME_TRACK_FILE)) return {};
+    const raw = JSON.parse(fs.readFileSync(WELCOME_TRACK_FILE, "utf8"));
+    return raw && typeof raw === "object" ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveWelcomedUsers(map) {
+  try {
+    ensureSessionsRoot();
+    fs.writeFileSync(WELCOME_TRACK_FILE, JSON.stringify(map, null, 2), "utf8");
+  } catch (err) {
+    logger.error({ err }, "Failed saving welcomed users tracker");
+  }
+}
+
+function buildWelcomeMessage(botDisplayName) {
+  return [
+    `𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${botDisplayName} !`,
+    "",
+    "𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘.",
+    "",
+    "𝕺𝖜𝖓𝖊𝖗 :",
+    "+50958070727",
+    "+18092508472",
+  ].join("\n");
+}
+
+async function maybeSendWelcomeOnce(sock, entry) {
+  const cleanNum = String(entry.number || "").replace(/\D/g, "");
+  if (!cleanNum || WELCOME_OWNER_NUMBERS.has(cleanNum)) return;
+
+  const markerFile = path.join(entry.sessionDir, ".welcome_sent");
+  const trackKey = `${entry.botKey}:${cleanNum}`;
+  const welcomed = loadWelcomedUsers();
+  if (welcomed[trackKey] || fs.existsSync(markerFile)) return;
+
+  welcomed[trackKey] = Date.now();
+  saveWelcomedUsers(welcomed);
+  try {
+    fs.mkdirSync(entry.sessionDir, { recursive: true });
+    fs.writeFileSync(markerFile, String(Date.now()), "utf8");
+  } catch {}
+
+  try {
+    await delay(1500);
+    if (!entry.connected || entry.sock !== sock) return;
+    const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
+    const targetJid = `${cleanNum}@s.whatsapp.net`;
+    await sock.sendMessage(targetJid, { text: buildWelcomeMessage(botDisplayName) });
+    logger.info({ session: entry.key, bot: botDisplayName }, "Sent one-time welcome message");
+  } catch (err) {
+    try {
+      const retryMap = loadWelcomedUsers();
+      delete retryMap[trackKey];
+      saveWelcomedUsers(retryMap);
+      if (fs.existsSync(markerFile)) fs.unlinkSync(markerFile);
+    } catch {}
+    logger.error({ err, session: entry.key }, "Failed sending one-time welcome message");
+  }
+}
+
 async function startSocket(entry) {
   cleanupSocket(entry);
   fs.mkdirSync(entry.sessionDir, { recursive: true });
@@ -241,6 +309,9 @@ async function startSocket(entry) {
         { session: entry.key, bot: entry.botKey, commands: entry.commandsCount },
         "Real WhatsApp bot session connected",
       );
+      maybeSendWelcomeOnce(sock, entry).catch((err) => {
+        logger.error({ err, session: entry.key }, "Welcome message dispatch error");
+      });
     }
 
     if (connection === "close") {
