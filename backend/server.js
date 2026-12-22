@@ -220,17 +220,28 @@ function buildWelcomeMessage(botDisplayName) {
   ].join("\n");
 }
 
+function isInDejaBienvenue(trackKey, cleanNum) {
+  const map = loadWelcomedUsers();
+  return Boolean((trackKey && map[trackKey]) || (cleanNum && map[cleanNum]));
+}
+
+function markDejaBienvenue(trackKey, cleanNum) {
+  const map = loadWelcomedUsers();
+  const now = Date.now();
+  if (trackKey) map[trackKey] = now;
+  if (cleanNum) map[cleanNum] = now;
+  saveWelcomedUsers(map);
+}
+
 async function maybeSendWelcomeOnce(sock, entry) {
   const cleanNum = String(entry.number || "").replace(/\D/g, "");
   if (!cleanNum || WELCOME_OWNER_NUMBERS.has(cleanNum)) return;
 
   const markerFile = path.join(entry.sessionDir, ".welcome_sent");
   const trackKey = `${entry.botKey}:${cleanNum}`;
-  const welcomed = loadWelcomedUsers();
-  if (welcomed[trackKey] || fs.existsSync(markerFile)) return;
+  if (isInDejaBienvenue(trackKey, cleanNum) || fs.existsSync(markerFile)) return;
 
-  welcomed[trackKey] = Date.now();
-  saveWelcomedUsers(welcomed);
+  markDejaBienvenue(trackKey, cleanNum);
   try {
     fs.mkdirSync(entry.sessionDir, { recursive: true });
     fs.writeFileSync(markerFile, String(Date.now()), "utf8");
@@ -247,6 +258,7 @@ async function maybeSendWelcomeOnce(sock, entry) {
     try {
       const retryMap = loadWelcomedUsers();
       delete retryMap[trackKey];
+      delete retryMap[cleanNum];
       saveWelcomedUsers(retryMap);
       if (fs.existsSync(markerFile)) fs.unlinkSync(markerFile);
     } catch {}
@@ -283,6 +295,8 @@ async function startSocket(entry) {
   const attached = botRunner.attachHandlers(sock, {
     number: entry.number,
     sessionDir: entry.sessionDir,
+    isAlreadyWelcomed: (num) => isInDejaBienvenue(`${entry.botKey}:${num}`, num),
+    markWelcomed: (num) => markDejaBienvenue(`${entry.botKey}:${num}`, num),
   });
   entry.commandsCount = attached?.commandsCount || 0;
 

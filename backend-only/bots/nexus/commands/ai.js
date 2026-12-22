@@ -120,7 +120,10 @@ const AI_TIMEOUT_MS = 10000;
 
 async function tryGemini(fullPrompt) {
   const key = (process.env.GEMINI_API_KEY || config.geminiKey || '').trim();
-  if (!key) return { text: null, error: 'GEMINI_API_KEY manke' };
+  if (!key) {
+    console.log('KLE MANKE: mete GEMINI_API_KEY nan Secrets');
+    return { text: null, error: 'KLE MANKE: mete GEMINI_API_KEY nan Secrets' };
+  }
   const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
   let lastErr = 'Gemini echwe';
   for (const model of models) {
@@ -142,7 +145,10 @@ async function tryGemini(fullPrompt) {
 
 async function tryGroq(fullPrompt) {
   const key = (process.env.GROQ_API_KEY || '').trim();
-  if (!key) return { text: null, error: 'GROQ_API_KEY manke' };
+  if (!key) {
+    console.log('KLE MANKE: mete GROQ_API_KEY nan Secrets');
+    return { text: null, error: 'KLE MANKE: mete GROQ_API_KEY nan Secrets' };
+  }
   const models = ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile'];
   let lastErr = 'Groq echwe';
   for (const model of models) {
@@ -164,7 +170,10 @@ async function tryGroq(fullPrompt) {
 
 async function tryOpenRouter(fullPrompt) {
   const key = (process.env.OPENROUTER_API_KEY || '').trim();
-  if (!key) return { text: null, error: 'OPENROUTER_API_KEY manke' };
+  if (!key) {
+    console.log('KLE MANKE: mete OPENROUTER_API_KEY nan Secrets');
+    return { text: null, error: 'KLE MANKE: mete OPENROUTER_API_KEY nan Secrets' };
+  }
   const models = ['openai/gpt-4o-mini', 'meta-llama/llama-3.1-8b-instruct'];
   let lastErr = 'OpenRouter echwe';
   for (const model of models) {
@@ -192,64 +201,35 @@ async function tryOpenRouter(fullPrompt) {
   return { text: null, error: lastErr };
 }
 
-async function tryTogether(fullPrompt) {
-  const key = (process.env.TOGETHER_API_KEY || '').trim();
-  if (!key) return { text: null, error: 'TOGETHER_API_KEY manke' };
-  try {
-    const r = await axios.post(
-      'https://api.together.xyz/v1/chat/completions',
-      { model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
-      { timeout: AI_TIMEOUT_MS, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
-    );
-    const out = r.data?.choices?.[0]?.message?.content;
-    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-    return { text: null, error: 'Together: repons vid' };
-  } catch (e) {
-    return { text: null, error: `Together (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}` };
-  }
-}
-
-async function tryHuggingFace(fullPrompt) {
-  const key = (process.env.HUGGINGFACE_API_KEY || '').trim();
-  if (!key) return { text: null, error: 'HUGGINGFACE_API_KEY manke' };
-  try {
-    const r = await axios.post(
-      'https://router.huggingface.co/v1/chat/completions',
-      { model: 'meta-llama/Llama-3.1-8B-Instruct', messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
-      { timeout: AI_TIMEOUT_MS, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
-    );
-    const out = r.data?.choices?.[0]?.message?.content;
-    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-    return { text: null, error: 'HuggingFace: repons vid' };
-  } catch (e) {
-    return { text: null, error: `HuggingFace (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}` };
-  }
+function isBadPollinationsBody(text) {
+  return !text || !text.trim() || /Free limit reached|BAD_REQUEST|Invalid model|NOT_FOUND|"success"\s*:\s*false/i.test(text);
 }
 
 async function tryPollinations(fullPrompt) {
-  // Only valid model names — never openai-fast or broken gpt-6-luna:classic alias
-  const models = ['gpt-4o-mini', 'llama', 'mistral'];
+  const encoded = encodeURIComponent(fullPrompt);
+  const models = ['openai', 'llama', 'mistral'];
   let lastErr = 'Pollinations echwe';
+
   for (const model of models) {
     try {
-      const r = await axios.post(
-        'https://text.pollinations.ai/openai',
-        { model, messages: [{ role: 'user', content: fullPrompt }] },
-        { timeout: AI_TIMEOUT_MS, headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' } }
+      const r = await axios.get(
+        `https://text.pollinations.ai/${encoded}?model=${encodeURIComponent(model)}`,
+        { timeout: AI_TIMEOUT_MS, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0' } }
       );
-      const out = r.data?.choices?.[0]?.message?.content;
-      if (out && out.trim() && !/Free limit reached|BAD_REQUEST|Invalid model|gpt-6-luna/i.test(out)) {
-        return { text: out.trim().slice(0, 1500), error: null };
+      const raw = typeof r.data === 'string' ? r.data : JSON.stringify(r.data || '');
+      if (!isBadPollinationsBody(raw)) {
+        return { text: raw.trim().slice(0, 1500), error: null };
       }
-      lastErr = `${model}: repons envalid`;
+      lastErr = `GET model=${model}: repons envalid`;
     } catch (e) {
       const status = e.response?.status || 'ERR';
       const msg = typeof e.response?.data === 'string'
-        ? e.response.data.slice(0, 120)
+        ? e.response.data.slice(0, 140)
         : e.response?.data?.error?.message || e.message;
-      lastErr = `${model} (${status}): ${msg}`;
+      lastErr = `GET model=${model} (${status}): ${msg}`;
     }
   }
+
   return { text: null, error: lastErr };
 }
 
@@ -259,9 +239,7 @@ async function askExternalAI(prompt, jid) {
     { label: 'API 1 - Gemini', fn: tryGemini },
     { label: 'API 2 - Groq', fn: tryGroq },
     { label: 'API 3 - OpenRouter', fn: tryOpenRouter },
-    { label: 'API 4 - Together', fn: tryTogether },
-    { label: 'API 5 - HuggingFace', fn: tryHuggingFace },
-    { label: 'API 6 - Pollinations', fn: tryPollinations }
+    { label: 'API 4 - Pollinations', fn: tryPollinations }
   ];
 
   const errors = [];
@@ -318,6 +296,20 @@ for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
       return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, result.text);
     }
     console.log(`[NEXUS AI ALL FAILED] .${cmd} ->`, result.errors.join(' | '));
-    await reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, 'Tout API yo echwe, eseye ankò');
+    const missingKeys = result.errors.filter((e) => e.includes('KLE MANKE')).length;
+    const hint = missingKeys > 0
+      ? pick(
+          jid,
+          'Sèvè IA gratis la (Pollinations) limite oswa pa disponib kounye a. Mete GEMINI_API_KEY, GROQ_API_KEY oswa OPENROUTER_API_KEY nan Railway Variables / Secrets pou repons rapid.',
+          'Le serveur IA gratuit (Pollinations) est limité ou indisponible actuellement. Ajoutez GEMINI_API_KEY, GROQ_API_KEY ou OPENROUTER_API_KEY dans Railway Variables / Secrets.',
+          'The free AI server (Pollinations) is currently rate-limited or unavailable. Set GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY in Railway Variables / Secrets.'
+        )
+      : pick(
+          jid,
+          'Sèvè IA yo pa disponib kounye a, eseye ankò nan kèk segonn.',
+          'Les serveurs IA sont indisponibles actuellement, réessayez dans quelques secondes.',
+          'AI servers are currently unavailable, please try again in a few seconds.'
+        );
+    await reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, hint);
   });
 }
