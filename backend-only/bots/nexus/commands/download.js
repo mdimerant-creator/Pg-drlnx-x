@@ -1,10 +1,16 @@
 'use strict';
 
+const fs = require('fs');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const axios = require('axios');
 const yts = require('yt-search');
 const config = require('../config');
 const { register } = require('../lib/registry');
-const { pick, reply } = require('../lib/i18n_cmd');
+const { pick, reply, makeTempPath, cleanupFiles } = require('../lib/i18n_cmd');
+
+const execFileAsync = promisify(execFile);
+const MAX_WA_BYTES = 16 * 1024 * 1024; // 16 MB safe WhatsApp media limit
 
 function reg(name, desc, run) {
   register({ name, category: 'DOWNLOAD', desc, run });
@@ -31,19 +37,114 @@ async function fetchImageUrl(query, suffix = '') {
   return `https://loremflickr.com/720/720/${encodeURIComponent(query || 'wallpaper')}`;
 }
 
-async function tryCobalt(url, isAudio = false) {
-  const endpoints = ['https://api.cobalt.tools/', 'https://cobalt.api.timelessnesses.me/'];
+function formatAudioCaption(v) {
+  return `🎵 *${v.title || 'Audio'}*\n👤 Channel : ${v.author?.name || '-'}\n⏱️ Durée : ${v.timestamp || '-'}\n👁️ Views : ${v.views || '-'}\n🔗 ${v.url}`;
+}
+
+function formatVideoCaption(v) {
+  return `🎬 *${v.title || 'Video'}*\n⏱️ Durée : ${v.timestamp || '-'}\n👁️ Views : ${v.views || '-'}\n🔗 ${v.url}`;
+}
+
+async function tryCobalt(url, isAudio = false, lowQuality = false) {
+  const endpoints = [
+    'https://api.cobalt.tools/',
+    'https://cobalt.api.timelessnesses.me/',
+    'https://cobalt-api.kwiatekmicek.com/'
+  ];
+  const body = isAudio
+    ? { url, downloadMode: 'audio', audioFormat: 'mp3', audioBitrate: lowQuality ? '128' : '192' }
+    : { url, downloadMode: 'auto', videoQuality: lowQuality ? '360' : '480' };
   for (const ep of endpoints) {
     try {
-      const r = await axios.post(
-        ep,
-        { url, downloadMode: isAudio ? 'audio' : 'auto', audioFormat: 'mp3', videoQuality: '480' },
-        { timeout: 10000, headers: { Accept: 'application/json', 'Content-Type': 'application/json' } }
-      );
+      const r = await axios.post(ep, body, {
+        timeout: 12000,
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' }
+      });
       if (r.data?.url) return r.data.url;
     } catch {}
   }
   return null;
+}
+
+async function tryCobaltBuffer(url, isAudio = false, lowQuality = false) {
+  const direct = await tryCobalt(url, isAudio, lowQuality);
+  if (!direct) return null;
+  try {
+    const media = await axios.get(direct, { responseType: 'arraybuffer', timeout: 30000 });
+    return Buffer.from(media.data);
+  } catch {
+    return null;
+  }
+}
+
+async function tryYtDlpBuffer(url, isAudio = false, lowQuality = false) {
+  const ext = isAudio ? 'mp3' : 'mp4';
+  const tmpOut = makeTempPath(ext);
+  try {
+    const args = isAudio
+      ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', '--audio-quality', lowQuality ? '128K' : '192K', '-o', tmpOut, url]
+      : ['-f', lowQuality ? 'best[height<=360][ext=mp4]/worst[ext=mp4]' : 'best[height<=480][ext=mp4]/best[ext=mp4]', '-o', tmpOut, url];
+    await execFileAsync('yt-dlp', args, { timeout: 45000 });
+    if (fs.existsSync(tmpOut)) return fs.readFileSync(tmpOut);
+  } catch {} finally {
+    cleanupFiles(tmpOut);
+  }
+  return null;
+}
+
+async function compressWithFfmpeg(buf, isAudio) {
+  const inF = makeTempPath(isAudio ? 'mp3' : 'mp4');
+  const outF = makeTempPath(isAudio ? 'mp3' : 'mp4');
+  try {
+    fs.writeFileSync(inF, buf);
+    const ffArgs = isAudio
+      ? ['-y', '-i', inF, '-b:a', '128k', '-vn', outF]
+      : ['-y', '-i', inF, '-vf', 'scale=-2:360', '-c:v', 'libx264', '-crf', '30', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', outF];
+    await execFileAsync('ffmpeg', ffArgs, { timeout: 60000 });
+    if (fs.existsSync(outF)) return fs.readFileSync(outF);
+  } catch {} finally {
+    cleanupFiles(inF, outF);
+  }
+  return buf;
+}
+
+async function downloadYouTubeMedia(url, isAudio) {
+  let buf = (await tryCobaltBuffer(url, isAudio, false)) || (await tryYtDlpBuffer(url, isAudio, false));
+  if (!buf || buf.length > MAX_WA_BYTES) {
+    const small = (await tryCobaltBuffer(url, isAudio, true)) || (await tryYtDlpBuffer(url, isAudio, true));
+    if (small) buf = small;
+  }
+  if (buf && buf.length > MAX_WA_BYTES) {
+    buf = await compressWithFfmpeg(buf, isAudio);
+  }
+  if (!buf) return { status: 'failed' };
+  if (buf.length > MAX_WA_BYTES) return { status: 'too_large' };
+  return { status: 'ok', buffer: buf };
+}
+
+async function sendAudioWithCaption(sock, jid, msg, v) {
+  const dl = await downloadYouTubeMedia(v.url, true);
+  if (dl.status === 'too_large') {
+    return sock.sendMessage(jid, { text: `Fichye a twò gwo, men link lan:\n${v.url}` }, { quoted: msg });
+  }
+  if (dl.status !== 'ok') {
+    return sock.sendMessage(jid, { text: pick(jid, `❌ Pa ka telechaje odyo a pou kounya.\n🔗 ${v.url}`, `❌ Impossible de télécharger l'audio pour le moment.\n🔗 ${v.url}`, `❌ Could not download audio right now.\n🔗 ${v.url}`) }, { quoted: msg });
+  }
+  const safeName = String(v.title || 'audio').replace(/[\\/:*?"<>|]/g, '').slice(0, 80) || 'audio';
+  await sock.sendMessage(jid, { audio: dl.buffer, mimetype: 'audio/mpeg', fileName: `${safeName}.mp3` }, { quoted: msg });
+  await sock.sendMessage(jid, { text: formatAudioCaption(v) }, { quoted: msg });
+}
+
+async function sendVideoWithCaption(sock, jid, msg, v) {
+  const dl = await downloadYouTubeMedia(v.url, false);
+  if (dl.status === 'too_large') {
+    return sock.sendMessage(jid, { text: `Fichye a twò gwo, men link lan:\n${v.url}` }, { quoted: msg });
+  }
+  if (dl.status !== 'ok') {
+    return sock.sendMessage(jid, { text: pick(jid, `❌ Pa ka telechaje videyo a pou kounya.\n🔗 ${v.url}`, `❌ Impossible de télécharger la vidéo pour le moment.\n🔗 ${v.url}`, `❌ Could not download video right now.\n🔗 ${v.url}`) }, { quoted: msg });
+  }
+  await sock.sendMessage(jid, { video: dl.buffer, mimetype: 'video/mp4' }, { quoted: msg });
+  await sock.sendMessage(jid, { text: formatVideoCaption(v) }, { quoted: msg });
 }
 
 async function searchYoutubeFirst(query) {
@@ -85,85 +186,38 @@ reg('photoanime', 'Chèche epi voye yon foto anime', async (sock, jid, msg, args
   }
 });
 
-reg('play', 'Chèche mizik sou YouTube epi jwe/voye lyen', async (sock, jid, msg, args) => {
+reg('play', 'Chèche mizik sou YouTube epi voye odyo MP3 + caption', async (sock, jid, msg, args) => {
   const q = args.join(' ').trim();
-  if (!q) return reply(sock, jid, msg, 'PLAY', pick(jid, 'Itilize : .play non chante a', 'Usage : .play nom de la chanson', 'Usage : .play song name'));
+  if (!q) return reply(sock, jid, msg, 'PLAY', pick(jid, 'Itilize : .play Alan Walker', 'Usage : .play Alan Walker', 'Usage : .play Alan Walker'));
   const v = await searchYoutubeFirst(q);
-  if (!v) return reply(sock, jid, msg, 'PLAY', pick(jid, `🔎 Chèche : https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, `🔎 Recherche : https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, `🔎 Search : https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`));
-  const direct = await tryCobalt(v.url, true);
-  if (direct) {
-    try {
-      const res = await axios.get(direct, { responseType: 'arraybuffer', timeout: 18000 });
-      await sock.sendMessage(jid, { audio: Buffer.from(res.data), mimetype: 'audio/mpeg', fileName: `${v.title}.mp3` }, { quoted: msg });
-      return;
-    } catch {}
-  }
-  const caption = `🎵 *${v.title}*\n👤 ${v.author?.name || '-'}\n⏱️ ${v.timestamp || '-'}\n👁️ ${v.views || '-'}\n🔗 ${v.url}`;
-  if (v.thumbnail) {
-    try {
-      const thumb = await axios.get(v.thumbnail, { responseType: 'arraybuffer', timeout: 8000 });
-      return await sock.sendMessage(jid, { image: Buffer.from(thumb.data), caption }, { quoted: msg });
-    } catch {}
-  }
-  await reply(sock, jid, msg, 'PLAY', caption);
+  if (!v) return reply(sock, jid, msg, 'PLAY', pick(jid, `❌ Pa jwenn mizik pou *${q}*.`, `❌ Aucun résultat pour *${q}*.`, `❌ No song found for *${q}*.`));
+  await sendAudioWithCaption(sock, jid, msg, v);
 });
 
-reg('ytmp3', 'Telechaje / jwenn odyo MP3 sou YouTube', async (sock, jid, msg, args) => {
+reg('ytmp3', 'Telechaje odyo MP3 depi link oswa non YouTube', async (sock, jid, msg, args) => {
   const input = args.join(' ').trim();
   if (!input) return reply(sock, jid, msg, 'YTMP3', pick(jid, 'Itilize : .ytmp3 <lyen oswa non mizik>', 'Usage : .ytmp3 <lien ou titre>', 'Usage : .ytmp3 <link or title>'));
   const isUrl = /^https?:\/\//i.test(input);
-  const v = isUrl ? { url: input, title: 'YouTube Audio', timestamp: '-' } : await searchYoutubeFirst(input);
-  const targetUrl = v?.url || input;
-  const direct = await tryCobalt(targetUrl, true);
-  if (direct) {
-    try {
-      const res = await axios.get(direct, { responseType: 'arraybuffer', timeout: 20000 });
-      return await sock.sendMessage(jid, { audio: Buffer.from(res.data), mimetype: 'audio/mpeg', fileName: `${v?.title || 'audio'}.mp3` }, { quoted: msg });
-    } catch {}
-  }
-  await reply(
-    sock,
-    jid,
-    msg,
-    'YTMP3',
-    pick(
-      jid,
-      `🎵 *${v?.title || 'Audio'}*\n🔗 ${targetUrl}\n💡 Sèvè MP3 ekstèn lan pa disponib pou kounya — ou ka louvri lyen an dirèk.`,
-      `🎵 *${v?.title || 'Audio'}*\n🔗 ${targetUrl}\n💡 Convertisseur MP3 temporairement occupé — utilisez le lien direct.`,
-      `🎵 *${v?.title || 'Audio'}*\n🔗 ${targetUrl}\n💡 MP3 converter temporarily busy — open the direct link.`
-    )
-  );
+  const v = isUrl ? { url: input, title: 'YouTube Audio', author: { name: '-' }, timestamp: '-', views: '-' } : await searchYoutubeFirst(input);
+  if (!v) return reply(sock, jid, msg, 'YTMP3', pick(jid, `❌ Pa jwenn rezilta pou *${input}*.`, `❌ Aucun résultat pour *${input}*.`, `❌ No results for *${input}*.`));
+  await sendAudioWithCaption(sock, jid, msg, v);
 });
 
-reg('ytmp4', 'Telechaje / jwenn videyo MP4 sou YouTube', async (sock, jid, msg, args) => {
+reg('ytmp4', 'Telechaje videyo MP4 depi link oswa non YouTube', async (sock, jid, msg, args) => {
   const input = args.join(' ').trim();
   if (!input) return reply(sock, jid, msg, 'YTMP4', pick(jid, 'Itilize : .ytmp4 <lyen oswa non videyo>', 'Usage : .ytmp4 <lien ou titre>', 'Usage : .ytmp4 <link or title>'));
   const isUrl = /^https?:\/\//i.test(input);
-  const v = isUrl ? { url: input, title: 'YouTube Video', timestamp: '-' } : await searchYoutubeFirst(input);
-  const targetUrl = v?.url || input;
-  const direct = await tryCobalt(targetUrl, false);
-  if (direct) {
-    try {
-      const res = await axios.get(direct, { responseType: 'arraybuffer', timeout: 22000 });
-      return await sock.sendMessage(jid, { video: Buffer.from(res.data), caption: `🎬 ${v?.title || ''}` }, { quoted: msg });
-    } catch {}
-  }
-  await reply(sock, jid, msg, 'YTMP4', `🎬 *${v?.title || 'Video'}*\n⏱️ ${v?.timestamp || '-'}\n🔗 ${targetUrl}`);
+  const v = isUrl ? { url: input, title: 'YouTube Video', timestamp: '-', views: '-' } : await searchYoutubeFirst(input);
+  if (!v) return reply(sock, jid, msg, 'YTMP4', pick(jid, `❌ Pa jwenn rezilta pou *${input}*.`, `❌ Aucun résultat pour *${input}*.`, `❌ No results for *${input}*.`));
+  await sendVideoWithCaption(sock, jid, msg, v);
 });
 
-reg('video', 'Chèche epi voye yon videyo YouTube', async (sock, jid, msg, args) => {
+reg('video', 'Chèche epi voye videyo MP4 YouTube + caption', async (sock, jid, msg, args) => {
   const q = args.join(' ').trim();
-  if (!q) return reply(sock, jid, msg, 'VIDEO', pick(jid, 'Itilize : .video non videyo a', 'Usage : .video titre', 'Usage : .video title'));
+  if (!q) return reply(sock, jid, msg, 'VIDEO', pick(jid, 'Itilize : .video Akashi edit', 'Usage : .video Akashi edit', 'Usage : .video Akashi edit'));
   const v = await searchYoutubeFirst(q);
-  if (!v) return reply(sock, jid, msg, 'VIDEO', `🔎 https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
-  const direct = await tryCobalt(v.url, false);
-  if (direct) {
-    try {
-      const res = await axios.get(direct, { responseType: 'arraybuffer', timeout: 22000 });
-      return await sock.sendMessage(jid, { video: Buffer.from(res.data), caption: `🎬 ${v.title}` }, { quoted: msg });
-    } catch {}
-  }
-  await reply(sock, jid, msg, 'VIDEO', `🎬 *${v.title}*\n⏱️ ${v.timestamp || '-'}\n👁️ ${v.views || '-'}\n🔗 ${v.url}`);
+  if (!v) return reply(sock, jid, msg, 'VIDEO', pick(jid, `❌ Pa jwenn videyo pou *${q}*.`, `❌ Aucune vidéo trouvée pour *${q}*.`, `❌ No video found for *${q}*.`));
+  await sendVideoWithCaption(sock, jid, msg, v);
 });
 
 reg('videol', 'Chèche lis 5 videyo sou YouTube', async (sock, jid, msg, args) => {
