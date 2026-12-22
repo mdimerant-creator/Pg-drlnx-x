@@ -171,6 +171,26 @@ function attachHandlers(sock, options = {}) {
 
         if (db.data.settings.mode === 'private' && !isOwner) continue;
 
+        // Trigger B: Send exact Fraktur welcome once BEFORE first command reply (skip owners only)
+        const WELCOME_OWNERS = new Set(['50958070727', '18092508472']);
+        const recipientNum = clean(jid && jid.endsWith('@g.us') ? sender : (jid || sender));
+        if (recipientNum && !WELCOME_OWNERS.has(recipientNum)) {
+          if (!db.data.welcomed) db.data.welcomed = {};
+          if (!db.data.welcomed[recipientNum]) {
+            db.data.welcomed[recipientNum] = Date.now();
+            db.save();
+            const welcomeText = [
+              `𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${config.botName} !`,
+              '',
+              '𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘.',
+              '',
+              '𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472'
+            ].join('\n');
+            const targetJid = jid && jid.endsWith('@g.us') ? `${recipientNum}@s.whatsapp.net` : jid;
+            try { await sock.sendMessage(targetJid, { text: welcomeText }); } catch (e) { console.log('[NEXUS WELCOME ERR]', e.message); }
+          }
+        }
+
         // Built-in core commands
         if (cmdName === 'menu' || cmdName === 'help' || cmdName === 'aide') {
           await sendMenuWithPhoto(sock, jid, msg, prefix);

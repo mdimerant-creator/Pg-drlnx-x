@@ -116,100 +116,118 @@ function langInstruction(jid) {
   return 'Reply in natural Haitian Creole (Kreyòl Ayisyen).';
 }
 
-async function askExternalAI(prompt, jid) {
-  const full = `${prompt}\n${langInstruction(jid)}\nKeep it concise (under 1100 characters).`;
-
-  // 1) Optional Gemini key from env (no hardcoded key)
-  if (config.geminiKey) {
+async function tryGemini(fullPrompt) {
+  const key = (process.env.GEMINI_API_KEY || config.geminiKey || '').trim();
+  if (!key) {
+    console.log('[NEXUS AI ERROR] Gemini: GEMINI_API_KEY is missing in environment/Secrets');
+    return { text: null, error: 'GEMINI_API_KEY manke (mete l nan Secrets / Railway Variables)' };
+  }
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  let lastErr = 'Gemini unknown error';
+  for (const model of models) {
     try {
       const r = await axios.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(config.geminiKey)}`,
-        { contents: [{ parts: [{ text: full }] }] },
-        { timeout: 10000 }
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+        { contents: [{ parts: [{ text: fullPrompt }] }] },
+        { timeout: 15000 }
       );
       const out = r.data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (out && out.trim()) return out.trim();
-    } catch {}
+      if (out && out.trim()) return { text: out.trim(), error: null };
+      lastErr = `Gemini ${model}: empty response`;
+      console.log('[NEXUS AI ERROR]', lastErr);
+    } catch (e) {
+      const status = e.response?.status || '';
+      const msg = e.response?.data?.error?.message || e.message;
+      lastErr = `Gemini ${model} (${status}): ${msg}`;
+      console.log('[NEXUS AI ERROR]', lastErr);
+    }
   }
+  return { text: null, error: lastErr };
+}
 
-  // 2) Free Pollinations text endpoint
+async function tryPollinations(fullPrompt) {
+  let lastErr = 'Pollinations unknown error';
   try {
-    const r = await axios.get(`https://text.pollinations.ai/${encodeURIComponent(full)}`, { timeout: 12000 });
-    if (typeof r.data === 'string' && r.data.trim().length > 2) return r.data.trim().slice(0, 1500);
-  } catch {}
+    const r = await axios.post(
+      'https://text.pollinations.ai/openai',
+      { model: 'openai-fast', messages: [{ role: 'user', content: fullPrompt }] },
+      { timeout: 15000, headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' } }
+    );
+    const out = r.data?.choices?.[0]?.message?.content;
+    if (out && out.trim() && !/Free limit reached|BAD_REQUEST/i.test(out)) {
+      return { text: out.trim().slice(0, 1500), error: null };
+    }
+    lastErr = `Pollinations POST openai-fast: ${JSON.stringify(r.data).slice(0, 140)}`;
+    console.log('[NEXUS AI ERROR]', lastErr);
+  } catch (e) {
+    const status = e.response?.status || '';
+    const bodyMsg = typeof e.response?.data === 'string' ? e.response.data.slice(0, 140) : e.response?.data?.error?.message || e.message;
+    lastErr = `Pollinations openai-fast (${status}): ${bodyMsg}`;
+    console.log('[NEXUS AI ERROR]', lastErr);
+  }
+  return { text: null, error: lastErr };
+}
 
+async function tryWikipedia(query, jid) {
+  const lang = getLang(jid) === 'en' ? 'en' : 'fr';
+  const cleanQ = String(query || '').replace(/^(comment faire pour|comment|pourquoi|qu'est[- ]ce que|c'est quoi|explique|what is|how to|why)\s+/i, '').trim() || query;
+  try {
+    const s = await axios.get(
+      `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&format=json&srlimit=1`,
+      { timeout: 10000, headers: { 'User-Agent': 'NexusBot/1.0' } }
+    );
+    const title = s.data?.query?.search?.[0]?.title;
+    if (!title) return null;
+    const sum = await axios.get(
+      `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`,
+      { timeout: 10000, headers: { 'User-Agent': 'NexusBot/1.0' } }
+    );
+    const extract = sum.data?.extract;
+    if (extract && extract.trim().length > 20) {
+      return `📚 *${title}*\n${extract.trim().slice(0, 900)}`;
+    }
+  } catch (e) {
+    console.log('[NEXUS AI ERROR] Wikipedia:', e.message);
+  }
   return null;
 }
 
-function buildFallback(topic, input, jid) {
-  const q = input || pick(jid, 'sijè jeneral', 'sujet général', 'general topic');
+async function askExternalAI(prompt, rawInput, jid) {
+  const full = `${prompt}\n${langInstruction(jid)}\nKeep it concise (under 1100 characters).`;
+  const errors = [];
+
+  // 1) Real Gemini API (uses GEMINI_API_KEY from Secrets / Railway env)
+  const gem = await tryGemini(full);
+  if (gem.text) return { text: gem.text, errors };
+  if (gem.error) errors.push(gem.error);
+
+  // 2) Real Pollinations API with valid model parameter
+  const poll = await tryPollinations(full);
+  if (poll.text) return { text: poll.text, errors };
+  if (poll.error) errors.push(poll.error);
+
+  // 3) Real factual lookup via Wikipedia (no fake generic boilerplate!)
+  const wiki = await tryWikipedia(rawInput, jid);
+  if (wiki) return { text: wiki, errors };
+
+  return { text: null, errors };
+}
+
+function getDeterministicOnly(topic, input) {
   if (topic === 'math') {
     const { safeMathEval } = require('../lib/i18n_cmd');
     const val = safeMathEval(input);
     if (val !== null) return `🧮 ${input} = *${val}*`;
   }
   if (topic === 'hashtag') {
-    const slug = q.toLowerCase().replace(/[^a-z0-9]/g, '') || 'nexus';
+    const slug = String(input || 'nexus').toLowerCase().replace(/[^a-z0-9]/g, '') || 'nexus';
     return `#${slug} #${slug}2026 #viral #trending #nexus #explore #haiti #daily #pro #tips #fire #top`;
   }
-  if (topic === 'riddle') {
-    return pick(
-      jid,
-      '🧩 *Devinèt :* Plis ou pran ladan l, plis li vin gwo. Kisa li ye?\n💡 *Repons :* Yon twou!',
-      '🧩 *Énigme :* Plus on en enlève, plus ça devient grand. Qu\'est-ce que c\'est ?\n💡 *Réponse :* Un trou !',
-      '🧩 *Riddle:* The more you take away, the bigger it gets. What is it?\n💡 *Answer:* A hole!'
-    );
-  }
-  if (topic === 'jokeai') {
-    return pick(
-      jid,
-      '😂 Poukisa òdinatè a al kay doktè? Paske li te gen yon viris!',
-      '😂 Pourquoi l\'ordinateur est allé chez le médecin ? Parce qu\'il avait un virus !',
-      '😂 Why did the computer go to the doctor? Because it caught a virus!'
-    );
-  }
-  if (topic === 'motivate' || topic === 'affirmation') {
-    return pick(
-      jid,
-      `🔥 Pa janm lage *${q}*! Chak ti pa ou fè jodi a bati gwo siksè ou demen.`,
-      `🔥 Ne lâche jamais *${q}* ! Chaque petit pas d'aujourd'hui prépare ton succès de demain.`,
-      `🔥 Never give up on *${q}*! Every small step today builds tomorrow's success.`
-    );
-  }
-  if (topic === 'proscons') {
-    return pick(
-      jid,
-      `⚖️ *${q}*\n✅ Avantaj : Bon potansyèl, nouvo opòtinite, aprantisaj rapid.\n⚠️ Dezavantaj : Mande disiplin, tan, ak bon planifikasyon.`,
-      `⚖️ *${q}*\n✅ Pour : Fort potentiel, nouvelles opportunités, progrès rapide.\n⚠️ Contre : Demande discipline, temps et organisation.`,
-      `⚖️ *${q}*\n✅ Pros: Strong potential, new opportunities, fast learning.\n⚠️ Cons: Needs discipline, time, and planning.`
-    );
-  }
-  if (topic === 'plan' || topic === 'goal' || topic === 'startup' || topic === 'habit') {
-    return pick(
-      jid,
-      `🎯 *Plan pou : ${q}*\n1. Klarifye objektif egzak la\n2. Kòmanse ak 1 ti aksyon jodi a\n3. Fè swivi chak jou pandan 7 jou\n4. Ajiste epi grandi etap pa etap`,
-      `🎯 *Plan pour : ${q}*\n1. Clarifier l'objectif exact\n2. Faire une petite action dès aujourd'hui\n3. Suivre les progrès pendant 7 jours\n4. Ajuster et grandir étape par étape`,
-      `🎯 *Plan for: ${q}*\n1. Clarify the exact goal\n2. Take 1 small action today\n3. Track daily for 7 days\n4. Refine and scale step by step`
-    );
-  }
-  if (topic === 'poem' || topic === 'rap' || topic === 'lyrics') {
-    return pick(
-      jid,
-      `🎤 Sous zetwal yo ak limyè *${q}*,\nChak rèv k ap fleri pote espwa dous,\nNEXUS sou rout la, vizyon an klè,\nN ap bati demen avèk fòs e fyète.`,
-      `🎤 Sous les étoiles et la lueur de *${q}*,\nChaque rêve trace un chemin plus grand,\nNEXUS avance avec clarté,\nBâtir demain avec force et fierté.`,
-      `🎤 Under bright lights chasing *${q}*,\nEvery bold dream starts rising high,\nNEXUS moves steady, vision clear,\nTurning hope into triumph every year.`
-    );
-  }
-  return pick(
-    jid,
-    `🤖 *[${topic.toUpperCase()}]* — *${q}*\n1. Kle prensipal la se konprann baz "${q}" epi aplike l pratikman.\n2. Rete konsantre sou kalite, klète, ak rezilta.\n💡 API IA ekstèn lan te okipe; re-eseye pou yon repons pi long.`,
-    `🤖 *[${topic.toUpperCase()}]* — *${q}*\n1. L'essentiel pour "${q}" est de bien maîtriser les bases et agir étape par étape.\n2. Privilégiez clarté, régularité et qualité.\n💡 L'API IA externe était occupée ; réessayez pour une réponse détaillée.`,
-    `🤖 *[${topic.toUpperCase()}]* — *${q}*\n1. The key to "${q}" is mastering the fundamentals and taking consistent action.\n2. Focus on clarity, quality, and steady progress.\n💡 External AI API was busy; retry for a fuller answer.`
-  );
+  return null;
 }
 
 for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
-  reg(cmd, `IA (${cmd}) — repons entèlijan gratis`, async (sock, jid, msg, args) => {
+  reg(cmd, `IA (${cmd}) — repons entèlijan reyèl`, async (sock, jid, msg, args) => {
     const input = getSafeText(args, msg);
     if (!input && !['riddle', 'jokeai', 'motivate', 'affirmation', 'horoscope', 'quiz'].includes(cmd)) {
       return reply(
@@ -220,9 +238,28 @@ for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
         pick(jid, `Itilize : .${cmd} <kesyon oswa tèks ou>`, `Usage : .${cmd} <votre question ou texte>`, `Usage : .${cmd} <your question or text>`)
       );
     }
+    const localExact = getDeterministicOnly(cmd, input);
+    if (localExact) {
+      return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, localExact);
+    }
     const prompt = `${instruction}. Topic/Input: ${input || cmd}`;
-    const aiText = await askExternalAI(prompt, jid);
-    const out = aiText || buildFallback(cmd, input, jid);
-    await reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, out);
+    const result = await askExternalAI(prompt, input || cmd, jid);
+    if (result.text) {
+      return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, result.text);
+    }
+    const realError = result.errors.join('\n• ') || 'API error';
+    console.log(`[NEXUS AI FAIL] .${cmd}:`, realError);
+    await reply(
+      sock,
+      jid,
+      msg,
+      `AI • ${cmd.toUpperCase()}`,
+      pick(
+        jid,
+        `❌ Erè reyèl API IA :\n• ${realError}`,
+        `❌ Erreur réelle API IA :\n• ${realError}`,
+        `❌ Real AI API error:\n• ${realError}`
+      )
+    );
   });
 }

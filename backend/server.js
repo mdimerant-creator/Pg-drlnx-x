@@ -216,9 +216,7 @@ function buildWelcomeMessage(botDisplayName) {
     "",
     "𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘.",
     "",
-    "𝕺𝖜𝖓𝖊𝖗 :",
-    "+50958070727",
-    "+18092508472",
+    "𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472",
   ].join("\n");
 }
 
@@ -239,7 +237,7 @@ async function maybeSendWelcomeOnce(sock, entry) {
   } catch {}
 
   try {
-    await delay(1500);
+    await delay(3000);
     if (!entry.connected || entry.sock !== sock) return;
     const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
     const targetJid = `${cleanNum}@s.whatsapp.net`;
