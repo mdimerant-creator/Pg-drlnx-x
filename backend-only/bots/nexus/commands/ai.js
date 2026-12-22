@@ -116,101 +116,171 @@ function langInstruction(jid) {
   return 'Reply in natural Haitian Creole (Kreyòl Ayisyen).';
 }
 
+const AI_TIMEOUT_MS = 10000;
+
 async function tryGemini(fullPrompt) {
   const key = (process.env.GEMINI_API_KEY || config.geminiKey || '').trim();
-  if (!key) {
-    console.log('[NEXUS AI ERROR] Gemini: GEMINI_API_KEY is missing in environment/Secrets');
-    return { text: null, error: 'GEMINI_API_KEY manke (mete l nan Secrets / Railway Variables)' };
-  }
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-  let lastErr = 'Gemini unknown error';
+  if (!key) return { text: null, error: 'GEMINI_API_KEY manke' };
+  const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+  let lastErr = 'Gemini echwe';
   for (const model of models) {
     try {
       const r = await axios.post(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
         { contents: [{ parts: [{ text: fullPrompt }] }] },
-        { timeout: 15000 }
+        { timeout: AI_TIMEOUT_MS }
       );
       const out = r.data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (out && out.trim()) return { text: out.trim(), error: null };
-      lastErr = `Gemini ${model}: empty response`;
-      console.log('[NEXUS AI ERROR]', lastErr);
+      if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+      lastErr = `${model}: repons vid`;
     } catch (e) {
-      const status = e.response?.status || '';
-      const msg = e.response?.data?.error?.message || e.message;
-      lastErr = `Gemini ${model} (${status}): ${msg}`;
-      console.log('[NEXUS AI ERROR]', lastErr);
+      lastErr = `${model} (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`;
     }
   }
   return { text: null, error: lastErr };
+}
+
+async function tryGroq(fullPrompt) {
+  const key = (process.env.GROQ_API_KEY || '').trim();
+  if (!key) return { text: null, error: 'GROQ_API_KEY manke' };
+  const models = ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile'];
+  let lastErr = 'Groq echwe';
+  for (const model of models) {
+    try {
+      const r = await axios.post(
+        'https://api.groq.com/openai/v1/chat/completions',
+        { model, messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
+        { timeout: AI_TIMEOUT_MS, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
+      );
+      const out = r.data?.choices?.[0]?.message?.content;
+      if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+      lastErr = `${model}: repons vid`;
+    } catch (e) {
+      lastErr = `${model} (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`;
+    }
+  }
+  return { text: null, error: lastErr };
+}
+
+async function tryOpenRouter(fullPrompt) {
+  const key = (process.env.OPENROUTER_API_KEY || '').trim();
+  if (!key) return { text: null, error: 'OPENROUTER_API_KEY manke' };
+  const models = ['openai/gpt-4o-mini', 'meta-llama/llama-3.1-8b-instruct'];
+  let lastErr = 'OpenRouter echwe';
+  for (const model of models) {
+    try {
+      const r = await axios.post(
+        'https://openrouter.ai/api/v1/chat/completions',
+        { model, messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
+        {
+          timeout: AI_TIMEOUT_MS,
+          headers: {
+            Authorization: `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': 'https://pg-drlnx-x-production.up.railway.app',
+            'X-Title': 'NEXUS X ULTIMATE'
+          }
+        }
+      );
+      const out = r.data?.choices?.[0]?.message?.content;
+      if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+      lastErr = `${model}: repons vid`;
+    } catch (e) {
+      lastErr = `${model} (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`;
+    }
+  }
+  return { text: null, error: lastErr };
+}
+
+async function tryTogether(fullPrompt) {
+  const key = (process.env.TOGETHER_API_KEY || '').trim();
+  if (!key) return { text: null, error: 'TOGETHER_API_KEY manke' };
+  try {
+    const r = await axios.post(
+      'https://api.together.xyz/v1/chat/completions',
+      { model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
+      { timeout: AI_TIMEOUT_MS, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
+    );
+    const out = r.data?.choices?.[0]?.message?.content;
+    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+    return { text: null, error: 'Together: repons vid' };
+  } catch (e) {
+    return { text: null, error: `Together (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}` };
+  }
+}
+
+async function tryHuggingFace(fullPrompt) {
+  const key = (process.env.HUGGINGFACE_API_KEY || '').trim();
+  if (!key) return { text: null, error: 'HUGGINGFACE_API_KEY manke' };
+  try {
+    const r = await axios.post(
+      'https://router.huggingface.co/v1/chat/completions',
+      { model: 'meta-llama/Llama-3.1-8B-Instruct', messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
+      { timeout: AI_TIMEOUT_MS, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
+    );
+    const out = r.data?.choices?.[0]?.message?.content;
+    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+    return { text: null, error: 'HuggingFace: repons vid' };
+  } catch (e) {
+    return { text: null, error: `HuggingFace (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}` };
+  }
 }
 
 async function tryPollinations(fullPrompt) {
-  let lastErr = 'Pollinations unknown error';
-  try {
-    const r = await axios.post(
-      'https://text.pollinations.ai/openai',
-      { model: 'openai-fast', messages: [{ role: 'user', content: fullPrompt }] },
-      { timeout: 15000, headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' } }
-    );
-    const out = r.data?.choices?.[0]?.message?.content;
-    if (out && out.trim() && !/Free limit reached|BAD_REQUEST/i.test(out)) {
-      return { text: out.trim().slice(0, 1500), error: null };
+  // Only valid model names — never openai-fast or broken gpt-6-luna:classic alias
+  const models = ['gpt-4o-mini', 'llama', 'mistral'];
+  let lastErr = 'Pollinations echwe';
+  for (const model of models) {
+    try {
+      const r = await axios.post(
+        'https://text.pollinations.ai/openai',
+        { model, messages: [{ role: 'user', content: fullPrompt }] },
+        { timeout: AI_TIMEOUT_MS, headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' } }
+      );
+      const out = r.data?.choices?.[0]?.message?.content;
+      if (out && out.trim() && !/Free limit reached|BAD_REQUEST|Invalid model|gpt-6-luna/i.test(out)) {
+        return { text: out.trim().slice(0, 1500), error: null };
+      }
+      lastErr = `${model}: repons envalid`;
+    } catch (e) {
+      const status = e.response?.status || 'ERR';
+      const msg = typeof e.response?.data === 'string'
+        ? e.response.data.slice(0, 120)
+        : e.response?.data?.error?.message || e.message;
+      lastErr = `${model} (${status}): ${msg}`;
     }
-    lastErr = `Pollinations POST openai-fast: ${JSON.stringify(r.data).slice(0, 140)}`;
-    console.log('[NEXUS AI ERROR]', lastErr);
-  } catch (e) {
-    const status = e.response?.status || '';
-    const bodyMsg = typeof e.response?.data === 'string' ? e.response.data.slice(0, 140) : e.response?.data?.error?.message || e.message;
-    lastErr = `Pollinations openai-fast (${status}): ${bodyMsg}`;
-    console.log('[NEXUS AI ERROR]', lastErr);
   }
   return { text: null, error: lastErr };
 }
 
-async function tryWikipedia(query, jid) {
-  const lang = getLang(jid) === 'en' ? 'en' : 'fr';
-  const cleanQ = String(query || '').replace(/^(comment faire pour|comment|pourquoi|qu'est[- ]ce que|c'est quoi|explique|what is|how to|why)\s+/i, '').trim() || query;
-  try {
-    const s = await axios.get(
-      `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&format=json&srlimit=1`,
-      { timeout: 10000, headers: { 'User-Agent': 'NexusBot/1.0' } }
-    );
-    const title = s.data?.query?.search?.[0]?.title;
-    if (!title) return null;
-    const sum = await axios.get(
-      `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`,
-      { timeout: 10000, headers: { 'User-Agent': 'NexusBot/1.0' } }
-    );
-    const extract = sum.data?.extract;
-    if (extract && extract.trim().length > 20) {
-      return `📚 *${title}*\n${extract.trim().slice(0, 900)}`;
-    }
-  } catch (e) {
-    console.log('[NEXUS AI ERROR] Wikipedia:', e.message);
-  }
-  return null;
-}
+async function askExternalAI(prompt, jid) {
+  const full = `${prompt}\n${langInstruction(jid)}\nReponn dirèkteman ak kesyon an, kout e klè (mwens ke 1100 karaktè).`;
+  const providers = [
+    { label: 'API 1 - Gemini', fn: tryGemini },
+    { label: 'API 2 - Groq', fn: tryGroq },
+    { label: 'API 3 - OpenRouter', fn: tryOpenRouter },
+    { label: 'API 4 - Together', fn: tryTogether },
+    { label: 'API 5 - HuggingFace', fn: tryHuggingFace },
+    { label: 'API 6 - Pollinations', fn: tryPollinations }
+  ];
 
-async function askExternalAI(prompt, rawInput, jid) {
-  const full = `${prompt}\n${langInstruction(jid)}\nKeep it concise (under 1100 characters).`;
   const errors = [];
-
-  // 1) Real Gemini API (uses GEMINI_API_KEY from Secrets / Railway env)
-  const gem = await tryGemini(full);
-  if (gem.text) return { text: gem.text, errors };
-  if (gem.error) errors.push(gem.error);
-
-  // 2) Real Pollinations API with valid model parameter
-  const poll = await tryPollinations(full);
-  if (poll.text) return { text: poll.text, errors };
-  if (poll.error) errors.push(poll.error);
-
-  // 3) Real factual lookup via Wikipedia (no fake generic boilerplate!)
-  const wiki = await tryWikipedia(rawInput, jid);
-  if (wiki) return { text: wiki, errors };
-
-  return { text: null, errors };
+  for (let i = 0; i < providers.length; i++) {
+    const p = providers[i];
+    const next = providers[i + 1];
+    const res = await p.fn(full);
+    if (res.text) {
+      console.log(`[NEXUS AI OK] ${p.label}`);
+      return { text: res.text, provider: p.label, errors };
+    }
+    errors.push(`${p.label}: ${res.error}`);
+    if (next) {
+      console.log(`${p.label} echwe: ${res.error}, ap eseye ${next.label}...`);
+    } else {
+      console.log(`${p.label} echwe: ${res.error}. Pa gen lòt API.`);
+    }
+  }
+  return { text: null, provider: null, errors };
 }
 
 function getDeterministicOnly(topic, input) {
@@ -227,7 +297,7 @@ function getDeterministicOnly(topic, input) {
 }
 
 for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
-  reg(cmd, `IA (${cmd}) — repons entèlijan reyèl`, async (sock, jid, msg, args) => {
+  reg(cmd, `IA (${cmd}) — sistèm multi-API fallback`, async (sock, jid, msg, args) => {
     const input = getSafeText(args, msg);
     if (!input && !['riddle', 'jokeai', 'motivate', 'affirmation', 'horoscope', 'quiz'].includes(cmd)) {
       return reply(
@@ -242,24 +312,12 @@ for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
     if (localExact) {
       return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, localExact);
     }
-    const prompt = `${instruction}. Topic/Input: ${input || cmd}`;
-    const result = await askExternalAI(prompt, input || cmd, jid);
+    const prompt = `${instruction}. Question/Input: ${input || cmd}`;
+    const result = await askExternalAI(prompt, jid);
     if (result.text) {
       return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, result.text);
     }
-    const realError = result.errors.join('\n• ') || 'API error';
-    console.log(`[NEXUS AI FAIL] .${cmd}:`, realError);
-    await reply(
-      sock,
-      jid,
-      msg,
-      `AI • ${cmd.toUpperCase()}`,
-      pick(
-        jid,
-        `❌ Erè reyèl API IA :\n• ${realError}`,
-        `❌ Erreur réelle API IA :\n• ${realError}`,
-        `❌ Real AI API error:\n• ${realError}`
-      )
-    );
+    console.log(`[NEXUS AI ALL FAILED] .${cmd} ->`, result.errors.join(' | '));
+    await reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, 'Tout API yo echwe, eseye ankò');
   });
 }
