@@ -118,87 +118,66 @@ function langInstruction(jid) {
 
 const AI_TIMEOUT_MS = 10000;
 
-async function tryGemini(fullPrompt) {
-  const key = (process.env.GEMINI_API_KEY || config.geminiKey || '').trim();
-  if (!key) {
-    console.log('KLE MANKE: mete GEMINI_API_KEY nan Secrets');
-    return { text: null, error: 'KLE MANKE: mete GEMINI_API_KEY nan Secrets' };
-  }
-  const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
-  let lastErr = 'Gemini echwe';
-  for (const model of models) {
-    try {
-      const r = await axios.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
-        { contents: [{ parts: [{ text: fullPrompt }] }] },
-        { timeout: AI_TIMEOUT_MS }
-      );
-      const out = r.data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-      lastErr = `${model}: repons vid`;
-    } catch (e) {
-      lastErr = `${model} (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`;
-    }
-  }
-  return { text: null, error: lastErr };
-}
-
 async function tryGroq(fullPrompt) {
   const key = (process.env.GROQ_API_KEY || '').trim();
   if (!key) {
-    console.log('KLE MANKE: mete GROQ_API_KEY nan Secrets');
-    return { text: null, error: 'KLE MANKE: mete GROQ_API_KEY nan Secrets' };
+    console.log('[NEXUS AI] KLE MANKE: GROQ_API_KEY pa nan process.env');
+    return { text: null, error: 'GROQ_API_KEY manke' };
   }
-  const models = ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile'];
-  let lastErr = 'Groq echwe';
-  for (const model of models) {
-    try {
-      const r = await axios.post(
-        'https://api.groq.com/openai/v1/chat/completions',
-        { model, messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
-        { timeout: AI_TIMEOUT_MS, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
-      );
-      const out = r.data?.choices?.[0]?.message?.content;
-      if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-      lastErr = `${model}: repons vid`;
-    } catch (e) {
-      lastErr = `${model} (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`;
-    }
+  try {
+    const r = await axios.post(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        model: 'llama-3.1-8b-instant',
+        messages: [{ role: 'user', content: fullPrompt }],
+        max_tokens: 450
+      },
+      {
+        timeout: AI_TIMEOUT_MS,
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    const out = r.data?.choices?.[0]?.message?.content;
+    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+    return { text: null, error: 'llama-3.1-8b-instant: repons vid' };
+  } catch (e) {
+    return {
+      text: null,
+      error: `Groq (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`
+    };
   }
-  return { text: null, error: lastErr };
 }
 
-async function tryOpenRouter(fullPrompt) {
-  const key = (process.env.OPENROUTER_API_KEY || '').trim();
+async function tryGemini(fullPrompt) {
+  const key = (process.env.GEMINI_API_KEY || '').trim();
   if (!key) {
-    console.log('KLE MANKE: mete OPENROUTER_API_KEY nan Secrets');
-    return { text: null, error: 'KLE MANKE: mete OPENROUTER_API_KEY nan Secrets' };
+    console.log('[NEXUS AI] KLE MANKE: GEMINI_API_KEY pa nan process.env');
+    return { text: null, error: 'GEMINI_API_KEY manke' };
   }
-  const models = ['openai/gpt-4o-mini', 'meta-llama/llama-3.1-8b-instruct'];
-  let lastErr = 'OpenRouter echwe';
-  for (const model of models) {
-    try {
-      const r = await axios.post(
-        'https://openrouter.ai/api/v1/chat/completions',
-        { model, messages: [{ role: 'user', content: fullPrompt }], max_tokens: 450 },
-        {
-          timeout: AI_TIMEOUT_MS,
-          headers: {
-            Authorization: `Bearer ${key}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': 'https://pg-drlnx-x-production.up.railway.app',
-            'X-Title': 'NEXUS X ULTIMATE'
-          }
+  try {
+    const r = await axios.post(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+      { contents: [{ parts: [{ text: fullPrompt }] }] },
+      {
+        timeout: AI_TIMEOUT_MS,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key
         }
-      );
-      const out = r.data?.choices?.[0]?.message?.content;
-      if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-      lastErr = `${model}: repons vid`;
-    } catch (e) {
-      lastErr = `${model} (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`;
-    }
+      }
+    );
+    const out = r.data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
+    return { text: null, error: 'gemini-2.0-flash: repons vid' };
+  } catch (e) {
+    return {
+      text: null,
+      error: `Gemini (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`
+    };
   }
-  return { text: null, error: lastErr };
 }
 
 function isBadPollinationsBody(text) {
@@ -207,39 +186,31 @@ function isBadPollinationsBody(text) {
 
 async function tryPollinations(fullPrompt) {
   const encoded = encodeURIComponent(fullPrompt);
-  const models = ['openai', 'llama', 'mistral'];
-  let lastErr = 'Pollinations echwe';
-
-  for (const model of models) {
-    try {
-      const r = await axios.get(
-        `https://text.pollinations.ai/${encoded}?model=${encodeURIComponent(model)}`,
-        { timeout: AI_TIMEOUT_MS, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0' } }
-      );
-      const raw = typeof r.data === 'string' ? r.data : JSON.stringify(r.data || '');
-      if (!isBadPollinationsBody(raw)) {
-        return { text: raw.trim().slice(0, 1500), error: null };
-      }
-      lastErr = `GET model=${model}: repons envalid`;
-    } catch (e) {
-      const status = e.response?.status || 'ERR';
-      const msg = typeof e.response?.data === 'string'
-        ? e.response.data.slice(0, 140)
-        : e.response?.data?.error?.message || e.message;
-      lastErr = `GET model=${model} (${status}): ${msg}`;
+  try {
+    const r = await axios.get(
+      `https://text.pollinations.ai/${encoded}?model=openai`,
+      { timeout: AI_TIMEOUT_MS, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0' } }
+    );
+    const raw = typeof r.data === 'string' ? r.data : JSON.stringify(r.data || '');
+    if (!isBadPollinationsBody(raw)) {
+      return { text: raw.trim().slice(0, 1500), error: null };
     }
+    return { text: null, error: 'Pollinations (openai): repons envalid' };
+  } catch (e) {
+    const status = e.response?.status || 'ERR';
+    const msg = typeof e.response?.data === 'string'
+      ? e.response.data.slice(0, 140)
+      : e.response?.data?.error?.message || e.message;
+    return { text: null, error: `Pollinations (${status}): ${msg}` };
   }
-
-  return { text: null, error: lastErr };
 }
 
 async function askExternalAI(prompt, jid) {
   const full = `${prompt}\n${langInstruction(jid)}\nReponn dirèkteman ak kesyon an, kout e klè (mwens ke 1100 karaktè).`;
   const providers = [
-    { label: 'API 1 - Gemini', fn: tryGemini },
-    { label: 'API 2 - Groq', fn: tryGroq },
-    { label: 'API 3 - OpenRouter', fn: tryOpenRouter },
-    { label: 'API 4 - Pollinations', fn: tryPollinations }
+    { label: 'API 1 - Groq', fn: tryGroq },
+    { label: 'API 2 - Gemini', fn: tryGemini },
+    { label: 'API 3 - Pollinations', fn: tryPollinations }
   ];
 
   const errors = [];
@@ -253,9 +224,9 @@ async function askExternalAI(prompt, jid) {
     }
     errors.push(`${p.label}: ${res.error}`);
     if (next) {
-      console.log(`${p.label} echwe: ${res.error}, ap eseye ${next.label}...`);
+      console.log(`[NEXUS AI FALLBACK] ${p.label} echwe: ${res.error} -> ap eseye ${next.label} an silans...`);
     } else {
-      console.log(`${p.label} echwe: ${res.error}. Pa gen lòt API.`);
+      console.log(`[NEXUS AI FAIL] ${p.label} echwe: ${res.error}. Pa gen lòt API.`);
     }
   }
   return { text: null, provider: null, errors };
@@ -296,20 +267,17 @@ for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
       return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, result.text);
     }
     console.log(`[NEXUS AI ALL FAILED] .${cmd} ->`, result.errors.join(' | '));
-    const missingKeys = result.errors.filter((e) => e.includes('KLE MANKE')).length;
-    const hint = missingKeys > 0
-      ? pick(
-          jid,
-          'Sèvè IA gratis la (Pollinations) limite oswa pa disponib kounye a. Mete GEMINI_API_KEY, GROQ_API_KEY oswa OPENROUTER_API_KEY nan Railway Variables / Secrets pou repons rapid.',
-          'Le serveur IA gratuit (Pollinations) est limité ou indisponible actuellement. Ajoutez GEMINI_API_KEY, GROQ_API_KEY ou OPENROUTER_API_KEY dans Railway Variables / Secrets.',
-          'The free AI server (Pollinations) is currently rate-limited or unavailable. Set GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY in Railway Variables / Secrets.'
-        )
-      : pick(
-          jid,
-          'Sèvè IA yo pa disponib kounye a, eseye ankò nan kèk segonn.',
-          'Les serveurs IA sont indisponibles actuellement, réessayez dans quelques secondes.',
-          'AI servers are currently unavailable, please try again in a few seconds.'
-        );
-    await reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, hint);
+    await reply(
+      sock,
+      jid,
+      msg,
+      `AI • ${cmd.toUpperCase()}`,
+      pick(
+        jid,
+        'Sèvè IA a okipe kounye a, eseye ankò nan kèk segonn.',
+        'Le serveur IA est occupé actuellement, réessayez dans quelques secondes.',
+        'The AI service is busy right now, please try again in a few seconds.'
+      )
+    );
   });
 }
