@@ -116,120 +116,13 @@ function langInstruction(jid) {
   return 'Reply in natural Haitian Creole (Kreyòl Ayisyen).';
 }
 
-const AI_TIMEOUT_MS = 10000;
-
-async function tryGroq(fullPrompt) {
-  const key = (process.env.GROQ_API_KEY || '').trim();
-  if (!key) {
-    console.log('[NEXUS AI] KLE MANKE: GROQ_API_KEY pa nan process.env');
-    return { text: null, error: 'GROQ_API_KEY manke' };
-  }
-  try {
-    const r = await axios.post(
-      'https://api.groq.com/openai/v1/chat/completions',
-      {
-        model: 'llama-3.1-8b-instant',
-        messages: [{ role: 'user', content: fullPrompt }],
-        max_tokens: 450
-      },
-      {
-        timeout: AI_TIMEOUT_MS,
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    );
-    const out = r.data?.choices?.[0]?.message?.content;
-    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-    return { text: null, error: 'llama-3.1-8b-instant: repons vid' };
-  } catch (e) {
-    return {
-      text: null,
-      error: `Groq (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`
-    };
-  }
-}
-
-async function tryGemini(fullPrompt) {
-  const key = (process.env.GEMINI_API_KEY || '').trim();
-  if (!key) {
-    console.log('[NEXUS AI] KLE MANKE: GEMINI_API_KEY pa nan process.env');
-    return { text: null, error: 'GEMINI_API_KEY manke' };
-  }
-  try {
-    const r = await axios.post(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-      { contents: [{ parts: [{ text: fullPrompt }] }] },
-      {
-        timeout: AI_TIMEOUT_MS,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': key
-        }
-      }
-    );
-    const out = r.data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (out && out.trim()) return { text: out.trim().slice(0, 1500), error: null };
-    return { text: null, error: 'gemini-2.0-flash: repons vid' };
-  } catch (e) {
-    return {
-      text: null,
-      error: `Gemini (${e.response?.status || 'ERR'}): ${e.response?.data?.error?.message || e.message}`
-    };
-  }
-}
-
-function isBadPollinationsBody(text) {
-  return !text || !text.trim() || /Free limit reached|BAD_REQUEST|Invalid model|NOT_FOUND|"success"\s*:\s*false/i.test(text);
-}
-
-async function tryPollinations(fullPrompt) {
-  const encoded = encodeURIComponent(fullPrompt);
-  try {
-    const r = await axios.get(
-      `https://text.pollinations.ai/${encoded}?model=openai`,
-      { timeout: AI_TIMEOUT_MS, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0' } }
-    );
-    const raw = typeof r.data === 'string' ? r.data : JSON.stringify(r.data || '');
-    if (!isBadPollinationsBody(raw)) {
-      return { text: raw.trim().slice(0, 1500), error: null };
-    }
-    return { text: null, error: 'Pollinations (openai): repons envalid' };
-  } catch (e) {
-    const status = e.response?.status || 'ERR';
-    const msg = typeof e.response?.data === 'string'
-      ? e.response.data.slice(0, 140)
-      : e.response?.data?.error?.message || e.message;
-    return { text: null, error: `Pollinations (${status}): ${msg}` };
-  }
-}
+const { askAI } = require('../../../lib/aiFallback');
 
 async function askExternalAI(prompt, jid) {
-  const full = `${prompt}\n${langInstruction(jid)}\nReponn dirèkteman ak kesyon an, kout e klè (mwens ke 1100 karaktè).`;
-  const providers = [
-    { label: 'API 1 - Groq', fn: tryGroq },
-    { label: 'API 2 - Gemini', fn: tryGemini },
-    { label: 'API 3 - Pollinations', fn: tryPollinations }
-  ];
-
-  const errors = [];
-  for (let i = 0; i < providers.length; i++) {
-    const p = providers[i];
-    const next = providers[i + 1];
-    const res = await p.fn(full);
-    if (res.text) {
-      console.log(`[NEXUS AI OK] ${p.label}`);
-      return { text: res.text, provider: p.label, errors };
-    }
-    errors.push(`${p.label}: ${res.error}`);
-    if (next) {
-      console.log(`[NEXUS AI FALLBACK] ${p.label} echwe: ${res.error} -> ap eseye ${next.label} an silans...`);
-    } else {
-      console.log(`[NEXUS AI FAIL] ${p.label} echwe: ${res.error}. Pa gen lòt API.`);
-    }
-  }
-  return { text: null, provider: null, errors };
+  return askAI(prompt, {
+    botName: 'NEXUS',
+    langInstruction: `${langInstruction(jid)}\nReponn dirèkteman ak kesyon an, kout e klè (mwens ke 1100 karaktè).`
+  });
 }
 
 function getDeterministicOnly(topic, input) {
@@ -266,7 +159,6 @@ for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
     if (result.text) {
       return reply(sock, jid, msg, `AI • ${cmd.toUpperCase()}`, result.text);
     }
-    console.log(`[NEXUS AI ALL FAILED] .${cmd} ->`, result.errors.join(' | '));
     await reply(
       sock,
       jid,
@@ -274,9 +166,9 @@ for (const [cmd, instruction] of Object.entries(AI_TOPICS)) {
       `AI • ${cmd.toUpperCase()}`,
       pick(
         jid,
-        'Sèvè IA a okipe kounye a, eseye ankò nan kèk segonn.',
-        'Le serveur IA est occupé actuellement, réessayez dans quelques secondes.',
-        'The AI service is busy right now, please try again in a few seconds.'
+        '⏳ Sèvè IA a pa disponib pou moman sa a, eseye ankò pita.',
+        '⏳ Le service IA est indisponible pour le moment, réessayez plus tard.',
+        '⏳ The AI service is temporarily unavailable, please try again later.'
       )
     );
   });

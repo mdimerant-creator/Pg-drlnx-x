@@ -2,6 +2,7 @@ const D = require('./lib-aurelion-design.js');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const config = require('./config');
+const { askAI } = require('../../lib/aiFallback');
 const FF_REGIONS = ['sg','ind','br','us','eu','vn','th','id'];
 const ffCache = {};
 
@@ -78,6 +79,14 @@ function attachHandlers(sock, options = {}) {
         const send = (t) => sock.sendMessage(jid, { text: t }, { quoted: msg });
 
         if (cmd === 'menu' || cmd === 'help' || cmd === 'allmenu') { await send(D.mainMenu()); continue; }
+        const AI_CMDS = new Set(['ask','ai','chat','gpt','gemini','explain','translate','summarize','rewrite','coder','aichat']);
+        if (AI_CMDS.has(cmd) && args.length > 0) {
+          const prompt = `Command: .${cmd}. Respond directly, clearly and concisely to: ${args.join(' ')}`;
+          const res = await askAI(prompt, { botName: 'AURELION' });
+          if (res.text) await send(D.royal(`AI • ${cmd.toUpperCase()}`, [res.text]));
+          else await send(D.royal(`AI • ${cmd.toUpperCase()}`, ['⏳ Sèvè IA a pa disponib pou moman sa a, eseye ankò pita.']));
+          continue;
+        }
         if (MENUS[cmd]) {
           const list = MENUS[cmd].map((c,i) => `${String(i+1).padStart(2,'0')}. .${c}`).join('\n');
           await send(D.royal(cmd.toUpperCase() + ' — 10 COMMANDES', [list, '', '✧ Tape .menu pou retounen']));

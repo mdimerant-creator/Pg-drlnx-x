@@ -138,11 +138,10 @@ async function executeCommand({ entry, argsText, sender, jid, sock, m, isOwner, 
           return 'Échec, réessayez';
         }
       }
-      try {
-        const data = await fetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanArgs)}&format=json&no_html=1`);
-        if (data?.AbstractText || data?.Answer) return data.AbstractText || data.Answer;
-      } catch {}
-      return `IA (${cmd}) : ${cleanArgs.slice(0, 220)}`;
+      const { askAI } = require('../../../lib/aiFallback');
+      const aiRes = await askAI(`Command: .${cmd}. Respond clearly and concisely in French to: ${cleanArgs}`, { botName: 'KRYPTIX' });
+      if (aiRes.text) return aiRes.text;
+      return '⏳ Le service IA est indisponible pour le moment, réessayez plus tard.';
     }
 
     if (cat === 'jeu') {

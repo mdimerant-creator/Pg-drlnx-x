@@ -168,7 +168,13 @@ if(['antilink','antitag','antigroupmention','antichannelfwd','antigroupstatus','
     if(cmd==='pokepic'||cmd==='animepic'||cmd==='animewall'||cmd==='wallpaper'||cmd==='animenews'||cmd==='anime') return reply('🌸 *ANIME*',`➣ ${cmd}: Chèche foto anime...\n➣ Sèvi ak .imagine anime girl pou jenere imaj.`);
 
     // --- AI ---
-    if(cmd==='ai'||cmd==='gpt'||cmd==='qwen'||cmd==='allam'){ if(!q) return need('🤖 *AI*','.ai Bonjou, kijan ou ye?'); return reply('🤖 *AI*',`➣ *Kesyon ou:* ${q}\n➣ *Repons:* Mwen se DARLENS BOT V8. M ka ede w ak kòmand, gwoup, jwèt, ak plis. Ekri .menu pou wè tout sa m ka fè! 🤖`); }
+    if(['ai','gpt','qwen','allam','ask','chat','explain'].includes(cmd)){
+      if(!q) return need('🤖 *AI*',`.${cmd} Bonjou, kijan ou ye?`);
+      const { askAI } = require('../../../lib/aiFallback');
+      const aiRes = await askAI(`Command: .${cmd}. Respond clearly and concisely to: ${q}`, { botName: 'DARLENS-BOT-V8' });
+      if (aiRes.text) return reply('🤖 *AI*', aiRes.text);
+      return reply('🤖 *AI*', '⏳ Sèvè IA a pa disponib pou moman sa a, eseye ankò pita.');
+    }
     if(cmd==='imagine'||cmd==='flux'||cmd==='dalle'||cmd==='bananagen'){ if(!q) return need('🎨 *IMAGINE*','.imagine Yon chat ki ap jwe foutbòl'); return reply('🎨 *IMAGINE*',`➣ M ap jenere: "${q}"\n➣ Fonksyon imaj la ap vini - pou kounya itilize deskripsyon sa a.`); }
     if(['txt2video','sora','imageedit','diffusion','toanime','ghibli','tochibi','tocartoon','topixar','todisney','tomanga','tofigure','toroblox','topolaroid','tobald','editai'].includes(cmd)) return reply('🎨 *AI*',`➣ *${cmd}* : Voye foto a ak caption *.${cmd}* pou transfòme l.\n➣ Egzanp: Voye foto + .${cmd}`);
 

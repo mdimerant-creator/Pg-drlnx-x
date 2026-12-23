@@ -22,12 +22,11 @@ const nexusBot = require("./bots/nexus/index.js");
 const kryptixBot = require("./bots/kryptix/index.js");
 const darlensv8Bot = require("./bots/darlensv8/index.js");
 
+const { logEnvCheck } = require("./lib/aiFallback.js");
 const PORT = Number(process.env.PORT) || 3000;
 const PAIRING_TTL_MS = 60_000;
 const PREMIUM_CODE = process.env.PREMIUM_CODE || "DARLENS-V8-2026";
-console.log(
-  `[AI ENV CHECK] GROQ_API_KEY=${process.env.GROQ_API_KEY?.trim() ? "SET" : "MISSING"} | GEMINI_API_KEY=${process.env.GEMINI_API_KEY?.trim() ? "SET" : "MISSING"}`,
-);
+logEnvCheck();
 const SESSIONS_ROOT = path.resolve(process.env.SESSIONS_DIR || path.join(process.cwd(), "sessions"));
 
 // Strict allowlist — ONLY the 5 real Termux bots: AETHERION, AURELION, NEXUS, KRYPTIX, DARLENS-BOT-V8

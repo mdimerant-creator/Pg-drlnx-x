@@ -216,13 +216,10 @@ function buildHandlers() {
             return 'Échec, réessayez';
           }
         }
-        try {
-          const res = await axios.get(`https://api.duckduckgo.com/?q=${encodeURIComponent(arg)}&format=json&no_html=1`, { timeout: 10000 });
-          if (res.data?.AbstractText || res.data?.Answer) {
-            return res.data.AbstractText || res.data.Answer;
-          }
-        } catch {}
-        return `IA : ${arg} — conseil : formulez votre objectif de manière précise.`;
+        const { askAI } = require('../../../lib/aiFallback');
+        const aiRes = await askAI(`Command: .${name}. Respond clearly and concisely in French to: ${arg}`, { botName: 'KRYPTIX' });
+        if (aiRes.text) return aiRes.text;
+        return '⏳ Le service IA est indisponible pour le moment, réessayez plus tard.';
       }
 
       // 4. Économie
