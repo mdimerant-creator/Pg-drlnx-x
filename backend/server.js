@@ -26,6 +26,7 @@ const { logEnvCheck } = require("./lib/aiFallback.js");
 const PORT = Number(process.env.PORT) || 3000;
 const PAIRING_TTL_MS = 60_000;
 const PREMIUM_CODE = process.env.PREMIUM_CODE || "DARLENS-V8-2026";
+console.log("[BACKEND BUILD] 2026-12-23-v2 — WELCOME-PAIRING + AI-4-API (NEXUS, DARLENS, AETHERION, AURELION, KRYPTIX)");
 logEnvCheck();
 const SESSIONS_ROOT = path.resolve(process.env.SESSIONS_DIR || path.join(process.cwd(), "sessions"));
 
