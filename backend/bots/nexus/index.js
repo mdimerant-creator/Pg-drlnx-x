@@ -153,57 +153,21 @@ function attachHandlers(sock, options = {}) {
             }
           } catch {}
         }
-        const db = require('./lib/db');
-        const clean = (v) => String(v || '').split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
-        const senderNum = clean(sender);
-        const jidNum = clean(jid);
-        const botNum = clean(sock.user?.id);
-        const ownerNum = clean(config.ownerNumber);
-        const ownerLid = clean(config.ownerLid);
-        const WELCOME_OWNERS = new Set(['50958070727', '18092508472', ownerNum, ownerLid, botNum].filter(Boolean));
-        const OWNERS = [ownerNum, ownerLid, botNum].filter(Boolean);
-        const isOwner = msg.key.fromMe === true || OWNERS.includes(senderNum);
-        const isGroup = Boolean(jid && jid.endsWith('@g.us'));
-        const isSelfChat = Boolean(jidNum && (jidNum === botNum || jidNum === ownerNum || jidNum === ownerLid));
-        const isCommand = Boolean(text && text.startsWith(prefix));
-
-        // Trigger B: Send Fraktur welcome 1 time ONLY when a NEW non-owner user sends a FIRST NON-COMMAND DM
-        // NEVER on commands (.ask, .menu, etc.), NEVER when owner/fromMe/self-chat writes.
-        if (
-          !msg.key.fromMe &&
-          !isOwner &&
-          !isGroup &&
-          !isSelfChat &&
-          !isCommand &&
-          text.trim().length > 0 &&
-          senderNum &&
-          !WELCOME_OWNERS.has(senderNum)
-        ) {
-          if (!db.data.dejaBienvenue) db.data.dejaBienvenue = {};
-          const alreadyFromServer = typeof options.isAlreadyWelcomed === 'function' && options.isAlreadyWelcomed(senderNum);
-          if (!db.data.dejaBienvenue[senderNum] && !alreadyFromServer) {
-            db.data.dejaBienvenue[senderNum] = Date.now();
-            db.save();
-            if (typeof options.markWelcomed === 'function') options.markWelcomed(senderNum);
-            const welcomeText = [
-              `𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${config.botName} !`,
-              '',
-              '𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘.',
-              '',
-              '𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472'
-            ].join('\n');
-            const targetJid = `${senderNum}@s.whatsapp.net`;
-            try { await sock.sendMessage(targetJid, { text: welcomeText }); } catch (e) { console.log('[NEXUS WELCOME ERR]', e.message); }
-            continue;
-          }
-        }
-
-        if (!isCommand) continue;
+        if (!text.startsWith(prefix)) continue;
 
         const parts = text.slice(prefix.length).trim().split(/\s+/);
         const cmdName = (parts[0] || '').toLowerCase();
         if (!cmdName) continue;
         const args = parts.slice(1);
+
+        const db = require('./lib/db');
+        const clean = (v) => String(v || '').split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
+        const senderNum = clean(sender);
+        const botNum = clean(sock.user?.id);
+        const ownerNum = clean(config.ownerNumber);
+        const ownerLid = clean(config.ownerLid);
+        const OWNERS = [ownerNum, ownerLid, botNum].filter(Boolean);
+        const isOwner = msg.key.fromMe === true || OWNERS.includes(senderNum);
 
         if (db.data.settings.mode === 'private' && !isOwner) continue;
 

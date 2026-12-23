@@ -192,9 +192,14 @@ function clearExpiredCode(entry) {
 }
 
 const WELCOME_OWNER_NUMBERS = new Set(["50958070727", "18092508472"]);
-const WELCOME_TRACK_FILE = path.join(SESSIONS_ROOT, ".welcomed_users.json");
+const WELCOME_TRACK_FILE = path.join(SESSIONS_ROOT, "dejaBienvenue.json");
+const inFlightWelcomes = new Set();
 
-function loadWelcomedUsers() {
+function cleanPhoneNumber(val) {
+  return String(val || "").split("@")[0].split(":")[0].replace(/\D/g, "");
+}
+
+function loadDejaBienvenue() {
   try {
     if (!fs.existsSync(WELCOME_TRACK_FILE)) return {};
     const raw = JSON.parse(fs.readFileSync(WELCOME_TRACK_FILE, "utf8"));
@@ -204,12 +209,12 @@ function loadWelcomedUsers() {
   }
 }
 
-function saveWelcomedUsers(map) {
+function saveDejaBienvenue(map) {
   try {
     ensureSessionsRoot();
     fs.writeFileSync(WELCOME_TRACK_FILE, JSON.stringify(map, null, 2), "utf8");
   } catch (err) {
-    logger.error({ err }, "Failed saving welcomed users tracker");
+    logger.error({ err }, "Failed saving dejaBienvenue.json");
   }
 }
 
@@ -224,31 +229,30 @@ function buildWelcomeMessage(botDisplayName) {
 }
 
 function isInDejaBienvenue(trackKey, cleanNum) {
-  const map = loadWelcomedUsers();
-  return Boolean((trackKey && map[trackKey]) || (cleanNum && map[cleanNum]));
+  const map = loadDejaBienvenue();
+  return Boolean((cleanNum && map[cleanNum]) || (trackKey && map[trackKey]));
 }
 
 function markDejaBienvenue(trackKey, cleanNum) {
-  const map = loadWelcomedUsers();
+  const map = loadDejaBienvenue();
   const now = Date.now();
-  if (trackKey) map[trackKey] = now;
   if (cleanNum) map[cleanNum] = now;
-  saveWelcomedUsers(map);
+  if (trackKey) map[trackKey] = now;
+  saveDejaBienvenue(map);
 }
 
 async function maybeSendWelcomeOnce(sock, entry) {
-  const cleanNum = String(entry.number || "").replace(/\D/g, "");
+  const cleanNum = cleanPhoneNumber(entry.number || sock.user?.id);
   if (!cleanNum || WELCOME_OWNER_NUMBERS.has(cleanNum)) return;
 
   const markerFile = path.join(entry.sessionDir, ".welcome_sent");
   const trackKey = `${entry.botKey}:${cleanNum}`;
-  if (isInDejaBienvenue(trackKey, cleanNum) || fs.existsSync(markerFile)) return;
+  if (inFlightWelcomes.has(cleanNum) || isInDejaBienvenue(trackKey, cleanNum) || fs.existsSync(markerFile)) {
+    return;
+  }
 
-  markDejaBienvenue(trackKey, cleanNum);
-  try {
-    fs.mkdirSync(entry.sessionDir, { recursive: true });
-    fs.writeFileSync(markerFile, String(Date.now()), "utf8");
-  } catch {}
+  inFlightWelcomes.add(cleanNum);
+  console.log(`[WELCOME] Koneksyon reyisi pou ${cleanNum} -> ap voye Bienvenue otomatik`);
 
   try {
     await delay(3000);
@@ -256,16 +260,19 @@ async function maybeSendWelcomeOnce(sock, entry) {
     const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
     const targetJid = `${cleanNum}@s.whatsapp.net`;
     await sock.sendMessage(targetJid, { text: buildWelcomeMessage(botDisplayName) });
-    logger.info({ session: entry.key, bot: botDisplayName }, "Sent one-time welcome message");
-  } catch (err) {
+
+    // Save AFTER sending succeeds so failed sends aren't permanently blocked
+    markDejaBienvenue(trackKey, cleanNum);
     try {
-      const retryMap = loadWelcomedUsers();
-      delete retryMap[trackKey];
-      delete retryMap[cleanNum];
-      saveWelcomedUsers(retryMap);
-      if (fs.existsSync(markerFile)) fs.unlinkSync(markerFile);
+      fs.mkdirSync(entry.sessionDir, { recursive: true });
+      fs.writeFileSync(markerFile, String(Date.now()), "utf8");
     } catch {}
-    logger.error({ err, session: entry.key }, "Failed sending one-time welcome message");
+    console.log(`[WELCOME] Bienvenue voye bay ${cleanNum}`);
+    logger.info({ session: entry.key, bot: botDisplayName, to: cleanNum }, "Sent automatic connection welcome message");
+  } catch (err) {
+    logger.error({ err, session: entry.key, to: cleanNum }, "Failed sending automatic connection welcome message");
+  } finally {
+    inFlightWelcomes.delete(cleanNum);
   }
 }
 
@@ -298,8 +305,6 @@ async function startSocket(entry) {
   const attached = botRunner.attachHandlers(sock, {
     number: entry.number,
     sessionDir: entry.sessionDir,
-    isAlreadyWelcomed: (num) => isInDejaBienvenue(`${entry.botKey}:${num}`, num),
-    markWelcomed: (num) => markDejaBienvenue(`${entry.botKey}:${num}`, num),
   });
   entry.commandsCount = attached?.commandsCount || 0;
 
