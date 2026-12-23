@@ -192,29 +192,25 @@ function clearExpiredCode(entry) {
 }
 
 const WELCOME_OWNER_NUMBERS = new Set(["50958070727", "18092508472"]);
-const WELCOME_TRACK_FILE = path.join(SESSIONS_ROOT, "dejaBienvenue.json");
+const dejaBienvenueSession = new Set();
 const inFlightWelcomes = new Set();
 
 function cleanPhoneNumber(val) {
   return String(val || "").split("@")[0].split(":")[0].replace(/\D/g, "");
 }
 
-function loadDejaBienvenue() {
-  try {
-    if (!fs.existsSync(WELCOME_TRACK_FILE)) return {};
-    const raw = JSON.parse(fs.readFileSync(WELCOME_TRACK_FILE, "utf8"));
-    return raw && typeof raw === "object" ? raw : {};
-  } catch {
-    return {};
-  }
+function getWelcomeSessionKey(entry, sock) {
+  const cleanNum = cleanPhoneNumber(entry.number || sock?.user?.id);
+  return { cleanNum, sessionKey: cleanNum ? `${entry.botKey}:${cleanNum}` : "" };
 }
 
-function saveDejaBienvenue(map) {
-  try {
-    ensureSessionsRoot();
-    fs.writeFileSync(WELCOME_TRACK_FILE, JSON.stringify(map, null, 2), "utf8");
-  } catch (err) {
-    logger.error({ err }, "Failed saving dejaBienvenue.json");
+function clearWelcomeSession(entry, sock) {
+  const { cleanNum, sessionKey } = getWelcomeSessionKey(entry, sock);
+  if (!sessionKey) return;
+  const removed = dejaBienvenueSession.delete(sessionKey);
+  inFlightWelcomes.delete(sessionKey);
+  if (removed) {
+    console.log(`[WELCOME] Sesyon fèmen pou ${cleanNum} (${entry.botKey}) -> retire nan dejaBienvenueSession`);
   }
 }
 
@@ -228,31 +224,13 @@ function buildWelcomeMessage(botDisplayName) {
   ].join("\n");
 }
 
-function isInDejaBienvenue(trackKey, cleanNum) {
-  const map = loadDejaBienvenue();
-  return Boolean((cleanNum && map[cleanNum]) || (trackKey && map[trackKey]));
-}
-
-function markDejaBienvenue(trackKey, cleanNum) {
-  const map = loadDejaBienvenue();
-  const now = Date.now();
-  if (cleanNum) map[cleanNum] = now;
-  if (trackKey) map[trackKey] = now;
-  saveDejaBienvenue(map);
-}
-
 async function maybeSendWelcomeOnce(sock, entry) {
-  const cleanNum = cleanPhoneNumber(entry.number || sock.user?.id);
+  const { cleanNum, sessionKey } = getWelcomeSessionKey(entry, sock);
   if (!cleanNum || WELCOME_OWNER_NUMBERS.has(cleanNum)) return;
+  if (inFlightWelcomes.has(sessionKey) || dejaBienvenueSession.has(sessionKey)) return;
 
-  const markerFile = path.join(entry.sessionDir, ".welcome_sent");
-  const trackKey = `${entry.botKey}:${cleanNum}`;
-  if (inFlightWelcomes.has(cleanNum) || isInDejaBienvenue(trackKey, cleanNum) || fs.existsSync(markerFile)) {
-    return;
-  }
-
-  inFlightWelcomes.add(cleanNum);
-  console.log(`[WELCOME] Koneksyon reyisi pou ${cleanNum} -> ap voye Bienvenue otomatik`);
+  inFlightWelcomes.add(sessionKey);
+  console.log(`[WELCOME] Koneksyon reyisi pou ${cleanNum} (${entry.botKey}) -> ap voye Bienvenue otomatik`);
 
   try {
     await delay(3000);
@@ -261,18 +239,14 @@ async function maybeSendWelcomeOnce(sock, entry) {
     const targetJid = `${cleanNum}@s.whatsapp.net`;
     await sock.sendMessage(targetJid, { text: buildWelcomeMessage(botDisplayName) });
 
-    // Save AFTER sending succeeds so failed sends aren't permanently blocked
-    markDejaBienvenue(trackKey, cleanNum);
-    try {
-      fs.mkdirSync(entry.sessionDir, { recursive: true });
-      fs.writeFileSync(markerFile, String(Date.now()), "utf8");
-    } catch {}
-    console.log(`[WELCOME] Bienvenue voye bay ${cleanNum}`);
-    logger.info({ session: entry.key, bot: botDisplayName, to: cleanNum }, "Sent automatic connection welcome message");
+    // Session-only lock: cleared automatically when the session closes/disconnects
+    dejaBienvenueSession.add(sessionKey);
+    console.log(`[WELCOME] Bienvenue voye bay ${cleanNum} (${entry.botKey})`);
+    logger.info({ session: entry.key, bot: botDisplayName, to: cleanNum }, "Sent automatic session welcome message");
   } catch (err) {
-    logger.error({ err, session: entry.key, to: cleanNum }, "Failed sending automatic connection welcome message");
+    logger.error({ err, session: entry.key, to: cleanNum }, "Failed sending automatic session welcome message");
   } finally {
-    inFlightWelcomes.delete(cleanNum);
+    inFlightWelcomes.delete(sessionKey);
   }
 }
 
@@ -336,6 +310,7 @@ async function startSocket(entry) {
 
     if (connection === "close") {
       entry.connected = false;
+      clearWelcomeSession(entry, sock);
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const isLoggedOut = statusCode === DisconnectReason.loggedOut;
 

@@ -168,7 +168,7 @@ if(['antilink','antitag','antigroupmention','antichannelfwd','antigroupstatus','
     if(cmd==='pokepic'||cmd==='animepic'||cmd==='animewall'||cmd==='wallpaper'||cmd==='animenews'||cmd==='anime') return reply('🌸 *ANIME*',`➣ ${cmd}: Chèche foto anime...\n➣ Sèvi ak .imagine anime girl pou jenere imaj.`);
 
     // --- AI ---
-    if(['ai','gpt','qwen','allam','ask','chat','explain'].includes(cmd)){
+    if(['ai','ia','gpt','qwen','allam','ask','chat','explain'].includes(cmd)){
       if(!q) return need('🤖 *AI*',`.${cmd} Bonjou, kijan ou ye?`);
       const { askAI } = require('../../../lib/aiFallback');
       const aiRes = await askAI(`Command: .${cmd}. Respond clearly and concisely to: ${q}`, { botName: 'DARLENS-BOT-V8' });
@@ -181,7 +181,7 @@ if(['antilink','antitag','antigroupmention','antichannelfwd','antigroupstatus','
     // --- DOWNLOADER ---
     if(['play','song','music','ytmp3','mp3'].includes(cmd)){ if(!q) return need('🎵 *MUSIC*','.play Nanm'); return reply('🎵 *MUSIC*',`➣ Ap chèche: "${q}"\n➣ Pou telechaje mizik, kole lyen YouTube la ak .ytmp3`); }
     if(['ytmp4','video'].includes(cmd)){ if(!q) return need('🎬 *VIDEO*','.video Lyen YouTube'); return reply('🎬 *VIDEO*',`➣ Lyen: ${q}\n➣ Ap telechaje videyo a... (lyen dirèk nesesè)`); }
-    if(['instagram','download','dl','tiktok','tt','facebook','fb','pinterest','movie','cinesubz','fwd','gitclone','apk','pixabay','gif','tourl','mediafire','tgdl','ia','mega','xdown','ytdoc','ringtone','wikimedia','capcut','gdrive','threads','spotify','tiktokmp3'].includes(cmd)){ if(!q && !quoted) return need('📥 *DOWNLOADER*',`.${cmd} Kole lyen an`); return reply('📥 *DOWNLOADER*',`➣ *${cmd}* : ${q||'Lyen resevwa'}\n➣ Ap trete demann ou an... Kole lyen ki valab la.`); }
+    if(['instagram','download','dl','tiktok','tt','facebook','fb','pinterest','movie','cinesubz','fwd','gitclone','apk','pixabay','gif','tourl','mediafire','tgdl','mega','xdown','ytdoc','ringtone','wikimedia','capcut','gdrive','threads','spotify','tiktokmp3'].includes(cmd)){ if(!q && !quoted) return need('📥 *DOWNLOADER*',`.${cmd} Kole lyen an`); return reply('📥 *DOWNLOADER*',`➣ *${cmd}* : ${q||'Lyen resevwa'}\n➣ Ap trete demann ou an... Kole lyen ki valab la.`); }
 
     // --- STALK ---
     if(['gitstalk','npmstalk','tgstalk','ttstalk','xstalk','thrstalk','pinstalk','genshin'].includes(cmd)){ if(!q) return need('🕵️ *STALK*',`.${cmd} non itilizatè`); return reply('🕵️ *STALK*',`➣ *${cmd}* pou: ${q}\n➣ Ap chèche enfòmasyon piblik...`); }
