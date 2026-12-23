@@ -191,7 +191,6 @@ function clearExpiredCode(entry) {
   }
 }
 
-const WELCOME_OWNER_NUMBERS = new Set(["50958070727", "18092508472"]);
 const dejaBienvenueSession = new Set();
 const inFlightWelcomes = new Set();
 
@@ -200,7 +199,7 @@ function cleanPhoneNumber(val) {
 }
 
 function getWelcomeSessionKey(entry, sock) {
-  const cleanNum = cleanPhoneNumber(entry.number || sock?.user?.id);
+  const cleanNum = cleanPhoneNumber(sock?.user?.id || entry.number);
   return { cleanNum, sessionKey: cleanNum ? `${entry.botKey}:${cleanNum}` : "" };
 }
 
@@ -210,7 +209,7 @@ function clearWelcomeSession(entry, sock) {
   const removed = dejaBienvenueSession.delete(sessionKey);
   inFlightWelcomes.delete(sessionKey);
   if (removed) {
-    console.log(`[WELCOME] Sesyon fèmen pou ${cleanNum} (${entry.botKey}) -> retire nan dejaBienvenueSession`);
+    console.log(`[WELCOME-PAIRING] Sesyon fèmen pou ${cleanNum} (${entry.botKey}) -> retire nan dejaBienvenueSession`);
   }
 }
 
@@ -226,25 +225,39 @@ function buildWelcomeMessage(botDisplayName) {
 
 async function maybeSendWelcomeOnce(sock, entry) {
   const { cleanNum, sessionKey } = getWelcomeSessionKey(entry, sock);
-  if (!cleanNum || WELCOME_OWNER_NUMBERS.has(cleanNum)) return;
+  if (!cleanNum) {
+    console.log(`[WELCOME-PAIRING] Pa gen nimewo / sock.user.id disponib pou ${entry.key}`);
+    return;
+  }
   if (inFlightWelcomes.has(sessionKey) || dejaBienvenueSession.has(sessionKey)) return;
 
   inFlightWelcomes.add(sessionKey);
-  console.log(`[WELCOME] Koneksyon reyisi pou ${cleanNum} (${entry.botKey}) -> ap voye Bienvenue otomatik`);
+  console.log(`[WELCOME-PAIRING] Koneksyon open pou ${cleanNum}`);
+
+  const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
+  const welcomeText = buildWelcomeMessage(botDisplayName);
+  const retryDelays = [5000, 15000, 30000];
 
   try {
-    await delay(3000);
-    if (!entry.connected || entry.sock !== sock) return;
-    const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
-    const targetJid = `${cleanNum}@s.whatsapp.net`;
-    await sock.sendMessage(targetJid, { text: buildWelcomeMessage(botDisplayName) });
+    for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+      await delay(retryDelays[attempt]);
+      if (!entry.connected || entry.sock !== sock) return;
 
-    // Session-only lock: cleared automatically when the session closes/disconnects
-    dejaBienvenueSession.add(sessionKey);
-    console.log(`[WELCOME] Bienvenue voye bay ${cleanNum} (${entry.botKey})`);
-    logger.info({ session: entry.key, bot: botDisplayName, to: cleanNum }, "Sent automatic session welcome message");
-  } catch (err) {
-    logger.error({ err, session: entry.key, to: cleanNum }, "Failed sending automatic session welcome message");
+      const normalizedJid = `${cleanNum}@s.whatsapp.net`;
+      const targetJid = attempt === 0 ? (sock.user?.id || normalizedJid) : normalizedJid;
+      console.log(`[WELCOME-PAIRING] Ap voye Bienvenue bay sock.user.id = ${targetJid} (esè ${attempt + 1}/${retryDelays.length})`);
+
+      try {
+        await sock.sendMessage(targetJid, { text: welcomeText });
+        dejaBienvenueSession.add(sessionKey);
+        console.log(`[WELCOME-PAIRING] Bienvenue voye OK`);
+        logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to connected device");
+        return;
+      } catch (err) {
+        console.log(`[WELCOME-PAIRING] Bienvenue voye ECHWE: ${err?.message || err}`);
+        logger.warn({ err, session: entry.key, attempt: attempt + 1, to: targetJid }, "Pairing welcome attempt failed");
+      }
+    }
   } finally {
     inFlightWelcomes.delete(sessionKey);
   }
