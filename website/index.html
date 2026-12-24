@@ -2938,6 +2938,1082 @@
         transition: none !important;
       }
     }
+
+    /* =====================================================================
+       DUAL PER-BOT DETAIL PAGE THEMES
+       A. .drx-theme-standard — Style Senp 2: Soft Gri / Klè (Non-Premium)
+       B. .drx-theme-royal    — Style 9: Royal Galaxy (Premium ONLY)
+       ===================================================================== */
+
+    /* Shared Dual-Theme Layout Hooks */
+    .drx-bdp-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 8px 4px;
+      flex-wrap: wrap;
+    }
+    .drx-bdp-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      min-width: 0;
+    }
+    .drx-bdp-brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .drx-bdp-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .drx-bdp-nav-link {
+      background: transparent;
+      border: none;
+      padding: 6px 2px;
+      cursor: pointer;
+      font: inherit;
+      position: relative;
+      transition: opacity 0.16s ease;
+    }
+    .drx-bdp-nav-link:hover { opacity: 0.85; }
+    .drx-bdp-nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 999px;
+    }
+    .drx-bdp-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .drx-bdp-top-search {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .drx-royal-stars,
+    .drx-royal-cloud,
+    .drx-crown-svg,
+    .drx-royal-badge-pill,
+    .drx-royal-emblem,
+    .drx-royal-trust-row,
+    .drx-royal-only {
+      display: none;
+    }
+    .drx-std-only {
+      display: none;
+    }
+    .drx-cover-overlay-ui {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 18px;
+      pointer-events: none;
+    }
+    .drx-cover-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .drx-cover-round-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.88);
+      color: #111827;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      min-width: 44px;
+      min-height: 44px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .drx-cover-round-btn:active { transform: scale(0.94); }
+    .drx-cover-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+    .drx-cover-watermark {
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      user-select: none;
+      line-height: 1;
+    }
+    .drx-identity-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+    .drx-identity-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .drx-identity-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .drx-title-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .drx-verified-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .drx-std-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .drx-action-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .drx-action-pill-btn:active { transform: scale(0.96); }
+    .drx-main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .drx-info-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .drx-info-kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 9px;
+      font-size: 12.5px;
+    }
+    .drx-info-kv-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none !important;
+    }
+    .drx-info-kv-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+    .drx-info-kv-val {
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
+    .drx-stable-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .drx-code-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drx-code-copy-btn {
+      flex-shrink: 0;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .drx-code-copy-btn:active { transform: scale(0.93); }
+    .drx-code-expire-note {
+      font-size: 11px;
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .drx-stat-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      margin: 0 auto 6px;
+    }
+    .drx-bdp-footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+    .drx-bdp-footer-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes drxRoyalStarTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes drxRoyalCloudDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -12px) scale(1.06); }
+    }
+    @keyframes drxRoyalCrownFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-3px); }
+    }
+
+    /* =====================================================================
+       A. NON-PREMIUM — STYLE SENP 2: SOFT GRI / KLÈ (#F2F3F5)
+       NO crown, NO gold, NO PREMIUM badge, NO galaxy background!
+       ===================================================================== */
+    #bot-detail-page.drx-theme-standard {
+      background: #F2F3F5 !important;
+      color: #111827 !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-std-only {
+      display: inline-flex;
+    }
+    #bot-detail-page.drx-theme-standard .drx-std-block {
+      display: block;
+    }
+    #bot-detail-page.drx-theme-standard .drx-royal-only,
+    #bot-detail-page.drx-theme-standard .drx-royal-stars,
+    #bot-detail-page.drx-theme-standard .drx-royal-cloud,
+    #bot-detail-page.drx-theme-standard .drx-crown-svg,
+    #bot-detail-page.drx-theme-standard .drx-royal-badge-pill,
+    #bot-detail-page.drx-theme-standard .drx-royal-emblem,
+    #bot-detail-page.drx-theme-standard .drx-royal-trust-row {
+      display: none !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-inner {
+      max-width: 960px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-nav {
+      border-bottom: 1px solid #E5E7EB;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-brand {
+      color: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-brand-icon {
+      background: #FFFFFF;
+      color: #111827;
+      border: 1.5px solid #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-nav-link {
+      color: #6B7280;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-nav-link.active {
+      color: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-nav-link.active::after {
+      background: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-top-search {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      color: #6B7280;
+    }
+    #bot-detail-page.drx-theme-standard .drx-back-btn {
+      background: #FFFFFF !important;
+      border: 1px solid #D1D5DB !important;
+      color: #111827 !important;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.05) !important;
+      min-height: 44px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-status-pill {
+      background: #FFFFFF !important;
+      border: 1px solid #E5E7EB !important;
+      color: #111827 !important;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.04);
+    }
+    #bot-detail-page.drx-theme-standard .drx-status-dot.online {
+      background: #22C55E !important;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18) !important;
+      animation: none !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-status-dot.offline {
+      background: #9CA3AF !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-hero {
+      background: #FFFFFF !important;
+      border: 1px solid #E5E7EB !important;
+      border-radius: 22px !important;
+      box-shadow: 0 8px 28px rgba(17, 24, 39, 0.06) !important;
+      padding: 0 0 22px !important;
+      text-align: left;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap {
+      height: 220px;
+      background: #E5E7EB;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap::before {
+      display: none !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-cover-img {
+      filter: none !important;
+      transform: scale(1.01) !important;
+      object-position: center 26%;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap::after {
+      background: linear-gradient(
+        90deg,
+        rgba(242, 243, 245, 0.9) 0%,
+        rgba(242, 243, 245, 0.58) 46%,
+        rgba(242, 243, 245, 0.08) 100%
+      ), linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.72) 98%
+      ) !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-cover-tag-pill {
+      background: rgba(255, 255, 255, 0.88);
+      color: #374151;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+    }
+    #bot-detail-page.drx-theme-standard .drx-cover-watermark {
+      color: rgba(17, 24, 39, 0.11);
+      font-size: clamp(28px, 6vw, 54px);
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-hero-body {
+      padding: 0 22px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-avatar-wrap {
+      width: 112px;
+      height: 112px;
+      margin: -58px 0 0;
+      flex-shrink: 0;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-avatar-wrap::after {
+      display: none !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-avatar {
+      border: 4px solid #FFFFFF !important;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.14) !important;
+      background: #F3F4F6;
+      animation: drxMinAvatarZoom 0.42s ease both !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-name {
+      color: #111827 !important;
+      text-shadow: none !important;
+      margin: 0 !important;
+      font-size: 24px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-verified-check {
+      color: #2563EB;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-desc {
+      color: #4B5563 !important;
+      margin: 6px 0 0 !important;
+      max-width: 560px;
+      font-size: 13px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-action-pill-btn {
+      background: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      color: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-action-pill-btn:hover {
+      background: #F9FAFB;
+    }
+    #bot-detail-page.drx-theme-standard .drx-action-pill-btn.fav-active {
+      border-color: #111827;
+      background: #111827;
+      color: #FFFFFF;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-inline-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #16A34A;
+      margin-top: 6px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-inline-status.offline {
+      color: #6B7280;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid {
+      margin: 14px 0 0;
+      gap: 12px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-info-box {
+      background: #FFFFFF !important;
+      border: 1px solid #E5E7EB !important;
+      border-radius: 16px !important;
+      padding: 16px 12px !important;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04) !important;
+      text-align: center;
+    }
+    #bot-detail-page.drx-theme-standard .drx-stat-icon {
+      background: #F3F4F6;
+      color: #374151;
+    }
+    #bot-detail-page.drx-theme-standard .drx-info-val {
+      color: #111827 !important;
+      font-size: 26px !important;
+      line-height: 1.1;
+    }
+    #bot-detail-page.drx-theme-standard .drx-info-label {
+      color: #6B7280 !important;
+      font-size: 10px !important;
+      margin-top: 4px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-section-box {
+      background: #FFFFFF !important;
+      border: 1px solid #E5E7EB !important;
+      border-radius: 18px !important;
+      box-shadow: 0 6px 22px rgba(17, 24, 39, 0.05) !important;
+      margin-top: 0 !important;
+      padding: 20px !important;
+      color: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-section-title {
+      color: #111827 !important;
+      font-size: 15.5px !important;
+      margin-bottom: 10px !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-about-text {
+      font-size: 13px;
+      color: #4B5563;
+      line-height: 1.6;
+      margin: 0;
+    }
+    #bot-detail-page.drx-theme-standard .drx-info-kv-row {
+      border-bottom: 1px solid #F3F4F6;
+    }
+    #bot-detail-page.drx-theme-standard .drx-info-kv-lbl {
+      color: #6B7280;
+    }
+    #bot-detail-page.drx-theme-standard .drx-info-kv-val {
+      color: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-stable-pill {
+      background: #ECFDF5;
+      color: #15803D;
+      border: 1px solid #BBF7D0;
+    }
+    #bot-detail-page.drx-theme-standard .drx-stable-pill.offline {
+      background: #F3F4F6;
+      color: #4B5563;
+      border-color: #E5E7EB;
+    }
+    #bot-detail-page.drx-theme-standard .drx-chip {
+      background: #F3F4F6 !important;
+      border: 1px solid #E5E7EB !important;
+      color: #374151 !important;
+      font-weight: 600;
+    }
+    #bot-detail-page.drx-theme-standard .drx-chip.more {
+      background: #E5E7EB !important;
+      color: #111827 !important;
+    }
+    /* Right dark pairing card matching WA0001 */
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section {
+      background: #14171D !important;
+      border: 1px solid #262A34 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 14px 32px rgba(17, 24, 39, 0.16) !important;
+    }
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section .drx-section-title {
+      color: #FFFFFF !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-pairing-sub {
+      color: #9CA3AF;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin: 0 0 14px;
+    }
+    #bot-detail-page.drx-theme-standard .drx-input {
+      background: #1E222B !important;
+      border: 1px solid #323846 !important;
+      color: #FFFFFF !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-input:focus {
+      border-color: #22C55E !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2) !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-code-box {
+      background: #1D2129 !important;
+      border: 1.5px dashed rgba(255, 255, 255, 0.24) !important;
+      border-radius: 14px !important;
+      padding: 12px 14px !important;
+      text-align: left !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-code-input {
+      color: #FFFFFF !important;
+      text-align: left !important;
+      animation: none !important;
+      text-shadow: none !important;
+      font-size: 20px !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-code-copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E5E7EB;
+    }
+    #bot-detail-page.drx-theme-standard .drx-btn-green {
+      background: #FFFFFF !important;
+      color: #111827 !important;
+      border: 1px solid #FFFFFF !important;
+      box-shadow: none !important;
+      font-weight: 800;
+    }
+    #bot-detail-page.drx-theme-standard .drx-btn-blue {
+      background: #1F2937 !important;
+      color: #4ADE80 !important;
+      border: 1px solid rgba(74, 222, 128, 0.35) !important;
+      box-shadow: none !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-btn-red {
+      background: #2B2F3A !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-code-expire-note {
+      color: #9CA3AF;
+    }
+    #bot-detail-page.drx-theme-standard .drx-connected-num-line {
+      background: #1E222B;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #9CA3AF;
+    }
+    #bot-detail-page.drx-theme-standard .drx-connected-num-line strong {
+      color: #FFFFFF;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-owner-line {
+      color: #6B7280;
+    }
+    #bot-detail-page.drx-theme-standard .drx-detail-owner-line strong {
+      color: #111827;
+    }
+    #bot-detail-page.drx-theme-standard .drx-cmds-card {
+      margin-top: 14px !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-cmds-card .drx-info-val {
+      font-size: 12.5px !important;
+      color: #374151 !important;
+      font-weight: 600 !important;
+      text-align: left;
+    }
+    #bot-detail-page.drx-theme-standard .drx-bdp-footer {
+      border-top: 1px solid #E5E7EB;
+      color: #6B7280;
+    }
+
+    /* =====================================================================
+       B. PREMIUM ONLY — STYLE 9: ROYAL GALAXY (#1A0B2E + #D4AF37 Gold)
+       ===================================================================== */
+    #bot-detail-page.drx-theme-royal {
+      background:
+        radial-gradient(ellipse at 18% 10%, rgba(168, 85, 247, 0.34), transparent 45%),
+        radial-gradient(ellipse at 86% 24%, rgba(212, 175, 55, 0.16), transparent 42%),
+        radial-gradient(ellipse at 50% 90%, rgba(126, 34, 206, 0.28), transparent 52%),
+        #1A0B2E !important;
+      color: #FFFFFF !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-only,
+    #bot-detail-page.drx-theme-royal .drx-royal-badge-pill,
+    #bot-detail-page.drx-theme-royal .drx-royal-emblem,
+    #bot-detail-page.drx-theme-royal .drx-royal-trust-row {
+      display: flex;
+    }
+    #bot-detail-page.drx-theme-royal .drx-crown-svg {
+      display: block;
+    }
+    #bot-detail-page.drx-theme-royal .drx-std-only,
+    #bot-detail-page.drx-theme-royal .drx-std-block {
+      display: none !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-stars {
+      display: block;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.6px 1.6px at 12% 18%, #fde047 60%, transparent),
+        radial-gradient(1.4px 1.4px at 26% 74%, #D4AF37 60%, transparent),
+        radial-gradient(2px 2px at 44% 14%, #fef08a 60%, transparent),
+        radial-gradient(1.4px 1.4px at 63% 32%, #D4AF37 60%, transparent),
+        radial-gradient(1.8px 1.8px at 78% 12%, #fde047 60%, transparent),
+        radial-gradient(1.5px 1.5px at 88% 58%, #fef08a 60%, transparent),
+        radial-gradient(1.4px 1.4px at 18% 48%, #e9d5ff 60%, transparent),
+        radial-gradient(1.8px 1.8px at 72% 84%, #D4AF37 60%, transparent),
+        radial-gradient(1.4px 1.4px at 36% 88%, #fde047 60%, transparent),
+        radial-gradient(1.5px 1.5px at 94% 26%, #e9d5ff 60%, transparent);
+      animation: drxRoyalStarTwinkle 4.2s ease-in-out infinite;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-cloud {
+      display: block;
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(75px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.28;
+      background: radial-gradient(circle, #a855f7, #6b21a8 60%, transparent 75%);
+      top: -80px;
+      right: -90px;
+      animation: drxRoyalCloudDrift 16s ease-in-out infinite;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-nav {
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-brand {
+      color: #FDE68A;
+      letter-spacing: 0.1em;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-brand-icon {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      color: #FDE047;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-nav-link {
+      color: #E9D5FF;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-nav-link.active {
+      color: #FDE68A;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-nav-link.active::after {
+      background: #D4AF37;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.65);
+    }
+    #bot-detail-page.drx-theme-royal .drx-back-btn {
+      background: rgba(34, 15, 62, 0.88) !important;
+      border: 1px solid rgba(212, 175, 55, 0.55) !important;
+      color: #FEF3C7 !important;
+      min-height: 44px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-status-pill {
+      background: rgba(30, 13, 56, 0.88) !important;
+      border: 1px solid rgba(212, 175, 55, 0.45) !important;
+      color: #FDE68A !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-hero {
+      background: linear-gradient(155deg, rgba(38, 16, 68, 0.92), rgba(20, 8, 40, 0.96)) !important;
+      border: 1.5px solid rgba(212, 175, 55, 0.68) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 0 36px rgba(168, 85, 247, 0.24), 0 0 18px rgba(212, 175, 55, 0.14), 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+      text-align: left;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-cover-wrap {
+      height: 220px;
+      background: #140828;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-cover-img {
+      filter: brightness(0.86) saturate(1.12) !important;
+      object-position: center 24%;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-cover-wrap::after {
+      background: linear-gradient(
+        90deg,
+        rgba(26, 11, 46, 0.88) 0%,
+        rgba(46, 16, 82, 0.46) 52%,
+        rgba(26, 11, 46, 0.25) 100%
+      ), linear-gradient(
+        180deg,
+        rgba(26, 11, 46, 0.16) 0%,
+        rgba(26, 11, 46, 0.94) 98%
+      ) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-cover-round-btn {
+      background: rgba(26, 11, 46, 0.78);
+      border-color: rgba(212, 175, 55, 0.6);
+      color: #FDE68A;
+    }
+    #bot-detail-page.drx-theme-royal .drx-cover-tag-pill {
+      background: rgba(26, 11, 46, 0.68);
+      color: #FDE68A;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+    }
+    #bot-detail-page.drx-theme-royal .drx-cover-watermark {
+      color: rgba(253, 230, 138, 0.88);
+      font-size: clamp(18px, 3.6vw, 26px);
+      letter-spacing: 0.16em;
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-hero-body {
+      padding: 0 22px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-avatar-wrap {
+      width: 118px;
+      height: 118px;
+      margin: -62px 0 0;
+      flex-shrink: 0;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-avatar {
+      border: 3px solid #D4AF37 !important;
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2), 0 0 28px rgba(212, 175, 55, 0.52) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-avatar-wrap::after {
+      border: 1.5px dashed rgba(212, 175, 55, 0.72) !important;
+      border-top-color: #fde047 !important;
+      border-right-color: #c084fc !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-avatar-crown {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      width: 34px;
+      height: 24px;
+      transform: translateX(-50%);
+      z-index: 6;
+      filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.8));
+      animation: drxRoyalCrownFloat 3s ease-in-out infinite;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-badge-pill {
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #FDE047;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(147, 51, 234, 0.24));
+      border: 1px solid rgba(212, 175, 55, 0.72);
+      margin: 0 auto 6px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-name {
+      color: #FFFFFF !important;
+      margin: 0 !important;
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.42);
+      font-size: 25px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-subtitle {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #EAB308;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-verified-check {
+      color: #FACC15;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-desc {
+      color: #E9D5FF !important;
+      margin: 6px 0 0 !important;
+      max-width: 520px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-emblem {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(212, 175, 55, 0.72);
+      background: linear-gradient(160deg, rgba(46, 18, 82, 0.92), rgba(24, 10, 46, 0.96));
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.22);
+      text-align: center;
+      min-width: 148px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-emblem-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FDE047;
+      margin-top: 4px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-emblem-sub {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: #E9D5FF;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-chip {
+      background: rgba(126, 34, 206, 0.28) !important;
+      border: 1px solid rgba(212, 175, 55, 0.42) !important;
+      color: #F3E8FF !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-chip.more {
+      color: #FDE047 !important;
+      border-color: rgba(212, 175, 55, 0.65) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-min-stats-grid {
+      gap: 12px;
+      margin-top: 14px;
+    }
+    #bot-detail-page.drx-theme-royal .drx-info-box {
+      background: linear-gradient(155deg, rgba(44, 18, 78, 0.92), rgba(22, 9, 44, 0.96)) !important;
+      border: 1px solid rgba(212, 175, 55, 0.52) !important;
+      border-radius: 16px !important;
+      padding: 16px 10px !important;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.16) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-stat-icon {
+      background: rgba(212, 175, 55, 0.16);
+      color: #FDE047;
+    }
+    #bot-detail-page.drx-theme-royal .drx-info-val {
+      color: #FFFFFF !important;
+      font-size: 26px !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-info-label {
+      color: #D8B4FE !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-section-box {
+      background: linear-gradient(155deg, rgba(36, 15, 66, 0.92), rgba(20, 8, 40, 0.96)) !important;
+      border: 1px solid rgba(212, 175, 55, 0.56) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 0 28px rgba(147, 51, 234, 0.2), 0 0 14px rgba(212, 175, 55, 0.12) !important;
+      margin-top: 0 !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-info-kv-row {
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    #bot-detail-page.drx-theme-royal .drx-info-kv-lbl {
+      color: #D8B4FE;
+    }
+    #bot-detail-page.drx-theme-royal .drx-info-kv-val {
+      color: #FFFFFF;
+    }
+    #bot-detail-page.drx-theme-royal .drx-key-highlight {
+      color: #FDE047;
+      font-family: monospace;
+      letter-spacing: 0.06em;
+    }
+    #bot-detail-page.drx-theme-royal .drx-stable-pill {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ADE80;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+    }
+    #bot-detail-page.drx-theme-royal .drx-stable-pill.offline {
+      background: rgba(255, 255, 255, 0.08);
+      color: #D8B4FE;
+      border-color: rgba(212, 175, 55, 0.26);
+    }
+    #bot-detail-page.drx-theme-royal .drx-btn-green {
+      background: linear-gradient(125deg, #FDE047, #D4AF37, #B45309) !important;
+      color: #1A0B2E !important;
+      border: 1px solid #FEF08A !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.48) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-btn-blue {
+      background: rgba(46, 18, 82, 0.92) !important;
+      color: #FDE68A !important;
+      border: 1px solid rgba(212, 175, 55, 0.65) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-btn-red {
+      background: rgba(66, 20, 48, 0.9) !important;
+      color: #FFE4E6 !important;
+      border: 1px solid rgba(244, 114, 182, 0.45) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-input {
+      background: rgba(16, 7, 32, 0.88) !important;
+      border: 1px solid rgba(212, 175, 55, 0.4) !important;
+      color: #FFFFFF !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-input:focus {
+      border-color: #FDE047 !important;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.24) !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-code-box {
+      background: rgba(18, 8, 36, 0.92) !important;
+      border: 1.5px dashed rgba(212, 175, 55, 0.72) !important;
+      border-radius: 14px !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-detail-code-input {
+      color: #FEF08A !important;
+      text-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+      animation: none !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-code-copy-btn {
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #FDE047;
+    }
+    #bot-detail-page.drx-theme-royal .drx-royal-trust-row {
+      justify-content: space-around;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 11.5px;
+      color: #E9D5FF;
+      font-weight: 600;
+    }
+    #bot-detail-page.drx-theme-royal .drx-connected-num-line {
+      background: rgba(16, 7, 32, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: #D8B4FE;
+    }
+    #bot-detail-page.drx-theme-royal .drx-connected-num-line strong {
+      color: #FDE68A;
+    }
+    #bot-detail-page.drx-theme-royal .drx-cmds-card {
+      margin-top: 14px !important;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-footer {
+      border-top: 1px solid rgba(212, 175, 55, 0.28);
+      color: #D8B4FE;
+    }
+    #bot-detail-page.drx-theme-royal .drx-bdp-footer strong {
+      color: #FDE68A;
+    }
+
+    @media (min-width: 760px) {
+      .drx-bdp-top-search { display: inline-flex; }
+      .drx-identity-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        text-align: left;
+      }
+      .drx-identity-left {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 18px;
+      }
+      .drx-title-line {
+        justify-content: flex-start;
+      }
+      #bot-detail-page.drx-theme-royal .drx-royal-badge-pill {
+        margin-left: 0;
+        margin-right: 0;
+      }
+      #bot-detail-page.drx-theme-royal #bdp-royal-chips {
+        justify-content: flex-start;
+      }
+      .drx-std-actions {
+        justify-content: flex-end;
+        flex-shrink: 0;
+        padding-bottom: 6px;
+      }
+      .drx-main-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+      #bot-detail-page.drx-theme-royal .drx-detail-cover-wrap,
+      #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap {
+        height: 255px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .drx-bdp-nav-links {
+        display: none;
+      }
+      #bot-detail-page.drx-theme-standard .drx-detail-name,
+      #bot-detail-page.drx-theme-royal .drx-detail-name {
+        font-size: 21px !important;
+      }
+      #bot-detail-page.drx-theme-standard .drx-info-val,
+      #bot-detail-page.drx-theme-royal .drx-info-val {
+        font-size: 21px !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bot-detail-page.drx-theme-royal .drx-royal-stars,
+      #bot-detail-page.drx-theme-royal .drx-royal-cloud,
+      #bot-detail-page.drx-theme-royal .drx-avatar-crown {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3298,88 +4374,235 @@
     </footer>
   </main>
 
-  <!-- Dedicated Full-Screen Bot Detail & Pairing Page — Style 7: Minimal Nwa -->
-  <section class="drx-detail-page" id="bot-detail-page" aria-label="Détails du bot" aria-hidden="true">
+  <!-- Dedicated Full-Screen Bot Detail & Pairing Page — Dual Auto Theme (Soft Gri / Royal Galaxy) -->
+  <section class="drx-detail-page drx-theme-standard" id="bot-detail-page" aria-label="Détails du bot" aria-hidden="true">
+    <div class="drx-royal-stars" aria-hidden="true"></div>
+    <div class="drx-royal-cloud" aria-hidden="true"></div>
+
     <div class="drx-detail-inner">
-      <div class="drx-detail-topbar">
-        <button type="button" class="drx-back-btn" id="bdp-back-btn">← Retour à la liste</button>
-        <div class="drx-status-pill" id="bdp-status"><span class="drx-status-dot offline"></span>Hors ligne</div>
-      </div>
+      <!-- Top Minimal Navigation -->
+      <nav class="drx-bdp-nav" aria-label="Navigation du bot">
+        <div class="drx-bdp-brand">
+          <span class="drx-bdp-brand-icon" id="bdp-brand-icon" aria-hidden="true">B</span>
+          <span id="bdp-brand-name">BOTS</span>
+          <span class="drx-royal-only" aria-hidden="true">👑</span>
+        </div>
 
+        <div class="drx-bdp-nav-links" aria-hidden="true">
+          <button type="button" class="drx-bdp-nav-link" id="bdp-nav-home">Accueil</button>
+          <span class="drx-bdp-nav-link active">Bots</span>
+          <span class="drx-bdp-nav-link drx-std-only">Documentation</span>
+          <span class="drx-bdp-nav-link drx-royal-only">Catégories</span>
+          <span class="drx-bdp-nav-link">Support</span>
+        </div>
+
+        <div class="drx-bdp-nav-right">
+          <button type="button" class="drx-back-btn" id="bdp-back-btn">← Retour à la liste</button>
+          <div class="drx-status-pill" id="bdp-status"><span class="drx-status-dot offline"></span>Hors ligne</div>
+        </div>
+      </nav>
+
+      <!-- Hero Card with Real Bot Cover Photo -->
       <div class="drx-detail-hero drx-min-stagger">
-        <div class="drx-detail-cover-wrap" aria-hidden="true">
+        <div class="drx-detail-cover-wrap">
           <img class="drx-detail-cover-img" id="bdp-cover" src="bot-aetherion.jpg" alt="" />
+          <div class="drx-cover-overlay-ui">
+            <div class="drx-cover-top-row">
+              <span class="drx-cover-tag-pill" id="bdp-cover-tag">● BOT WHATSAPP • MULTI-DEVICE</span>
+              <button type="button" class="drx-cover-round-btn" id="bdp-cover-share-btn" aria-label="Partager ce bot">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </button>
+            </div>
+            <div class="drx-cover-watermark" id="bdp-cover-watermark">SHIKAMARU</div>
+          </div>
         </div>
+
         <div class="drx-detail-hero-body">
-          <div class="drx-detail-avatar-wrap">
-            <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
-          </div>
-          <h2 class="drx-detail-name" id="bdp-title">Bot</h2>
-          <p class="drx-detail-desc" id="bdp-desc">Bot Premium</p>
+          <div class="drx-identity-row">
+            <div class="drx-identity-left">
+              <div class="drx-detail-avatar-wrap">
+                <svg class="drx-crown-svg drx-avatar-crown" viewBox="0 0 36 26" fill="none" aria-hidden="true">
+                  <path d="M3 22L6 8L13.5 14L18 4L22.5 14L30 8L33 22H3Z" fill="url(#royalCrownGrad)" stroke="#FEF08A" stroke-width="1.4" stroke-linejoin="round"/>
+                  <rect x="4" y="21" width="28" height="3" rx="1.5" fill="#D4AF37"/>
+                  <circle cx="18" cy="3.5" r="2" fill="#FEF08A"/>
+                  <defs>
+                    <linearGradient id="royalCrownGrad" x1="3" y1="4" x2="33" y2="24" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FEF08A"/>
+                      <stop offset="0.5" stop-color="#D4AF37"/>
+                      <stop offset="1" stop-color="#92400E"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
+              </div>
 
-          <div class="drx-min-stats-grid">
-            <div class="drx-info-box">
-              <div class="drx-info-val" id="bdp-groups">0</div>
-              <div class="drx-info-label">Groupes</div>
+              <div class="drx-identity-meta">
+                <div class="drx-royal-badge-pill">✦ PREMIUM</div>
+                <div class="drx-title-line">
+                  <h2 class="drx-detail-name" id="bdp-title">Bot</h2>
+                  <span class="drx-verified-check" aria-label="Vérifié">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2l2.39 1.93 3.06-.22.97 2.91 2.75 1.37-.97 2.91L22 13l-1.8 2.48.22 3.06-2.91.97-1.37 2.75-2.91-.97L12 22l-2.48-1.8-3.06.22-.97-2.91-2.75-1.37.97-2.91L2 11l1.8-2.48-.22-3.06 2.91-.97L7.86 1.74l2.91.97L12 2zm-1.15 13.7l5.4-5.4-1.4-1.4-4 4-1.95-1.95-1.4 1.4 3.35 3.35z"/>
+                    </svg>
+                  </span>
+                </div>
+                <div class="drx-royal-subtitle drx-royal-only">PREMIUM</div>
+                <div class="drx-detail-inline-status drx-std-only" id="bdp-inline-status">● En ligne</div>
+                <p class="drx-detail-desc" id="bdp-desc">Bot WhatsApp Multi-Device</p>
+                <div class="drx-chips-wrap drx-royal-only" id="bdp-royal-chips" style="margin-top:10px;"></div>
+              </div>
             </div>
-            <div class="drx-info-box">
-              <div class="drx-info-val" id="bdp-cmds-count">0</div>
-              <div class="drx-info-label">Commandes</div>
+
+            <!-- Standard Actions: Partager / Favori -->
+            <div class="drx-std-actions drx-std-only">
+              <button type="button" class="drx-action-pill-btn" id="bdp-share-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Partager
+              </button>
+              <button type="button" class="drx-action-pill-btn" id="bdp-fav-btn" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span id="bdp-fav-label">Favori</span>
+              </button>
             </div>
-            <div class="drx-info-box">
-              <div class="drx-info-val" id="bdp-cats-count">0</div>
-              <div class="drx-info-label">Catégories</div>
+
+            <!-- Royal Emblem Badge (Premium ONLY) -->
+            <div class="drx-royal-emblem drx-royal-only" aria-hidden="true">
+              <span style="font-size:20px;line-height:1;">👑</span>
+              <div class="drx-royal-emblem-title">PREMIUM<br/>BADGE</div>
+              <div class="drx-royal-emblem-sub">ROYAL GALAXY</div>
             </div>
           </div>
-
-          <div class="drx-detail-owner-line">Version <strong id="bdp-version">V1.0</strong> • Propriétaire : <strong>SHIKAMARU</strong></div>
-          <div class="drx-chips-wrap" id="bdp-chips" style="justify-content:center;"></div>
         </div>
       </div>
 
-      <div class="drx-section-box drx-min-stagger" id="bdp-pairing-section">
-        <h3 class="drx-section-title">Connecter ce bot</h3>
-
-        <!-- Inline Premium Unlock (only shown for locked DARLENS-BOT-V8) -->
-        <div id="bdp-premium-gate" style="display:none;margin-bottom:12px;">
-          <div style="font-size:12px;color:#FFFFFF;margin-bottom:8px;font-weight:600;">🔒 PREMIUM V8 — Antre kòd la pou debloke pairing lan</div>
-          <input type="password" class="drx-input" id="bdp-premium-input" autocomplete="off" placeholder="ANTRE KÒD PREMIUM V8" aria-label="Code Premium V8" />
-          <button type="button" class="drx-btn drx-btn-green" id="bdp-premium-unlock-btn" style="margin-bottom:4px;">DEBLOKE 🔓</button>
-          <div class="drx-msg" id="bdp-premium-msg" aria-live="polite"></div>
-        </div>
-
-        <div id="bdp-connected-view" style="display:none;">
-          <div class="drx-connected-box">
-            <div style="font-weight:800;color:#25D366;font-size:16px;">✅ Bot connecté</div>
-            <div id="bdp-device-name" style="font-size:13px;color:#FFFFFF;margin-top:6px;">Appareil : WhatsApp</div>
-            <div id="bdp-connected-time" style="font-size:12px;color:#A3A3A3;margin-top:3px;"></div>
+      <!-- 3 Dynamic Stat Cards -->
+      <div class="drx-min-stats-grid drx-min-stagger">
+        <div class="drx-info-box">
+          <div class="drx-stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
-          <button type="button" class="drx-btn drx-btn-red" id="bdp-disconnect-btn">Déconnecter</button>
+          <div class="drx-info-val" id="bdp-groups">0</div>
+          <div class="drx-info-label">Groupes</div>
         </div>
-
-        <div id="bdp-form-view">
-          <label for="bdp-phone" style="display:block;font-size:11px;color:#A3A3A3;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:600;">Numéro WhatsApp</label>
-          <input type="tel" class="drx-input" id="bdp-phone" inputmode="tel" placeholder="+50958070727" aria-label="Numéro WhatsApp" />
-
-          <div class="drx-detail-btn-row">
-            <button type="button" class="drx-btn drx-btn-green" id="bdp-gen-btn" style="margin-bottom:0;">GÉNÉRER LE CODE</button>
-            <button type="button" class="drx-btn drx-btn-blue" id="bdp-get-btn">OBTENIR LE CODE</button>
+        <div class="drx-info-box">
+          <div class="drx-stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </div>
-
-          <div class="drx-detail-code-box" style="margin-top:12px;">
-            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#A3A3A3;margin-bottom:4px;">Code Pairing</div>
-            <input type="text" class="drx-detail-code-input" id="bdp-code" placeholder="TBK6-GXLT" aria-label="Code Pairing" />
-          </div>
+          <div class="drx-info-val" id="bdp-cmds-count">0</div>
+          <div class="drx-info-label">Commandes</div>
         </div>
-
-        <div class="drx-connected-num-line">Connecté avec ce numéro : <strong id="bdp-connected-num">Aucun</strong></div>
-        <div class="drx-msg" id="bdp-msg" aria-live="polite"></div>
+        <div class="drx-info-box">
+          <div class="drx-stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div class="drx-info-val" id="bdp-cats-count">0</div>
+          <div class="drx-info-label">Catégories</div>
+        </div>
       </div>
 
-      <div class="drx-section-box drx-min-stagger">
+      <!-- 2-Column Main Grid: À propos / Info + Connecter ce bot -->
+      <div class="drx-main-grid">
+        <div class="drx-section-box drx-min-stagger" id="bdp-about-card">
+          <h3 class="drx-section-title" style="display:flex;align-items:center;gap:8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span id="bdp-about-heading">À propos</span>
+          </h3>
+          <p class="drx-about-text drx-std-block" id="bdp-about-text"></p>
+
+          <div class="drx-info-kv-list">
+            <div class="drx-info-kv-row">
+              <span class="drx-info-kv-lbl">Version</span>
+              <span class="drx-info-kv-val" id="bdp-version">V1.0</span>
+            </div>
+            <div class="drx-info-kv-row drx-royal-only" id="bdp-access-key-row">
+              <span class="drx-info-kv-lbl">Clé d'accès</span>
+              <span class="drx-info-kv-val drx-key-highlight" id="bdp-access-key-val">🔒 Protégée</span>
+            </div>
+            <div class="drx-info-kv-row">
+              <span class="drx-info-kv-lbl" id="bdp-owner-label">Développeur</span>
+              <span class="drx-info-kv-val" id="bdp-owner-val">SHIKAMARU</span>
+            </div>
+            <div class="drx-info-kv-row drx-royal-only">
+              <span class="drx-info-kv-lbl">Langue</span>
+              <span class="drx-info-kv-val" id="bdp-lang-val">Français</span>
+            </div>
+            <div class="drx-info-kv-row">
+              <span class="drx-info-kv-lbl">Statut</span>
+              <span class="drx-stable-pill" id="bdp-statut-pill">● Stable</span>
+            </div>
+          </div>
+
+          <div class="drx-chips-wrap" id="bdp-chips" style="justify-content:flex-start;"></div>
+        </div>
+
+        <div class="drx-section-box drx-min-stagger" id="bdp-pairing-section">
+          <h3 class="drx-section-title" style="display:flex;align-items:center;gap:8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Connecter ce bot
+          </h3>
+          <p class="drx-pairing-sub">Générez un code de pairing pour lier votre compte WhatsApp en quelques secondes.</p>
+
+          <!-- Inline Premium Unlock (only shown for locked DARLENS-BOT-V8) -->
+          <div id="bdp-premium-gate" style="display:none;margin-bottom:12px;">
+            <div style="font-size:12px;color:#FDE68A;margin-bottom:8px;font-weight:700;">🔒 PREMIUM V8 — Antre kòd la pou debloke pairing lan</div>
+            <input type="password" class="drx-input" id="bdp-premium-input" autocomplete="off" placeholder="ANTRE KÒD PREMIUM V8" aria-label="Code Premium V8" />
+            <button type="button" class="drx-btn drx-btn-green" id="bdp-premium-unlock-btn" style="margin-bottom:4px;">DEBLOKE 🔓</button>
+            <div class="drx-msg" id="bdp-premium-msg" aria-live="polite"></div>
+          </div>
+
+          <div id="bdp-connected-view" style="display:none;">
+            <div class="drx-connected-box">
+              <div style="font-weight:800;color:#25D366;font-size:16px;">✅ Bot connecté</div>
+              <div id="bdp-device-name" style="font-size:13px;color:#FFFFFF;margin-top:6px;">Appareil : WhatsApp</div>
+              <div id="bdp-connected-time" style="font-size:12px;color:#A3A3A3;margin-top:3px;"></div>
+            </div>
+            <button type="button" class="drx-btn drx-btn-red" id="bdp-disconnect-btn">Déconnecter</button>
+          </div>
+
+          <div id="bdp-form-view">
+            <label for="bdp-phone" style="display:block;font-size:11px;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:700;">Numéro WhatsApp</label>
+            <input type="tel" class="drx-input" id="bdp-phone" inputmode="tel" placeholder="+50958070727" aria-label="Numéro WhatsApp" />
+
+            <div class="drx-detail-code-box" style="margin-bottom:12px;">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.09em;color:#9CA3AF;margin-bottom:2px;font-weight:700;">Code Pairing</div>
+              <div class="drx-code-input-wrap">
+                <input type="text" class="drx-detail-code-input" id="bdp-code" placeholder="---- ----" aria-label="Code Pairing" />
+                <button type="button" class="drx-code-copy-btn" id="bdp-copy-code-btn" aria-label="Copier le code pairing" title="Copier">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="drx-detail-btn-row">
+              <button type="button" class="drx-btn drx-btn-green" id="bdp-gen-btn" style="margin-bottom:0;">GÉNÉRER LE CODE</button>
+              <button type="button" class="drx-btn drx-btn-blue" id="bdp-get-btn">OBTENIR LE CODE</button>
+            </div>
+
+            <div class="drx-code-expire-note drx-std-block" id="bdp-expire-note">Le code expire dans 02:00 • Ne le partagez avec personne.</div>
+          </div>
+
+          <div class="drx-connected-num-line">Connecté avec ce numéro : <strong id="bdp-connected-num">Aucun</strong></div>
+          <div class="drx-msg" id="bdp-msg" aria-live="polite"></div>
+
+          <div class="drx-royal-trust-row">
+            <span>🛡️ Sécurisé</span>
+            <span>⚡ Connexion rapide</span>
+            <span>🔒 Données protégées</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="drx-section-box drx-min-stagger drx-cmds-card">
         <div class="drx-info-label" style="margin-bottom:6px;">Commandes principales</div>
-        <div class="drx-info-val" id="bdp-cmds-list" style="font-size:12.5px;color:#D4D4D4;font-weight:500;">.menu, .ai</div>
+        <div class="drx-info-val" id="bdp-cmds-list" style="font-size:12.5px;font-weight:500;">.menu, .ai</div>
       </div>
+
+      <footer class="drx-bdp-footer" id="bdp-footer">
+        <div class="drx-bdp-footer-links drx-royal-only" aria-hidden="true">
+          <span>Aperçu</span><span>Commandes</span><span>Catégories</span><span>À propos</span>
+        </div>
+        <span id="bdp-footer-copy">BOT © 2025 — Simple. Rapide. Élégant.</span>
+      </footer>
     </div>
   </section>
 
@@ -4536,49 +5759,69 @@
 
       const BOT_META = {
         aetherion: {
+          premium: false,
           version: "V1.0",
+          developer: "SHIKAMARU",
+          lang: "Français",
           groups: 17,
           cmdsCount: "300",
           catsCount: 7,
           cmds: ".menu, .ia, .ask, .gpt, .groupe, .play, .dl",
           categories: ["Modération", "IA", "Download"],
           more: "+42",
+          about: "AETHERION est un bot multi-device conçu pour gérer vos groupes WhatsApp avec rapidité : modération intelligente, IA intégrée, téléchargements, jeux et outils du quotidien.",
         },
         aurelion: {
+          premium: false,
           version: "V1.0",
+          developer: "SHIKAMARU",
+          lang: "Français",
           groups: 0,
           cmdsCount: "100",
           catsCount: 10,
           cmds: ".menu, .ai, .ask, .ffuid, .play, .games",
           categories: ["Free Fire", "AI", "Games"],
           more: "+18",
+          about: "AURELION est un bot rapide et polyvalent pensé pour la communauté gaming et Free Fire : fiches joueurs, mini-jeux, IA conversationnelle et utilitaires légers.",
         },
         nexus: {
+          premium: false,
           version: "V1.0 Ultimate",
+          developer: "SHIKAMARU",
+          lang: "Français",
           groups: 0,
           cmdsCount: "449",
           catsCount: 12,
           cmds: ".menu (449), .ask, .ai, .play, .video, .stickercr",
           categories: ["Ultimate", "IA", "Antilink"],
           more: "+99",
+          about: "NEXUS-X-ULTIMATE regroupe 449 commandes réparties en 12 catégories : protection antilink, création de stickers, téléchargements audio/vidéo et assistance IA.",
         },
         kryptix: {
+          premium: false,
           version: "V1.0 MD",
+          developer: "SHIKAMARU",
+          lang: "Français",
           groups: 0,
           cmdsCount: "500",
           catsCount: 17,
           cmds: ".menu, .ai, .imagine, .sticker, .purgeall, .ping",
           categories: ["Cyber", "Anime HD", "DL 4-étapes"],
           more: "+17 cat.",
+          about: "KRYPTIX-MD est un bot multi-device complet offrant 500 commandes réparties en 17 catégories : gestion de groupe, téléchargement 4-étapes, IA, anime HD et utilitaires avancés.",
         },
         darlensv8: {
+          premium: true,
           version: "V8 Premium",
+          developer: "SHIKAMARU",
+          lang: "Français",
           groups: 0,
           cmdsCount: "300+",
           catsCount: 13,
           cmds: ".menu (300+), .ai, .gpt, .premium, .play",
           categories: ["VIP V8", "AI", "Jeux"],
           more: "+13 menus",
+          about: "DARLENS-BOT-V8 est l'édition royale exclusive : performances maximales, menus VIP, IA de pointe et sécurité renforcée.",
         },
       };
 
@@ -4614,6 +5857,63 @@
       const bdpConnectedTime = document.getElementById("bdp-connected-time");
       const bdpConnectedNum = document.getElementById("bdp-connected-num");
       const bdpMsg = document.getElementById("bdp-msg");
+      const bdpBrandIcon = document.getElementById("bdp-brand-icon");
+      const bdpBrandName = document.getElementById("bdp-brand-name");
+      const bdpNavHome = document.getElementById("bdp-nav-home");
+      const bdpCoverTag = document.getElementById("bdp-cover-tag");
+      const bdpCoverWatermark = document.getElementById("bdp-cover-watermark");
+      const bdpCoverShareBtn = document.getElementById("bdp-cover-share-btn");
+      const bdpInlineStatus = document.getElementById("bdp-inline-status");
+      const bdpRoyalChips = document.getElementById("bdp-royal-chips");
+      const bdpAboutHeading = document.getElementById("bdp-about-heading");
+      const bdpAboutText = document.getElementById("bdp-about-text");
+      const bdpOwnerLabel = document.getElementById("bdp-owner-label");
+      const bdpOwnerVal = document.getElementById("bdp-owner-val");
+      const bdpLangVal = document.getElementById("bdp-lang-val");
+      const bdpStatutPill = document.getElementById("bdp-statut-pill");
+      const bdpAccessKeyVal = document.getElementById("bdp-access-key-val");
+      const bdpShareBtn = document.getElementById("bdp-share-btn");
+      const bdpFavBtn = document.getElementById("bdp-fav-btn");
+      const bdpFavLabel = document.getElementById("bdp-fav-label");
+      const bdpCopyCodeBtn = document.getElementById("bdp-copy-code-btn");
+      const bdpFooterCopy = document.getElementById("bdp-footer-copy");
+      const FAV_STORAGE_KEY = "drlnx_favorite_bots_v1";
+
+      function readFavSet() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || "[]");
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch (_) {
+          return new Set();
+        }
+      }
+      function syncFavButton(botId) {
+        if (!bdpFavBtn || !bdpFavLabel) return;
+        const isFav = readFavSet().has(botId);
+        bdpFavBtn.classList.toggle("fav-active", isFav);
+        bdpFavBtn.setAttribute("aria-pressed", isFav ? "true" : "false");
+        bdpFavLabel.textContent = isFav ? "Favori ✓" : "Favori";
+      }
+      function syncAccessKeyDisplay() {
+        if (!bdpAccessKeyVal) return;
+        const meta = BOT_META[activeBotId] || {};
+        if (!meta.premium) return;
+        if (darlensv8Unlocked && darlensv8Code) {
+          bdpAccessKeyVal.textContent = darlensv8Code;
+        } else {
+          bdpAccessKeyVal.textContent = "🔒 Protégée";
+        }
+      }
+      function syncDetailStatusBadges(online) {
+        if (bdpInlineStatus) {
+          bdpInlineStatus.textContent = online ? "● En ligne" : "● Hors ligne";
+          bdpInlineStatus.classList.toggle("offline", !online);
+        }
+        if (bdpStatutPill) {
+          bdpStatutPill.textContent = online ? "● Stable" : "● Hors ligne";
+          bdpStatutPill.classList.toggle("offline", !online);
+        }
+      }
 
       function animateCounter(el, targetRaw) {
         if (!el) return;
@@ -4717,6 +6017,8 @@
         if (bdpConnectedNum) {
           bdpConnectedNum.textContent = online && savedNum ? `+${cleanWhatsAppDigits(savedNum)}` : "Aucun";
         }
+        syncDetailStatusBadges(online || (Number(lastOnlineCounts[activeBotId]) || 0) > 0);
+        syncAccessKeyDisplay();
         if (online) {
           bdpConnectedView.style.display = "block";
           bdpFormView.style.display = "none";
@@ -4762,19 +6064,51 @@
         const img = card.querySelector(".avatar-ring img");
         const nameEl = card.querySelector(".bot-name");
         const descEl = card.querySelector(".bot-desc");
-        const meta = BOT_META[activeBotId] || { version: "V1.0", groups: 0, cmdsCount: "0", catsCount: 0, cmds: ".menu, .ai", categories: [] };
+        const meta = BOT_META[activeBotId] || { premium: false, version: "V1.0", developer: "SHIKAMARU", lang: "Français", groups: 0, cmdsCount: "0", catsCount: 0, cmds: ".menu, .ai", categories: [], about: "" };
+        const isPremium = Boolean(meta.premium);
         const saved = botCodes[activeBotId] || {};
         const onlineCount = lastOnlineCounts[activeBotId] || 0;
+
+        // Automatic per-bot theme switch:
+        // Non-premium bots -> Style Senp 2 (Soft Gri / Klè)
+        // Premium bots     -> Style 9 (Royal Galaxy)
+        detailPage.classList.toggle("drx-theme-royal", isPremium);
+        detailPage.classList.toggle("drx-theme-standard", !isPremium);
+
+        const rawName = (nameEl ? nameEl.textContent : activeBotId.toUpperCase()).trim();
+        const displayName = isPremium
+          ? rawName.replace(/^👑\s*/, "").replace(/\s*-\s*PREMIUM$/i, "").trim()
+          : rawName;
 
         const imgSrc = img ? img.getAttribute("src") : "";
         if (bdpCover) bdpCover.src = imgSrc;
         bdpAvatar.src = imgSrc;
-        bdpAvatar.alt = img ? img.getAttribute("alt") : "";
-        bdpTitle.textContent = nameEl ? nameEl.textContent.trim() : activeBotId.toUpperCase();
+        bdpAvatar.alt = img ? img.getAttribute("alt") : `${displayName} avatar`;
+        bdpTitle.textContent = displayName;
         bdpDesc.textContent = descEl ? descEl.textContent.trim() : "";
         bdpVersion.textContent = meta.version;
         bdpCmdsList.textContent = meta.cmds;
+
+        if (bdpBrandIcon) bdpBrandIcon.textContent = isPremium ? "👑" : displayName.charAt(0).toUpperCase();
+        if (bdpBrandName) bdpBrandName.textContent = isPremium ? "ROYAL GALAXY" : displayName;
+        if (bdpCoverTag) bdpCoverTag.textContent = isPremium ? "✦ ROYAL GALAXY • PREMIUM" : "● BOT WHATSAPP • MULTI-DEVICE";
+        if (bdpCoverWatermark) bdpCoverWatermark.textContent = isPremium ? "ROYAL GALAXY" : (meta.developer || "SHIKAMARU");
+        if (bdpAboutHeading) bdpAboutHeading.textContent = isPremium ? "Informations" : "À propos";
+        if (bdpAboutText) bdpAboutText.textContent = meta.about || (descEl ? descEl.textContent.trim() : "");
+        if (bdpOwnerLabel) bdpOwnerLabel.textContent = isPremium ? "Propriétaire" : "Développeur";
+        if (bdpOwnerVal) bdpOwnerVal.textContent = meta.developer || "SHIKAMARU";
+        if (bdpLangVal) bdpLangVal.textContent = meta.lang || "Français";
+        if (bdpFooterCopy) {
+          bdpFooterCopy.textContent = isPremium
+            ? `© Royal Galaxy — ${displayName} 👑`
+            : `${displayName} © 2025 — Simple. Rapide. Élégant.`;
+        }
+
         renderChips(bdpChips, meta);
+        renderChips(bdpRoyalChips, meta);
+        syncFavButton(activeBotId);
+        syncAccessKeyDisplay();
+
         bdpPhone.value = saved.number || (card.querySelector(".card-phone-input")?.value || "");
         bdpCode.value = saved.code && saved.code !== "SESYON SOVE" ? saved.code : "";
         setBdpMsg("");
@@ -4783,8 +6117,9 @@
         renderBdpStatus(Boolean(saved.connected), saved.deviceName, saved.connectedAt);
         if (!saved.connected && onlineCount > 0) {
           bdpStatus.innerHTML = '<span class="drx-status-dot online"></span>En ligne';
+          syncDetailStatusBadges(true);
         }
-        // Re-trigger gentle Minimal Nwa entrance + count-up animation
+        // Re-trigger gentle entrance + count-up animation
         detailPage.classList.remove("open");
         void detailPage.offsetWidth;
         detailPage.classList.add("open");
@@ -4799,7 +6134,7 @@
         if (pushHash && window.location.hash !== `#bot-${activeBotId}`) {
           try { history.pushState({ botId: activeBotId }, "", `#bot-${activeBotId}`); } catch (_) {}
         }
-        if (typeof triggerPageSweep === "function") triggerPageSweep();
+        if (isPremium && typeof triggerPageSweep === "function") triggerPageSweep();
       }
 
       function closeBotDetail(fromPopState = false) {
@@ -4921,8 +6256,10 @@
       // ===== Global Galaxy Button Burst, Ripple & 1s Gradient Sweep =====
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const gxSparkColors = ["#c084fc", "#38bdf8", "#f472b6", "#ffffff", "#818cf8"];
-      function spawnGalaxyBurst(x, y, count) {
+      const royalSparkColors = ["#D4AF37", "#fde047", "#f59e0b", "#c084fc", "#ffffff"];
+      function spawnGalaxyBurst(x, y, count, palette) {
         if (reducedMotion) return;
+        const colors = palette || gxSparkColors;
         const ripple = document.createElement("span");
         ripple.className = "gx-ripple";
         ripple.style.left = `${x}px`;
@@ -4937,8 +6274,8 @@
           const dist = 36 + Math.random() * 58;
           sp.style.left = `${x}px`;
           sp.style.top = `${y}px`;
-          sp.style.color = gxSparkColors[i % gxSparkColors.length];
-          sp.style.background = gxSparkColors[i % gxSparkColors.length];
+          sp.style.color = colors[i % colors.length];
+          sp.style.background = colors[i % colors.length];
           sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
           sp.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
           document.body.appendChild(sp);
@@ -4956,29 +6293,36 @@
       document.addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn || document.body.classList.contains("drx-reverted")) return;
+        const inDetail = detailPage && detailPage.contains(btn);
+        // Keep non-premium Soft Gri / Klè detail page clean (no heavy galaxy sparkles)
+        if (inDetail && detailPage.classList.contains("drx-theme-standard")) return;
+        const isRoyalClick = inDetail && detailPage.classList.contains("drx-theme-royal");
         const rect = btn.getBoundingClientRect();
         const cx = e.clientX || (rect.left + rect.width / 2);
         const cy = e.clientY || (rect.top + rect.height / 2);
         const strong = btn.id === "bdp-gen-btn" || btn.classList.contains("drx-connect-pill");
-        spawnGalaxyBurst(cx, cy, strong ? 18 : 10);
-        btn.classList.remove("drx-btn-galaxy-flash");
-        void btn.offsetWidth;
-        btn.classList.add("drx-btn-galaxy-flash");
-        setTimeout(() => btn.classList.remove("drx-btn-galaxy-flash"), 1020);
+        spawnGalaxyBurst(cx, cy, strong ? 16 : 9, isRoyalClick ? royalSparkColors : gxSparkColors);
+        if (!isRoyalClick) {
+          btn.classList.remove("drx-btn-galaxy-flash");
+          void btn.offsetWidth;
+          btn.classList.add("drx-btn-galaxy-flash");
+          setTimeout(() => btn.classList.remove("drx-btn-galaxy-flash"), 1020);
+        }
         if (btn.id === "bdp-back-btn" || btn.classList.contains("drx-connect-pill") || btn.classList.contains("drx-info-hint")) {
           triggerPageSweep();
         }
       });
 
-      // Tiny galaxy sparkle when focusing the phone number input
+      // Tiny sparkle when focusing phone input (only on Royal / non-standard)
       if (bdpPhone) {
         bdpPhone.addEventListener("focus", () => {
+          if (detailPage && detailPage.classList.contains("drx-theme-standard")) return;
           const r = bdpPhone.getBoundingClientRect();
-          spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 7);
+          spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 7, royalSparkColors);
         });
       }
 
-      // Letter-by-letter pairing code reveal with sparkle
+      // Letter-by-letter pairing code reveal
       function revealCodeWithGalaxy(codeStr) {
         if (!bdpCode) return;
         const clean = String(codeStr || "");
@@ -4993,12 +6337,55 @@
           bdpCode.value = clean.slice(0, idx);
           if (idx >= clean.length) {
             clearInterval(t);
-            const r = bdpCode.getBoundingClientRect();
-            spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 16);
+            if (!detailPage || !detailPage.classList.contains("drx-theme-standard")) {
+              const r = bdpCode.getBoundingClientRect();
+              spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 14, royalSparkColors);
+            }
           }
         }, 55);
       }
 
+      if (bdpCopyCodeBtn) {
+        bdpCopyCodeBtn.addEventListener("click", async () => {
+          const val = (bdpCode?.value || "").trim();
+          if (!val) {
+            setBdpMsg("Générez d'abord un code pairing.", false);
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(val);
+            setBdpMsg(`Code copié : ${val}`, true);
+          } catch (_) {
+            setBdpMsg(`Code : ${val}`, true);
+          }
+        });
+      }
+      async function handleShareBot() {
+        const shareUrl = `${window.location.origin}${window.location.pathname}#bot-${activeBotId}`;
+        const title = bdpTitle ? bdpTitle.textContent.trim() : activeBotId;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title, url: shareUrl });
+            return;
+          }
+          await navigator.clipboard.writeText(shareUrl);
+          setBdpMsg("Lien du bot copié !", true);
+        } catch (_) {
+          setBdpMsg("Lien prêt à partager.", true);
+        }
+      }
+      if (bdpShareBtn) bdpShareBtn.addEventListener("click", handleShareBot);
+      if (bdpCoverShareBtn) bdpCoverShareBtn.addEventListener("click", handleShareBot);
+      if (bdpFavBtn) {
+        bdpFavBtn.addEventListener("click", () => {
+          const favs = readFavSet();
+          if (favs.has(activeBotId)) favs.delete(activeBotId);
+          else favs.add(activeBotId);
+          try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...favs])); } catch (_) {}
+          syncFavButton(activeBotId);
+        });
+      }
+      if (bdpNavHome) bdpNavHome.addEventListener("click", () => closeBotDetail(false));
       if (bdpBackBtn) bdpBackBtn.addEventListener("click", () => closeBotDetail(false));
       window.addEventListener("popstate", () => {
         if (window.location.hash.startsWith("#bot-")) {
