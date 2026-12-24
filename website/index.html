@@ -2087,21 +2087,26 @@
       color: #bbf7d0;
     }
 
-    /* ===== Dedicated Full-Screen Bot Detail Page ===== */
+    /* ===== Dedicated Full-Screen Bot Detail Page — Style 7: Minimal Nwa ===== */
+    @keyframes drxMinCardIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes drxMinAvatarZoom {
+      0% { opacity: 0.85; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
     .drx-detail-page {
       position: fixed;
       inset: 0;
       z-index: 9980;
       overflow-y: auto;
-      background:
-        radial-gradient(circle at 18% 8%, rgba(250, 204, 21, 0.12), transparent 36%),
-        radial-gradient(circle at 82% 16%, rgba(168, 85, 247, 0.14), transparent 38%),
-        linear-gradient(180deg, #070b14 0%, #05070e 100%);
-      color: #f8fafc;
+      background: #0A0A0A;
+      color: #FFFFFF;
       transform: translateX(100%);
       pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-      padding: 18px 16px 48px;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 20px 16px 52px;
       box-sizing: border-box;
     }
     .drx-detail-page.open {
@@ -2109,7 +2114,7 @@
       pointer-events: auto;
     }
     .drx-detail-inner {
-      max-width: 600px;
+      max-width: 580px;
       margin: 0 auto;
     }
     .drx-detail-topbar {
@@ -2125,58 +2130,190 @@
       gap: 6px;
       min-height: 44px;
       padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
-      font-size: 14px;
-      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1A1A1A;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    }
+    .drx-back-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.9);
     }
     .drx-status-pill {
       display: inline-flex;
       align-items: center;
-      min-height: 36px;
-      padding: 6px 14px;
+      min-height: 34px;
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 600;
+      background: #1A1A1A;
+      color: #D4D4D4;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .drx-detail-page .drx-status-dot.online {
+      background: #25D366;
+      box-shadow: none;
+      animation: none;
+    }
+    .drx-detail-page .drx-status-dot.offline {
+      background: #6B7280;
     }
     .drx-detail-hero {
       text-align: center;
-      padding: 24px 18px 20px;
-      border-radius: 24px;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.9), rgba(9, 13, 24, 0.95));
-      border: 1px solid rgba(250, 204, 21, 0.38);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
-      margin-bottom: 18px;
+      padding: 26px 20px 22px;
+      border-radius: 18px;
+      background: #1A1A1A;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
     }
     .drx-detail-avatar {
-      width: 118px;
-      height: 118px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid #fde047;
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       margin: 0 auto 14px;
       display: block;
     }
+    .drx-detail-page.open .drx-detail-avatar {
+      animation: drxMinAvatarZoom 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     .drx-detail-name {
-      font-size: 26px;
-      font-weight: 900;
-      font-style: italic;
+      font-size: 24px;
+      font-weight: 800;
+      font-style: normal;
       margin: 0 0 8px;
-      color: #fde047;
-      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      letter-spacing: 0.01em;
     }
     .drx-detail-desc {
       font-size: 13.5px;
-      color: #cbd5e1;
-      line-height: 1.5;
-      margin: 0 auto 16px;
-      max-width: 480px;
+      color: #B3B3B3;
+      line-height: 1.55;
+      margin: 0 auto 18px;
+      max-width: 460px;
+    }
+    .drx-min-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .drx-detail-page .drx-info-box {
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+    .drx-detail-page .drx-info-label {
+      color: #9CA3AF;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .drx-detail-page .drx-info-val {
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .drx-detail-owner-line {
+      font-size: 12px;
+      color: #A3A3A3;
+      margin-bottom: 12px;
+    }
+    .drx-detail-owner-line strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .drx-detail-page .drx-chip {
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #D4D4D4;
+    }
+    .drx-detail-page .drx-chip.more {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .drx-detail-page .drx-section-box {
+      background: #1A1A1A;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      margin-top: 14px;
+    }
+    .drx-detail-page.open .drx-min-stagger {
+      animation: drxMinCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .drx-detail-page.open .drx-min-stagger:nth-of-type(1) { animation-delay: 0.04s; }
+    .drx-detail-page.open .drx-min-stagger:nth-of-type(2) { animation-delay: 0.11s; }
+    .drx-detail-page.open .drx-min-stagger:nth-of-type(3) { animation-delay: 0.18s; }
+    .drx-detail-page .drx-section-title {
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .drx-detail-page .drx-input {
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border-radius: 12px;
+    }
+    .drx-detail-page .drx-input:focus {
+      border-color: #25D366;
+      box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.18);
+    }
+    .drx-detail-page .drx-btn {
+      border-radius: 12px;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.15s ease;
+    }
+    .drx-detail-page .drx-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.9);
+    }
+    .drx-detail-page .drx-btn-green {
+      background: #25D366;
+      color: #052e16;
+      box-shadow: 0 6px 16px rgba(37, 211, 102, 0.18);
+    }
+    .drx-detail-page .drx-btn-blue {
+      background: #1A1A1A;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: none;
+    }
+    .drx-detail-page .drx-btn-red {
+      background: #262626;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: none;
+    }
+    .drx-detail-page .drx-connected-box {
+      background: rgba(37, 211, 102, 0.08);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      border-radius: 12px;
+    }
+    .drx-connected-num-line {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      color: #B3B3B3;
+    }
+    .drx-connected-num-line strong {
+      color: #FFFFFF;
+      font-weight: 700;
     }
     .drx-detail-btn-row {
       display: grid;
@@ -2185,8 +2322,8 @@
       margin-bottom: 12px;
     }
     .drx-detail-code-box {
-      background: rgba(2, 6, 23, 0.85);
-      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 12px;
       padding: 12px;
       text-align: center;
@@ -2200,7 +2337,7 @@
       font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.14em;
-      color: #38bdf8;
+      color: #FFFFFF;
       background: transparent;
       border: none;
       outline: none;
@@ -2219,6 +2356,14 @@
       }
       body:not(.drx-reverted) .bot-card .bot-meta {
         padding-right: 54px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drx-detail-page,
+      .drx-detail-page.open .drx-detail-avatar,
+      .drx-detail-page.open .drx-min-stagger {
+        animation: none !important;
+        transition: none !important;
       }
     }
   </style>
@@ -2602,47 +2747,44 @@
     </footer>
   </main>
 
-  <!-- Dedicated Full-Screen Bot Detail & Pairing Page (replaces popup modal) -->
+  <!-- Dedicated Full-Screen Bot Detail & Pairing Page — Style 7: Minimal Nwa -->
   <section class="drx-detail-page" id="bot-detail-page" aria-label="Détails du bot" aria-hidden="true">
     <div class="drx-detail-inner">
       <div class="drx-detail-topbar">
-        <button type="button" class="drx-back-btn" id="bdp-back-btn">← Retour</button>
+        <button type="button" class="drx-back-btn" id="bdp-back-btn">← Retour à la liste</button>
         <div class="drx-status-pill" id="bdp-status"><span class="drx-status-dot offline"></span>Hors ligne</div>
       </div>
 
-      <div class="drx-detail-hero">
+      <div class="drx-detail-hero drx-min-stagger">
         <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
         <h2 class="drx-detail-name" id="bdp-title">Bot</h2>
         <p class="drx-detail-desc" id="bdp-desc">Bot Premium</p>
 
-        <div class="drx-info-grid">
+        <div class="drx-min-stats-grid">
           <div class="drx-info-box">
-            <div class="drx-info-label">Groupes</div>
             <div class="drx-info-val" id="bdp-groups">0</div>
+            <div class="drx-info-label">Groupes</div>
           </div>
           <div class="drx-info-box">
-            <div class="drx-info-label">Commandes</div>
             <div class="drx-info-val" id="bdp-cmds-count">0</div>
+            <div class="drx-info-label">Commandes</div>
           </div>
           <div class="drx-info-box">
-            <div class="drx-info-label">Version</div>
-            <div class="drx-info-val" id="bdp-version">V1.0</div>
-          </div>
-          <div class="drx-info-box">
-            <div class="drx-info-label">Propriétaire</div>
-            <div class="drx-info-val">SHIKAMARU</div>
+            <div class="drx-info-val" id="bdp-cats-count">0</div>
+            <div class="drx-info-label">Catégories</div>
           </div>
         </div>
 
+        <div class="drx-detail-owner-line">Version <strong id="bdp-version">V1.0</strong> • Propriétaire : <strong>SHIKAMARU</strong></div>
         <div class="drx-chips-wrap" id="bdp-chips" style="justify-content:center;"></div>
       </div>
 
-      <div class="drx-section-box" id="bdp-pairing-section">
+      <div class="drx-section-box drx-min-stagger" id="bdp-pairing-section">
         <h3 class="drx-section-title">Connecter ce bot</h3>
 
         <!-- Inline Premium Unlock (only shown for locked DARLENS-BOT-V8) -->
         <div id="bdp-premium-gate" style="display:none;margin-bottom:12px;">
-          <div style="font-size:12px;color:#fcd34d;margin-bottom:8px;font-weight:700;">🔒 PREMIUM V8 — Antre kòd la pou debloke pairing lan</div>
+          <div style="font-size:12px;color:#FFFFFF;margin-bottom:8px;font-weight:600;">🔒 PREMIUM V8 — Antre kòd la pou debloke pairing lan</div>
           <input type="password" class="drx-input" id="bdp-premium-input" autocomplete="off" placeholder="ANTRE KÒD PREMIUM V8" aria-label="Code Premium V8" />
           <button type="button" class="drx-btn drx-btn-green" id="bdp-premium-unlock-btn" style="margin-bottom:4px;">DEBLOKE 🔓</button>
           <div class="drx-msg" id="bdp-premium-msg" aria-live="polite"></div>
@@ -2650,15 +2792,15 @@
 
         <div id="bdp-connected-view" style="display:none;">
           <div class="drx-connected-box">
-            <div style="font-weight:800;color:#4ade80;font-size:16px;">✅ Bot connecté</div>
-            <div id="bdp-device-name" style="font-size:13px;color:#e2e8f0;margin-top:6px;">Appareil : WhatsApp</div>
-            <div id="bdp-connected-time" style="font-size:12px;color:#94a3b8;margin-top:3px;"></div>
+            <div style="font-weight:800;color:#25D366;font-size:16px;">✅ Bot connecté</div>
+            <div id="bdp-device-name" style="font-size:13px;color:#FFFFFF;margin-top:6px;">Appareil : WhatsApp</div>
+            <div id="bdp-connected-time" style="font-size:12px;color:#A3A3A3;margin-top:3px;"></div>
           </div>
           <button type="button" class="drx-btn drx-btn-red" id="bdp-disconnect-btn">Déconnecter</button>
         </div>
 
         <div id="bdp-form-view">
-          <label for="bdp-phone" style="display:block;font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:700;">Numéro WhatsApp</label>
+          <label for="bdp-phone" style="display:block;font-size:11px;color:#A3A3A3;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:600;">Numéro WhatsApp</label>
           <input type="tel" class="drx-input" id="bdp-phone" inputmode="tel" placeholder="+50958070727" aria-label="Numéro WhatsApp" />
 
           <div class="drx-detail-btn-row">
@@ -2667,16 +2809,18 @@
           </div>
 
           <div class="drx-detail-code-box" style="margin-top:12px;">
-            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;margin-bottom:4px;">Code Pairing</div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#A3A3A3;margin-bottom:4px;">Code Pairing</div>
             <input type="text" class="drx-detail-code-input" id="bdp-code" placeholder="TBK6-GXLT" aria-label="Code Pairing" />
           </div>
         </div>
+
+        <div class="drx-connected-num-line">Connecté avec ce numéro : <strong id="bdp-connected-num">Aucun</strong></div>
         <div class="drx-msg" id="bdp-msg" aria-live="polite"></div>
       </div>
 
-      <div class="drx-section-box" style="border-color:rgba(148,163,184,0.22);margin-top:14px;">
+      <div class="drx-section-box drx-min-stagger">
         <div class="drx-info-label" style="margin-bottom:6px;">Commandes principales</div>
-        <div class="drx-info-val" id="bdp-cmds-list" style="font-size:12.5px;color:#cbd5e1;font-weight:600;">.menu, .ai</div>
+        <div class="drx-info-val" id="bdp-cmds-list" style="font-size:12.5px;color:#D4D4D4;font-weight:500;">.menu, .ai</div>
       </div>
     </div>
   </section>
@@ -3798,40 +3942,45 @@
           version: "V1.0",
           groups: 17,
           cmdsCount: "300",
+          catsCount: 7,
           cmds: ".menu, .ia, .ask, .gpt, .groupe, .play, .dl",
-          categories: ["🛡️ Modération", "✨ IA", "📥 Download"],
+          categories: ["Modération", "IA", "Download"],
           more: "+42",
         },
         aurelion: {
           version: "V1.0",
           groups: 0,
           cmdsCount: "100",
+          catsCount: 10,
           cmds: ".menu, .ai, .ask, .ffuid, .play, .games",
-          categories: ["🔥 Free Fire", "✨ AI", "🎮 Games"],
+          categories: ["Free Fire", "AI", "Games"],
           more: "+18",
         },
         nexus: {
           version: "V1.0 Ultimate",
           groups: 0,
           cmdsCount: "449",
+          catsCount: 12,
           cmds: ".menu (449), .ask, .ai, .play, .video, .stickercr",
-          categories: ["⭐ Ultimate", "✨ IA", "🛡️ Antilink"],
+          categories: ["Ultimate", "IA", "Antilink"],
           more: "+99",
         },
         kryptix: {
           version: "V1.0 MD",
           groups: 0,
           cmdsCount: "500",
+          catsCount: 17,
           cmds: ".menu, .ai, .imagine, .sticker, .purgeall, .ping",
-          categories: ["💻 Cyber", "🎬 Anime HD", "📥 DL 4-étapes"],
+          categories: ["Cyber", "Anime HD", "DL 4-étapes"],
           more: "+17 cat.",
         },
         darlensv8: {
           version: "V8 Premium",
           groups: 0,
           cmdsCount: "300+",
+          catsCount: 13,
           cmds: ".menu (300+), .ai, .gpt, .premium, .play",
-          categories: ["👑 VIP V8", "✨ AI", "🎲 Jeux"],
+          categories: ["VIP V8", "AI", "Jeux"],
           more: "+13 menus",
         },
       };
@@ -3847,6 +3996,7 @@
       const bdpDesc = document.getElementById("bdp-desc");
       const bdpGroups = document.getElementById("bdp-groups");
       const bdpCmdsCount = document.getElementById("bdp-cmds-count");
+      const bdpCatsCount = document.getElementById("bdp-cats-count");
       const bdpVersion = document.getElementById("bdp-version");
       const bdpCmdsList = document.getElementById("bdp-cmds-list");
       const bdpChips = document.getElementById("bdp-chips");
@@ -3864,7 +4014,29 @@
       const bdpFormView = document.getElementById("bdp-form-view");
       const bdpDeviceName = document.getElementById("bdp-device-name");
       const bdpConnectedTime = document.getElementById("bdp-connected-time");
+      const bdpConnectedNum = document.getElementById("bdp-connected-num");
       const bdpMsg = document.getElementById("bdp-msg");
+
+      function animateCounter(el, targetRaw) {
+        if (!el) return;
+        const rawStr = String(targetRaw ?? "0");
+        const suffix = rawStr.endsWith("+") ? "+" : "";
+        const target = parseInt(rawStr, 10);
+        if (!Number.isFinite(target) || target <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.textContent = rawStr;
+          return;
+        }
+        const start = performance.now();
+        const duration = 560;
+        function step(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = `${Math.round(eased * target)}${progress === 1 ? suffix : ""}`;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        el.textContent = "0";
+        requestAnimationFrame(step);
+      }
 
       function setBdpMsg(text, ok) {
         if (!bdpMsg) return;
@@ -3943,6 +4115,10 @@
         bdpStatus.innerHTML = online
           ? '<span class="drx-status-dot online"></span>En ligne'
           : '<span class="drx-status-dot offline"></span>Hors ligne';
+        const savedNum = (botCodes[activeBotId]?.number || "").trim();
+        if (bdpConnectedNum) {
+          bdpConnectedNum.textContent = online && savedNum ? `+${cleanWhatsAppDigits(savedNum)}` : "Aucun";
+        }
         if (online) {
           bdpConnectedView.style.display = "block";
           bdpFormView.style.display = "none";
@@ -3988,7 +4164,7 @@
         const img = card.querySelector(".avatar-ring img");
         const nameEl = card.querySelector(".bot-name");
         const descEl = card.querySelector(".bot-desc");
-        const meta = BOT_META[activeBotId] || { version: "V1.0", groups: 0, cmdsCount: "0", cmds: ".menu, .ai", categories: [] };
+        const meta = BOT_META[activeBotId] || { version: "V1.0", groups: 0, cmdsCount: "0", catsCount: 0, cmds: ".menu, .ai", categories: [] };
         const saved = botCodes[activeBotId] || {};
         const onlineCount = lastOnlineCounts[activeBotId] || 0;
 
@@ -3996,8 +4172,6 @@
         bdpAvatar.alt = img ? img.getAttribute("alt") : "";
         bdpTitle.textContent = nameEl ? nameEl.textContent.trim() : activeBotId.toUpperCase();
         bdpDesc.textContent = descEl ? descEl.textContent.trim() : "";
-        bdpGroups.textContent = String(meta.groups);
-        bdpCmdsCount.textContent = String(meta.cmdsCount);
         bdpVersion.textContent = meta.version;
         bdpCmdsList.textContent = meta.cmds;
         renderChips(bdpChips, meta);
@@ -4010,10 +4184,17 @@
         if (!saved.connected && onlineCount > 0) {
           bdpStatus.innerHTML = '<span class="drx-status-dot online"></span>En ligne';
         }
+        // Re-trigger gentle Minimal Nwa entrance + count-up animation
+        detailPage.classList.remove("open");
+        void detailPage.offsetWidth;
         detailPage.classList.add("open");
         detailPage.setAttribute("aria-hidden", "false");
         document.body.classList.add("drx-detail-open");
         detailPage.scrollTop = 0;
+
+        animateCounter(bdpGroups, meta.groups);
+        animateCounter(bdpCmdsCount, meta.cmdsCount);
+        animateCounter(bdpCatsCount, meta.catsCount);
 
         if (pushHash && window.location.hash !== `#bot-${activeBotId}`) {
           try { history.pushState({ botId: activeBotId }, "", `#bot-${activeBotId}`); } catch (_) {}
