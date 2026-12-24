@@ -3247,12 +3247,56 @@
     }
 
     /* =====================================================================
-       A. NON-PREMIUM — STYLE SENP 2: SOFT GRI / KLÈ (#F2F3F5)
-       NO crown, NO gold, NO PREMIUM badge, NO galaxy background!
+       A. NON-PREMIUM — STYLE 8: GALAXY VIOLET BLEU
+       Deep midnight blue / violet galaxy, blue/violet borders, stars & moon
+       STRICTLY NO gold, NO crown, NO PREMIUM badge! (CSS only)
        ===================================================================== */
+    @keyframes drxStdStarTwinkle {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
     #bot-detail-page.drx-theme-standard {
-      background: #F2F3F5 !important;
-      color: #111827 !important;
+      background:
+        radial-gradient(ellipse at 14% 10%, rgba(59, 130, 246, 0.30), transparent 46%),
+        radial-gradient(ellipse at 86% 18%, rgba(124, 58, 237, 0.30), transparent 44%),
+        radial-gradient(ellipse at 52% 88%, rgba(37, 99, 235, 0.22), transparent 52%),
+        linear-gradient(165deg, #070B1E 0%, #0E1333 48%, #160F38 100%) !important;
+      color: #F8FAFC !important;
+    }
+    /* Subtle twinkling blue/violet stars (no extra HTML/JS) */
+    #bot-detail-page.drx-theme-standard::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 8% 14%, #BAE6FD 60%, transparent),
+        radial-gradient(1.3px 1.3px at 22% 62%, #C4B5FD 60%, transparent),
+        radial-gradient(1.8px 1.8px at 36% 12%, #FFFFFF 60%, transparent),
+        radial-gradient(1.4px 1.4px at 54% 28%, #93C5FD 60%, transparent),
+        radial-gradient(1.6px 1.6px at 68% 9%, #DDD6FE 60%, transparent),
+        radial-gradient(1.3px 1.3px at 82% 42%, #BAE6FD 60%, transparent),
+        radial-gradient(1.6px 1.6px at 91% 18%, #C4B5FD 60%, transparent),
+        radial-gradient(1.3px 1.3px at 14% 84%, #93C5FD 60%, transparent),
+        radial-gradient(1.5px 1.5px at 44% 78%, #A78BFA 60%, transparent),
+        radial-gradient(1.8px 1.8px at 76% 86%, #BAE6FD 60%, transparent),
+        radial-gradient(1.2px 1.2px at 94% 68%, #FFFFFF 60%, transparent);
+      animation: drxStdStarTwinkle 5.5s ease-in-out infinite;
+    }
+    /* Soft glowing crescent moon halo in upper corner (pure CSS) */
+    #bot-detail-page.drx-theme-standard::after {
+      content: "";
+      position: fixed;
+      top: 26px;
+      right: 28px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.32;
+      box-shadow: -14px 6px 0 0 #BAE6FD, -18px 8px 28px 0 rgba(96, 165, 250, 0.55);
     }
     #bot-detail-page.drx-theme-standard .drx-std-only {
       display: inline-flex;
@@ -3270,95 +3314,105 @@
       display: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-inner {
+      position: relative;
+      z-index: 2;
       max-width: 960px;
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-nav {
-      border-bottom: 1px solid #E5E7EB;
+      border-bottom: 1px solid rgba(129, 140, 248, 0.24);
       padding-bottom: 12px;
       margin-bottom: 18px;
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-brand {
-      color: #111827;
+      color: #F8FAFC;
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-brand-icon {
-      background: #FFFFFF;
-      color: #111827;
-      border: 1.5px solid #111827;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(124, 58, 237, 0.38));
+      color: #E0F2FE;
+      border: 1.5px solid rgba(96, 165, 250, 0.65);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.28);
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-nav-link {
-      color: #6B7280;
+      color: #94A3B8;
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-nav-link.active {
-      color: #111827;
+      color: #F8FAFC;
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-nav-link.active::after {
-      background: #111827;
+      background: linear-gradient(90deg, #3B82F6, #8B5CF6);
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-top-search {
-      background: #FFFFFF;
-      border: 1px solid #E5E7EB;
-      color: #6B7280;
+      background: rgba(15, 23, 56, 0.78);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      color: #CBD5E1;
     }
     #bot-detail-page.drx-theme-standard .drx-back-btn {
-      background: #FFFFFF !important;
-      border: 1px solid #D1D5DB !important;
-      color: #111827 !important;
-      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.05) !important;
+      background: rgba(15, 23, 58, 0.85) !important;
+      border: 1px solid rgba(96, 165, 250, 0.45) !important;
+      color: #E0F2FE !important;
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.4) !important;
       min-height: 44px;
     }
     #bot-detail-page.drx-theme-standard .drx-status-pill {
-      background: #FFFFFF !important;
-      border: 1px solid #E5E7EB !important;
-      color: #111827 !important;
-      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.04);
+      background: rgba(15, 23, 58, 0.85) !important;
+      border: 1px solid rgba(129, 140, 248, 0.38) !important;
+      color: #E2E8F0 !important;
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.32);
     }
     #bot-detail-page.drx-theme-standard .drx-status-dot.online {
-      background: #22C55E !important;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18) !important;
+      background: #34D399 !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22), 0 0 10px rgba(52, 211, 153, 0.65) !important;
       animation: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-status-dot.offline {
-      background: #9CA3AF !important;
+      background: #64748B !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-hero {
-      background: #FFFFFF !important;
-      border: 1px solid #E5E7EB !important;
+      background: linear-gradient(155deg, rgba(16, 23, 60, 0.86), rgba(11, 15, 42, 0.94)) !important;
+      border: 1px solid rgba(99, 102, 241, 0.46) !important;
       border-radius: 22px !important;
-      box-shadow: 0 8px 28px rgba(17, 24, 39, 0.06) !important;
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.16), 0 14px 36px rgba(2, 6, 23, 0.56) !important;
       padding: 0 0 22px !important;
       text-align: left;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap {
       height: 220px;
-      background: #E5E7EB;
+      background: #0B1026;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap::before {
       display: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-img {
-      filter: none !important;
+      filter: brightness(0.88) saturate(1.08) !important;
       transform: scale(1.01) !important;
       object-position: center 26%;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap::after {
       background: linear-gradient(
         90deg,
-        rgba(242, 243, 245, 0.9) 0%,
-        rgba(242, 243, 245, 0.58) 46%,
-        rgba(242, 243, 245, 0.08) 100%
+        rgba(8, 12, 34, 0.84) 0%,
+        rgba(17, 22, 62, 0.44) 50%,
+        rgba(30, 20, 74, 0.18) 100%
       ), linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.08) 0%,
-        rgba(255, 255, 255, 0.72) 98%
+        rgba(8, 12, 34, 0.12) 0%,
+        rgba(12, 16, 44, 0.92) 98%
       ) !important;
     }
     #bot-detail-page.drx-theme-standard .drx-cover-tag-pill {
-      background: rgba(255, 255, 255, 0.88);
-      color: #374151;
-      border: 1px solid rgba(17, 24, 39, 0.08);
+      background: rgba(15, 23, 58, 0.72);
+      color: #BFDBFE;
+      border: 1px solid rgba(96, 165, 250, 0.48);
+    }
+    #bot-detail-page.drx-theme-standard .drx-cover-round-btn {
+      background: rgba(15, 23, 58, 0.76);
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      color: #E0F2FE;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
     }
     #bot-detail-page.drx-theme-standard .drx-cover-watermark {
-      color: rgba(17, 24, 39, 0.11);
+      color: rgba(186, 230, 253, 0.22);
       font-size: clamp(28px, 6vw, 54px);
     }
     #bot-detail-page.drx-theme-standard .drx-detail-hero-body {
@@ -3374,37 +3428,38 @@
       display: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-avatar {
-      border: 4px solid #FFFFFF !important;
-      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.14) !important;
-      background: #F3F4F6;
+      border: 3px solid #60A5FA !important;
+      box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.24), 0 0 22px rgba(59, 130, 246, 0.45) !important;
+      background: #0F173A;
       animation: drxMinAvatarZoom 0.42s ease both !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-name {
-      color: #111827 !important;
-      text-shadow: none !important;
+      color: #FFFFFF !important;
+      text-shadow: 0 0 16px rgba(96, 165, 250, 0.35) !important;
       margin: 0 !important;
       font-size: 24px;
     }
     #bot-detail-page.drx-theme-standard .drx-verified-check {
-      color: #2563EB;
+      color: #38BDF8;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-desc {
-      color: #4B5563 !important;
+      color: #CBD5E1 !important;
       margin: 6px 0 0 !important;
       max-width: 560px;
       font-size: 13px;
     }
     #bot-detail-page.drx-theme-standard .drx-action-pill-btn {
-      background: #FFFFFF;
-      border: 1px solid #D1D5DB;
-      color: #111827;
+      background: rgba(19, 28, 68, 0.85);
+      border: 1px solid rgba(129, 140, 248, 0.44);
+      color: #E2E8F0;
     }
     #bot-detail-page.drx-theme-standard .drx-action-pill-btn:hover {
-      background: #F9FAFB;
+      background: rgba(37, 48, 102, 0.9);
+      border-color: rgba(96, 165, 250, 0.7);
     }
     #bot-detail-page.drx-theme-standard .drx-action-pill-btn.fav-active {
-      border-color: #111827;
-      background: #111827;
+      border-color: #60A5FA;
+      background: linear-gradient(135deg, #2563EB, #7C3AED);
       color: #FFFFFF;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-inline-status {
@@ -3413,178 +3468,192 @@
       gap: 6px;
       font-size: 12px;
       font-weight: 700;
-      color: #16A34A;
+      color: #34D399;
       margin-top: 6px;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-inline-status.offline {
-      color: #6B7280;
+      color: #94A3B8;
     }
     #bot-detail-page.drx-theme-standard .drx-min-stats-grid {
       margin: 14px 0 0;
       gap: 12px;
     }
     #bot-detail-page.drx-theme-standard .drx-info-box {
-      background: #FFFFFF !important;
-      border: 1px solid #E5E7EB !important;
+      background: linear-gradient(155deg, rgba(16, 23, 60, 0.84), rgba(11, 16, 44, 0.92)) !important;
+      border: 1px solid rgba(99, 102, 241, 0.38) !important;
       border-radius: 16px !important;
       padding: 16px 12px !important;
-      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04) !important;
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.42) !important;
       text-align: center;
     }
     #bot-detail-page.drx-theme-standard .drx-stat-icon {
-      background: #F3F4F6;
-      color: #374151;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.26));
+      color: #93C5FD;
+      border: 1px solid rgba(129, 140, 248, 0.32);
     }
     #bot-detail-page.drx-theme-standard .drx-info-val {
-      color: #111827 !important;
+      color: #FFFFFF !important;
       font-size: 26px !important;
       line-height: 1.1;
     }
     #bot-detail-page.drx-theme-standard .drx-info-label {
-      color: #6B7280 !important;
+      color: #A5B4FC !important;
       font-size: 10px !important;
       margin-top: 4px;
     }
     #bot-detail-page.drx-theme-standard .drx-section-box {
-      background: #FFFFFF !important;
-      border: 1px solid #E5E7EB !important;
+      background: linear-gradient(155deg, rgba(16, 23, 60, 0.84), rgba(10, 14, 40, 0.92)) !important;
+      border: 1px solid rgba(99, 102, 241, 0.4) !important;
       border-radius: 18px !important;
-      box-shadow: 0 6px 22px rgba(17, 24, 39, 0.05) !important;
+      box-shadow: 0 8px 26px rgba(2, 6, 23, 0.48) !important;
       margin-top: 0 !important;
       padding: 20px !important;
-      color: #111827;
+      color: #F1F5F9;
     }
     #bot-detail-page.drx-theme-standard .drx-section-title {
-      color: #111827 !important;
+      color: #FFFFFF !important;
       font-size: 15.5px !important;
       margin-bottom: 10px !important;
     }
+    #bot-detail-page.drx-theme-standard .drx-section-title svg {
+      color: #60A5FA;
+    }
     #bot-detail-page.drx-theme-standard .drx-about-text {
       font-size: 13px;
-      color: #4B5563;
+      color: #CBD5E1;
       line-height: 1.6;
       margin: 0;
     }
     #bot-detail-page.drx-theme-standard .drx-info-kv-row {
-      border-bottom: 1px solid #F3F4F6;
+      border-bottom: 1px solid rgba(129, 140, 248, 0.18);
     }
     #bot-detail-page.drx-theme-standard .drx-info-kv-lbl {
-      color: #6B7280;
+      color: #93C5FD;
     }
     #bot-detail-page.drx-theme-standard .drx-info-kv-val {
-      color: #111827;
+      color: #F8FAFC;
     }
     #bot-detail-page.drx-theme-standard .drx-stable-pill {
-      background: #ECFDF5;
-      color: #15803D;
-      border: 1px solid #BBF7D0;
+      background: rgba(52, 211, 153, 0.14);
+      color: #34D399;
+      border: 1px solid rgba(52, 211, 153, 0.42);
     }
     #bot-detail-page.drx-theme-standard .drx-stable-pill.offline {
-      background: #F3F4F6;
-      color: #4B5563;
-      border-color: #E5E7EB;
+      background: rgba(148, 163, 184, 0.12);
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.3);
     }
     #bot-detail-page.drx-theme-standard .drx-chip {
-      background: #F3F4F6 !important;
-      border: 1px solid #E5E7EB !important;
-      color: #374151 !important;
+      background: rgba(59, 130, 246, 0.16) !important;
+      border: 1px solid rgba(129, 140, 248, 0.42) !important;
+      color: #E0E7FF !important;
       font-weight: 600;
     }
     #bot-detail-page.drx-theme-standard .drx-chip.more {
-      background: #E5E7EB !important;
-      color: #111827 !important;
+      background: rgba(124, 58, 237, 0.24) !important;
+      border-color: rgba(167, 139, 250, 0.5) !important;
+      color: #DDD6FE !important;
     }
-    /* Right dark pairing card matching WA0001 */
+    /* Right Galaxy Violet Bleu Pairing Card */
     #bot-detail-page.drx-theme-standard #bdp-pairing-section {
-      background: #14171D !important;
-      border: 1px solid #262A34 !important;
+      background: linear-gradient(155deg, rgba(16, 24, 68, 0.90), rgba(20, 14, 54, 0.95)) !important;
+      border: 1px solid rgba(56, 189, 248, 0.45) !important;
       color: #FFFFFF !important;
-      box-shadow: 0 14px 32px rgba(17, 24, 39, 0.16) !important;
+      box-shadow: 0 0 28px rgba(59, 130, 246, 0.18), 0 14px 34px rgba(2, 6, 23, 0.56) !important;
     }
     #bot-detail-page.drx-theme-standard #bdp-pairing-section .drx-section-title {
       color: #FFFFFF !important;
     }
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section .drx-section-title svg {
+      color: #A78BFA;
+    }
     #bot-detail-page.drx-theme-standard .drx-pairing-sub {
-      color: #9CA3AF;
+      color: #CBD5E1;
       font-size: 12.5px;
       line-height: 1.5;
       margin: 0 0 14px;
     }
     #bot-detail-page.drx-theme-standard .drx-input {
-      background: #1E222B !important;
-      border: 1px solid #323846 !important;
+      background: rgba(9, 13, 36, 0.88) !important;
+      border: 1px solid rgba(99, 102, 241, 0.45) !important;
       color: #FFFFFF !important;
     }
     #bot-detail-page.drx-theme-standard .drx-input:focus {
-      border-color: #22C55E !important;
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2) !important;
+      border-color: #38BDF8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24) !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-code-box {
-      background: #1D2129 !important;
-      border: 1.5px dashed rgba(255, 255, 255, 0.24) !important;
+      background: rgba(7, 11, 30, 0.92) !important;
+      border: 1.5px dashed rgba(56, 189, 248, 0.72) !important;
       border-radius: 14px !important;
       padding: 12px 14px !important;
       text-align: left !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-code-input {
-      color: #FFFFFF !important;
+      color: #E0F2FE !important;
       text-align: left !important;
       animation: none !important;
-      text-shadow: none !important;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.3) !important;
       font-size: 20px !important;
     }
     #bot-detail-page.drx-theme-standard .drx-code-copy-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #E5E7EB;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.48);
+      color: #BAE6FD;
     }
+    /* Primary button: Blue -> Violet gradient (NO gold) */
     #bot-detail-page.drx-theme-standard .drx-btn-green {
-      background: #FFFFFF !important;
-      color: #111827 !important;
-      border: 1px solid #FFFFFF !important;
-      box-shadow: none !important;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 50%, #7C3AED 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(147, 197, 253, 0.55) !important;
+      box-shadow: 0 0 20px rgba(79, 70, 229, 0.42) !important;
       font-weight: 800;
     }
     #bot-detail-page.drx-theme-standard .drx-btn-blue {
-      background: #1F2937 !important;
-      color: #4ADE80 !important;
-      border: 1px solid rgba(74, 222, 128, 0.35) !important;
+      background: rgba(24, 34, 78, 0.92) !important;
+      color: #BAE6FD !important;
+      border: 1px solid rgba(96, 165, 250, 0.55) !important;
       box-shadow: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-btn-red {
-      background: #2B2F3A !important;
-      color: #FFFFFF !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      background: rgba(45, 26, 66, 0.9) !important;
+      color: #F8FAFC !important;
+      border: 1px solid rgba(167, 139, 250, 0.4) !important;
     }
     #bot-detail-page.drx-theme-standard .drx-code-expire-note {
-      color: #9CA3AF;
+      color: #93C5FD;
     }
     #bot-detail-page.drx-theme-standard .drx-connected-num-line {
-      background: #1E222B;
-      border-color: rgba(255, 255, 255, 0.08);
-      color: #9CA3AF;
+      background: rgba(9, 13, 36, 0.82);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #A5B4FC;
     }
     #bot-detail-page.drx-theme-standard .drx-connected-num-line strong {
-      color: #FFFFFF;
+      color: #E0F2FE;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-owner-line {
-      color: #6B7280;
+      color: #94A3B8;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-owner-line strong {
-      color: #111827;
+      color: #F8FAFC;
     }
     #bot-detail-page.drx-theme-standard .drx-cmds-card {
       margin-top: 14px !important;
     }
     #bot-detail-page.drx-theme-standard .drx-cmds-card .drx-info-val {
       font-size: 12.5px !important;
-      color: #374151 !important;
+      color: #E0E7FF !important;
       font-weight: 600 !important;
       text-align: left;
     }
     #bot-detail-page.drx-theme-standard .drx-bdp-footer {
-      border-top: 1px solid #E5E7EB;
-      color: #6B7280;
+      border-top: 1px solid rgba(129, 140, 248, 0.24);
+      color: #94A3B8;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #bot-detail-page.drx-theme-standard::before {
+        animation: none !important;
+      }
     }
 
     /* =====================================================================
