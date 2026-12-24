@@ -152,6 +152,8 @@ function getOrCreateEntry(botKey, cleanNumber) {
       pairingInFlight: false,
       reconnectTimer: null,
       commandsCount: 0,
+      connectedAt: null,
+      deviceName: "",
     };
     sessions.set(key, entry);
   }
@@ -313,6 +315,8 @@ async function startSocket(entry) {
       entry.registered = true;
       entry.code = null;
       entry.codeExpiresAt = 0;
+      entry.connectedAt = Date.now();
+      entry.deviceName = String(sock.user?.name || sock.authState?.creds?.me?.name || "WhatsApp").slice(0, 60);
       logger.info(
         { session: entry.key, bot: entry.botKey, commands: entry.commandsCount },
         "Real WhatsApp bot session connected",
@@ -604,7 +608,102 @@ app.get("/api/status", (req, res) => {
     bot: BOT_DISPLAY_NAMES[botKey],
     number: cleanNumber,
     commandsCount: entry.commandsCount,
+    connectedAt: entry.connectedAt || null,
+    deviceName: entry.deviceName || "",
   });
+});
+
+// Helper to cleanly disconnect a bot session and clear its session welcome lock
+async function disconnectSessionEntry(entry) {
+  clearWelcomeSession(entry, entry.sock);
+  try {
+    if (entry.sock && typeof entry.sock.logout === "function") {
+      await Promise.race([entry.sock.logout(), delay(3000)]);
+    }
+  } catch {}
+  cleanupSocket(entry);
+  entry.connected = false;
+  entry.registered = false;
+  entry.code = null;
+  entry.codeExpiresAt = 0;
+  entry.connectedAt = null;
+  entry.deviceName = "";
+  try {
+    fs.rmSync(entry.sessionDir, { recursive: true, force: true });
+  } catch (err) {
+    logger.error({ err, session: entry.key }, "Failed removing disconnected session folder");
+  }
+}
+
+// Disconnect a user's own session from the bot info modal
+app.post("/api/disconnect", async (req, res) => {
+  const botKey = normalizeBot(req.body?.bot);
+  const cleanNumber = sanitizePhoneNumber(req.body?.number);
+  if (!botKey || !cleanNumber) {
+    return res.status(400).json({ ok: false, error: "Bot oswa nimewo pa valab" });
+  }
+  const key = `${botKey}:${cleanNumber}`;
+  const entry = sessions.get(key);
+  if (!entry) {
+    return res.status(404).json({ ok: false, error: "Sesyon pa jwenn" });
+  }
+  await disconnectSessionEntry(entry);
+  return res.json({ ok: true, bot: BOT_DISPLAY_NAMES[botKey], number: cleanNumber });
+});
+
+// Authenticated Owner Panel: list all 5 bot statuses + active sessions & pairing codes
+app.post("/api/owner/sessions", (req, res) => {
+  const ownerCode = req.body?.ownerCode ?? req.body?.code ?? "";
+  if (!isValidPremiumCode(ownerCode)) {
+    return res.status(403).json({ ok: false, error: "Kòd pa bon" });
+  }
+  const botList = ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8"].map((botKey) => {
+    const botSessions = [];
+    for (const entry of sessions.values()) {
+      if (entry.botKey !== botKey) continue;
+      clearExpiredCode(entry);
+      const saved = hasSavedCreds(entry.sessionDir);
+      botSessions.push({
+        number: entry.number,
+        connected: Boolean(entry.connected),
+        registered: Boolean(entry.registered || saved),
+        code: entry.code || "",
+        connectedAt: entry.connectedAt || null,
+        deviceName: entry.deviceName || "",
+        commandsCount: entry.commandsCount || 0,
+      });
+    }
+    const onlineCount = botSessions.filter((s) => s.connected || s.registered).length;
+    return {
+      botKey,
+      displayName: BOT_DISPLAY_NAMES[botKey],
+      onlineCount,
+      connected: onlineCount > 0,
+      sessions: botSessions,
+    };
+  });
+  return res.json({ ok: true, bots: botList });
+});
+
+// Authenticated Owner Panel: disconnect any bot session
+app.post("/api/owner/disconnect", async (req, res) => {
+  const ownerCode = req.body?.ownerCode ?? req.body?.code ?? "";
+  if (!isValidPremiumCode(ownerCode)) {
+    return res.status(403).json({ ok: false, error: "Kòd pa bon" });
+  }
+  const botKey = normalizeBot(req.body?.bot);
+  const cleanNumber = sanitizePhoneNumber(req.body?.number);
+  if (!botKey) {
+    return res.status(400).json({ ok: false, error: "Bot sa a pa valab" });
+  }
+  let disconnected = 0;
+  for (const entry of sessions.values()) {
+    if (entry.botKey !== botKey) continue;
+    if (cleanNumber && entry.number !== cleanNumber) continue;
+    await disconnectSessionEntry(entry);
+    disconnected += 1;
+  }
+  return res.json({ ok: true, bot: BOT_DISPLAY_NAMES[botKey], disconnected });
 });
 
 app.listen(PORT, "0.0.0.0", () => {

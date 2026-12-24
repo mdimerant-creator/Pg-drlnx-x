@@ -1514,6 +1514,302 @@
       0% { opacity: 0.35; transform: translateY(3px); }
       100% { opacity: 1; transform: translateY(0); }
     }
+
+    /* ===== Subtle Additions: Card Rise-in, Button Bounce, Pulse, Slide-Up Modals & Discreet Owner ===== */
+    @keyframes drxCardRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes drxDotPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+    body:not(.drx-reverted) .bot-card {
+      animation: drxCardRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    body:not(.drx-reverted) .bot-card:nth-child(1) { animation-delay: 0.04s; }
+    body:not(.drx-reverted) .bot-card:nth-child(2) { animation-delay: 0.11s; }
+    body:not(.drx-reverted) .bot-card:nth-child(3) { animation-delay: 0.18s; }
+    body:not(.drx-reverted) .bot-card:nth-child(4) { animation-delay: 0.25s; }
+    body:not(.drx-reverted) .bot-card:nth-child(5) { animation-delay: 0.32s; }
+    body:not(.drx-reverted) .bot-card:hover {
+      transform: translateY(-3px);
+    }
+    body:not(.drx-reverted) button:active {
+      transform: scale(0.95);
+      transition: transform 0.1s ease;
+    }
+    body:not(.drx-reverted) .bot-card .conn-dot,
+    body:not(.drx-reverted) .drx-status-dot.online {
+      animation: drxDotPulse 2s ease-in-out infinite;
+    }
+    body.drx-reverted .drx-info-hint {
+      display: none !important;
+    }
+    .drx-info-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      cursor: pointer;
+      min-height: 28px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .drx-info-hint:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .drx-owner-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 10px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(226, 232, 240, 0.6);
+      cursor: pointer;
+      min-height: 30px;
+      transition: color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+    .drx-owner-trigger:hover {
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .drx-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      padding: 0;
+    }
+    .drx-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drx-modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 20px 28px;
+      color: #f1f5f9;
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drx-modal-backdrop.open .drx-modal-sheet {
+      transform: translateY(0);
+    }
+    .drx-sheet-handle {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 14px;
+    }
+    .drx-sheet-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .drx-sheet-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+    .drx-sheet-close {
+      margin-left: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drx-sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: #f8fafc;
+    }
+    .drx-sheet-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 0;
+    }
+    .drx-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .drx-info-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .drx-info-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+    .drx-info-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+    .drx-status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .drx-status-dot.online { background: #22c55e; }
+    .drx-status-dot.offline { background: #ef4444; }
+    .drx-section-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .drx-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #4ade80;
+    }
+    .drx-input {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(2, 6, 23, 0.8);
+      color: #f8fafc;
+      font-size: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .drx-input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+    }
+    .drx-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 11px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .drx-btn-green {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.28);
+      margin-bottom: 12px;
+    }
+    .drx-btn-blue {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+    .drx-btn-red {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25);
+    }
+    .drx-btn-slate {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+    }
+    .drx-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .drx-connected-box {
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .drx-msg {
+      font-size: 12px;
+      margin: 6px 0 10px;
+      min-height: 16px;
+      color: #fca5a5;
+    }
+    .drx-msg.ok { color: #86efac; }
+    .drx-owner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .drx-owner-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .drx-changelog {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bot-card, .conn-dot, .drx-status-dot, .drx-modal-sheet {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1873,8 +2169,118 @@
 
     <footer class="footer">
       © Décembre 2026 - DRLNX - Full Stack Developer | Joyeux Noël 🎄❄️
+      <button type="button" class="drx-owner-trigger" id="drx-owner-open-btn" aria-label="Owner Panel">🔐 Owner</button>
     </footer>
   </main>
+
+  <!-- Bot Info + Pairing Slide-Up Modal -->
+  <div class="drx-modal-backdrop" id="bot-info-modal" role="dialog" aria-modal="true" aria-labelledby="bim-title">
+    <div class="drx-modal-sheet">
+      <div class="drx-sheet-handle"></div>
+      <div class="drx-sheet-head">
+        <img class="drx-sheet-avatar" id="bim-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
+        <div>
+          <h2 class="drx-sheet-title" id="bim-title">Bot</h2>
+          <p class="drx-sheet-sub" id="bim-desc">Bot Premium</p>
+        </div>
+        <button type="button" class="drx-sheet-close" id="bim-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="drx-info-grid">
+        <div class="drx-info-box">
+          <div class="drx-info-label">Version</div>
+          <div class="drx-info-val" id="bim-version">V1.0</div>
+        </div>
+        <div class="drx-info-box">
+          <div class="drx-info-label">Propriétaire</div>
+          <div class="drx-info-val">SHIKAMARU</div>
+        </div>
+        <div class="drx-info-box">
+          <div class="drx-info-label">Commandes</div>
+          <div class="drx-info-val" id="bim-cmds">.menu, .ai, .play</div>
+        </div>
+        <div class="drx-info-box">
+          <div class="drx-info-label">Statut</div>
+          <div class="drx-info-val" id="bim-status"><span class="drx-status-dot offline"></span>Hors ligne</div>
+        </div>
+      </div>
+
+      <div class="drx-section-box" id="bim-pairing-section">
+        <h3 class="drx-section-title">Connecter ce bot</h3>
+        <div id="bim-connected-view" style="display:none;">
+          <div class="drx-connected-box">
+            <div style="font-weight:800;color:#4ade80;font-size:15px;">✅ Bot connecté</div>
+            <div id="bim-device-name" style="font-size:13px;color:#e2e8f0;margin-top:6px;">Appareil : WhatsApp</div>
+            <div id="bim-connected-time" style="font-size:12px;color:#94a3b8;margin-top:3px;"></div>
+          </div>
+          <button type="button" class="drx-btn drx-btn-red" id="bim-disconnect-btn">Déconnecter</button>
+        </div>
+        <div id="bim-form-view">
+          <input type="tel" class="drx-input" id="bim-phone" inputmode="tel" placeholder="+50958070727" aria-label="Numéro WhatsApp" />
+          <button type="button" class="drx-btn drx-btn-green" id="bim-req-code-btn">Demander Code Pairing</button>
+          <input type="text" class="drx-input" id="bim-code" placeholder="Kòd pairing (ex: TBK6-GXLT)" aria-label="Code Pairing" />
+          <button type="button" class="drx-btn drx-btn-blue" id="bim-connect-btn">Connecter</button>
+        </div>
+        <div class="drx-msg" id="bim-msg" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Auth Modal -->
+  <div class="drx-modal-backdrop" id="owner-auth-modal" role="dialog" aria-modal="true" aria-labelledby="oam-title">
+    <div class="drx-modal-sheet">
+      <div class="drx-sheet-handle"></div>
+      <div class="drx-sheet-head">
+        <div>
+          <h2 class="drx-sheet-title" id="oam-title">🔐 Owner</h2>
+          <p class="drx-sheet-sub">Mete Kòd Owner a</p>
+        </div>
+        <button type="button" class="drx-sheet-close" id="oam-close" aria-label="Fermer">&times;</button>
+      </div>
+      <input type="password" class="drx-input" id="oam-code-input" autocomplete="off" placeholder="Mete Kòd Owner a" aria-label="Code Owner" />
+      <div class="drx-msg" id="oam-msg" aria-live="polite"></div>
+      <button type="button" class="drx-btn drx-btn-blue" id="oam-submit-btn">Antre</button>
+    </div>
+  </div>
+
+  <!-- Owner Panel Modal (hidden behind owner code ONLY) -->
+  <div class="drx-modal-backdrop" id="owner-panel-modal" role="dialog" aria-modal="true" aria-labelledby="opm-title">
+    <div class="drx-modal-sheet">
+      <div class="drx-sheet-handle"></div>
+      <div class="drx-sheet-head">
+        <div>
+          <h2 class="drx-sheet-title" id="opm-title">🔐 Panel Owner</h2>
+          <p class="drx-sheet-sub" id="opm-sub">Kontwòl prive — tout 5 bot yo</p>
+        </div>
+        <button type="button" class="drx-sheet-close" id="opm-close" aria-label="Fermer">&times;</button>
+      </div>
+
+      <div class="drx-owner-actions">
+        <button type="button" class="drx-btn drx-btn-slate" id="opm-revert-btn">↩️ Tounen jan l te ye a</button>
+        <button type="button" class="drx-btn drx-btn-green" id="opm-backup-btn" style="margin-bottom:0;">💾 Sove kopi paj la</button>
+      </div>
+      <div class="drx-msg ok" id="opm-msg" aria-live="polite"></div>
+
+      <div class="drx-section-box" style="border-color:rgba(56,189,248,0.28);">
+        <h3 class="drx-section-title" style="color:#38bdf8;">Estati tout 5 bot yo</h3>
+        <div id="opm-bots-list"></div>
+      </div>
+
+      <div class="drx-section-box" style="border-color:rgba(250,204,21,0.28);">
+        <h3 class="drx-section-title" style="color:#facc15;">Kòd Pairing aktif yo</h3>
+        <div id="opm-codes-list" style="font-size:12px;color:#e2e8f0;">Okenn kòd aktif pou moman sa a.</div>
+      </div>
+
+      <div class="drx-section-box" style="border-color:rgba(148,163,184,0.25);">
+        <h3 class="drx-section-title" style="color:#e2e8f0;">Lis chanjman ki fèt yo</h3>
+        <ul class="drx-changelog" id="opm-changelog">
+          <li>Kenbe menm 5 bot yo, menm non yo, ak menm foto yo.</li>
+          <li>Ajoute fenèt info + pairing + bouton Déconnecter sou chak bot.</li>
+          <li>Ajoute animasyon sibtil (monte dousman, bouton rebondi, modal glise, pulse).</li>
+          <li>Bouton Tounen kache sèlman nan Panel Owner (verifye via kòd Owner).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ===== Falling Snow Canvas Animation =====
@@ -2922,6 +3328,476 @@
     setInterval(sendHeartbeat, 12000);
     fetchOnlineCounts();
     setInterval(fetchOnlineCounts, 30000);
+
+    // ===== Bot Info Modal + Subtle Revert + Hidden Owner Panel =====
+    (function initBotModalAndOwner() {
+      const REVERT_KEY = "drlnx_reverted_classic_v1";
+      const BACKUP_KEY = "drlnx_page_backup_v1";
+      let verifiedOwnerCode = "";
+      let modalBotId = "";
+      let modalPollTimer = null;
+
+      const BOT_META = {
+        aetherion: { version: "V1.0", cmds: ".menu, .ia, .ask, .gpt, .groupe" },
+        aurelion: { version: "V1.0", cmds: ".menu, .ai, .ask, .ffuid, .play" },
+        nexus: { version: "V1.0 Ultimate", cmds: ".menu (449), .ask, .ai, .play, .video" },
+        kryptix: { version: "V1.0 MD", cmds: ".menu, .ai, .imagine, .sticker" },
+        darlensv8: { version: "V8 Premium", cmds: ".menu (300+), .ai, .gpt, .premium" },
+      };
+
+      if (localStorage.getItem(REVERT_KEY) === "true") {
+        document.body.classList.add("drx-reverted");
+      }
+
+      const bimBackdrop = document.getElementById("bot-info-modal");
+      const bimClose = document.getElementById("bim-close");
+      const bimAvatar = document.getElementById("bim-avatar");
+      const bimTitle = document.getElementById("bim-title");
+      const bimDesc = document.getElementById("bim-desc");
+      const bimVersion = document.getElementById("bim-version");
+      const bimCmds = document.getElementById("bim-cmds");
+      const bimStatus = document.getElementById("bim-status");
+      const bimPhone = document.getElementById("bim-phone");
+      const bimCode = document.getElementById("bim-code");
+      const bimReqBtn = document.getElementById("bim-req-code-btn");
+      const bimConnectBtn = document.getElementById("bim-connect-btn");
+      const bimDisconnectBtn = document.getElementById("bim-disconnect-btn");
+      const bimConnectedView = document.getElementById("bim-connected-view");
+      const bimFormView = document.getElementById("bim-form-view");
+      const bimDeviceName = document.getElementById("bim-device-name");
+      const bimConnectedTime = document.getElementById("bim-connected-time");
+      const bimMsg = document.getElementById("bim-msg");
+
+      function setBimMsg(text, ok) {
+        if (!bimMsg) return;
+        bimMsg.textContent = text || "";
+        bimMsg.classList.toggle("ok", Boolean(ok));
+      }
+
+      function stopModalPoll() {
+        if (modalPollTimer) {
+          clearInterval(modalPollTimer);
+          modalPollTimer = null;
+        }
+      }
+
+      function renderBimStatus(online, deviceName, connectedAt) {
+        bimStatus.innerHTML = online
+          ? '<span class="drx-status-dot online"></span>En ligne'
+          : '<span class="drx-status-dot offline"></span>Hors ligne';
+        if (online) {
+          bimConnectedView.style.display = "block";
+          bimFormView.style.display = "none";
+          bimDeviceName.textContent = `Appareil : ${deviceName || "WhatsApp"}`;
+          bimConnectedTime.textContent = connectedAt
+            ? `Connecté à : ${new Date(connectedAt).toLocaleString()}`
+            : "";
+        } else {
+          bimConnectedView.style.display = "none";
+          bimFormView.style.display = "block";
+        }
+      }
+
+      function startModalPoll(botId, num) {
+        stopModalPoll();
+        if (!botId || !num) return;
+        modalPollTimer = setInterval(async () => {
+          try {
+            const res = await fetch(`${API_URL}/api/status?bot=${encodeURIComponent(botId)}&number=${encodeURIComponent(num)}`);
+            if (!res.ok) return;
+            const d = await res.json();
+            if (d.connected) {
+              renderBimStatus(true, d.deviceName, d.connectedAt);
+              setBimMsg("✅ Bot connecté", true);
+              if (botCodes[botId]) botCodes[botId].connected = true;
+              stopModalPoll();
+              fetchOnlineCounts();
+            }
+          } catch (_) {}
+        }, 3500);
+      }
+
+      function openBotModal(card) {
+        if (document.body.classList.contains("drx-reverted")) return;
+        modalBotId = card.dataset.botId || "aetherion";
+        const img = card.querySelector(".avatar-ring img");
+        const nameEl = card.querySelector(".bot-name");
+        const descEl = card.querySelector(".bot-desc");
+        const meta = BOT_META[modalBotId] || { version: "V1.0", cmds: ".menu, .ai" };
+        const saved = botCodes[modalBotId] || {};
+        const onlineCount = lastOnlineCounts[modalBotId] || 0;
+
+        bimAvatar.src = img ? img.getAttribute("src") : "";
+        bimAvatar.alt = img ? img.getAttribute("alt") : "";
+        bimTitle.textContent = nameEl ? nameEl.textContent.trim() : modalBotId.toUpperCase();
+        bimDesc.textContent = descEl ? descEl.textContent.trim() : "";
+        bimVersion.textContent = meta.version;
+        bimCmds.textContent = meta.cmds;
+        bimPhone.value = saved.number || (card.querySelector(".card-phone-input")?.value || "");
+        bimCode.value = saved.code && saved.code !== "SESYON SOVE" ? saved.code : "";
+        setBimMsg("");
+        renderBimStatus(Boolean(saved.connected || onlineCount > 0), saved.deviceName, saved.connectedAt);
+
+        if (saved.connected || onlineCount > 0) {
+          bimConnectedView.style.display = saved.connected ? "block" : "none";
+          bimFormView.style.display = saved.connected ? "none" : "block";
+        }
+        bimBackdrop.classList.add("open");
+      }
+
+      // Add subtle Info pill button on each existing card without changing bot name or photo
+      botCards.forEach((card) => {
+        const cardTop = card.querySelector(".card-top");
+        if (cardTop && !cardTop.querySelector(".drx-info-hint")) {
+          const infoBtn = document.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "drx-info-hint";
+          infoBtn.textContent = "ℹ️ Info";
+          infoBtn.setAttribute("aria-label", `Info ${card.dataset.botName || card.dataset.botId}`);
+          infoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectBotCard(card);
+            openBotModal(card);
+          });
+          cardTop.appendChild(infoBtn);
+        }
+        const avatar = card.querySelector(".avatar-ring");
+        if (avatar) {
+          avatar.style.cursor = "pointer";
+          avatar.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectBotCard(card);
+            openBotModal(card);
+          });
+        }
+      });
+
+      function closeModal(backdrop) {
+        if (backdrop) backdrop.classList.remove("open");
+        if (backdrop === bimBackdrop) stopModalPoll();
+      }
+
+      if (bimClose) bimClose.addEventListener("click", () => closeModal(bimBackdrop));
+      if (bimBackdrop) bimBackdrop.addEventListener("click", (e) => {
+        if (e.target === bimBackdrop) closeModal(bimBackdrop);
+      });
+
+      if (bimReqBtn) {
+        bimReqBtn.addEventListener("click", async () => {
+          const raw = bimPhone.value.trim();
+          const clean = cleanWhatsAppDigits(raw);
+          if (!isValidWhatsAppNumber(raw)) {
+            setBimMsg("Nimewo a pa valab ❌", false);
+            return;
+          }
+          if (modalBotId === "darlensv8" && (!darlensv8Unlocked || !darlensv8Code)) {
+            setBimMsg(getPremiumErrText(), false);
+            return;
+          }
+          bimReqBtn.disabled = true;
+          bimReqBtn.textContent = "Ap jenere...";
+          setBimMsg("");
+          try {
+            const payload = { bot: modalBotId, number: clean };
+            if (modalBotId === "darlensv8") payload.premiumCode = darlensv8Code;
+            const res = await fetch(`${API_URL}/api/pairing`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              setBimMsg(data.error || "Erè pairing ❌", false);
+              return;
+            }
+            if (data.connected) {
+              botCodes[modalBotId] = { code: data.code || "LYE", number: clean, connected: true, connectedAt: Date.now() };
+              renderBimStatus(true, data.deviceName || "WhatsApp", Date.now());
+              setBimMsg("✅ Bot connecté", true);
+            } else if (data.code) {
+              bimCode.value = data.code;
+              botCodes[modalBotId] = { code: data.code, number: clean, connected: false };
+              setBimMsg(`Kòd pairing ou : ${data.code}`, true);
+              startModalPoll(modalBotId, clean);
+            } else {
+              setBimMsg("Sesyon sove, ap konekte...", true);
+              startModalPoll(modalBotId, clean);
+            }
+          } catch (_) {
+            setBimMsg("Sèvè Railway la pa reponn ❌", false);
+          } finally {
+            bimReqBtn.disabled = false;
+            bimReqBtn.textContent = "Demander Code Pairing";
+          }
+        });
+      }
+
+      if (bimConnectBtn) {
+        bimConnectBtn.addEventListener("click", async () => {
+          const clean = cleanWhatsAppDigits(bimPhone.value.trim());
+          if (!clean) {
+            setBimMsg("Mete nimewo WhatsApp la anvan ❌", false);
+            return;
+          }
+          setBimMsg("Ap verifye koneksyon...", true);
+          try {
+            const res = await fetch(`${API_URL}/api/status?bot=${encodeURIComponent(modalBotId)}&number=${encodeURIComponent(clean)}`);
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.connected) {
+              botCodes[modalBotId] = { code: bimCode.value.trim() || "LYE", number: clean, connected: true, deviceName: data.deviceName, connectedAt: data.connectedAt };
+              renderBimStatus(true, data.deviceName, data.connectedAt);
+              setBimMsg("✅ Bot connecté", true);
+              fetchOnlineCounts();
+            } else {
+              setBimMsg("Antre kòd la nan WhatsApp > Appareils liés, epi tann koneksyon...", true);
+              startModalPoll(modalBotId, clean);
+            }
+          } catch (_) {
+            setBimMsg("Pa ka verifye estati a kounye a ❌", false);
+          }
+        });
+      }
+
+      if (bimDisconnectBtn) {
+        bimDisconnectBtn.addEventListener("click", async () => {
+          const saved = botCodes[modalBotId] || {};
+          const clean = cleanWhatsAppDigits(bimPhone.value.trim() || saved.number || "");
+          if (!clean) return;
+          bimDisconnectBtn.disabled = true;
+          try {
+            const res = await fetch(`${API_URL}/api/disconnect`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ bot: modalBotId, number: clean }),
+            });
+            if (res.ok) {
+              botCodes[modalBotId] = { code: "", number: clean, connected: false };
+              renderBimStatus(false);
+              setBimMsg("Bot dekonekte.", true);
+              fetchOnlineCounts();
+            } else {
+              setBimMsg("Pa ka dekonekte kounye a ❌", false);
+            }
+          } catch (_) {
+            setBimMsg("Erè koneksyon ak sèvè a ❌", false);
+          } finally {
+            bimDisconnectBtn.disabled = false;
+          }
+        });
+      }
+
+      // ===== Discreet Owner Auth + Panel (NO public Tounen button) =====
+      const ownerOpenBtn = document.getElementById("drx-owner-open-btn");
+      const oamBackdrop = document.getElementById("owner-auth-modal");
+      const oamClose = document.getElementById("oam-close");
+      const oamInput = document.getElementById("oam-code-input");
+      const oamMsg = document.getElementById("oam-msg");
+      const oamSubmit = document.getElementById("oam-submit-btn");
+
+      const opmBackdrop = document.getElementById("owner-panel-modal");
+      const opmClose = document.getElementById("opm-close");
+      const opmRevertBtn = document.getElementById("opm-revert-btn");
+      const opmBackupBtn = document.getElementById("opm-backup-btn");
+      const opmMsg = document.getElementById("opm-msg");
+      const opmBotsList = document.getElementById("opm-bots-list");
+      const opmCodesList = document.getElementById("opm-codes-list");
+
+      if (ownerOpenBtn) {
+        ownerOpenBtn.addEventListener("click", () => {
+          oamMsg.textContent = "";
+          oamInput.value = "";
+          oamBackdrop.classList.add("open");
+          setTimeout(() => oamInput.focus(), 180);
+        });
+      }
+      if (oamClose) oamClose.addEventListener("click", () => closeModal(oamBackdrop));
+      if (oamBackdrop) oamBackdrop.addEventListener("click", (e) => { if (e.target === oamBackdrop) closeModal(oamBackdrop); });
+      if (opmClose) opmClose.addEventListener("click", () => closeModal(opmBackdrop));
+      if (opmBackdrop) opmBackdrop.addEventListener("click", (e) => { if (e.target === opmBackdrop) closeModal(opmBackdrop); });
+
+      async function loadOwnerPanelData() {
+        let bots = ONLINE_BOT_IDS.map((id) => ({
+          botKey: id,
+          displayName: id.toUpperCase(),
+          onlineCount: lastOnlineCounts[id] || 0,
+          connected: (lastOnlineCounts[id] || 0) > 0,
+          sessions: botCodes[id]?.code ? [{ number: botCodes[id].number, code: botCodes[id].code, connected: Boolean(botCodes[id].connected) }] : [],
+        }));
+
+        try {
+          const res = await fetch(`${API_URL}/api/owner/sessions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ownerCode: verifiedOwnerCode }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.bots)) bots = data.bots;
+          }
+        } catch (_) {}
+
+        opmBotsList.innerHTML = "";
+        const codeRows = [];
+        const seenCodes = new Set();
+        bots.forEach((b) => {
+          const row = document.createElement("div");
+          row.className = "drx-owner-row";
+          const infoBox = document.createElement("div");
+          const titleEl = document.createElement("strong");
+          titleEl.textContent = String(b.displayName || "");
+          const statusEl = document.createElement("div");
+          statusEl.style.fontSize = "11px";
+          statusEl.style.color = "#94a3b8";
+          const dot = document.createElement("span");
+          dot.className = b.connected ? "drx-status-dot online" : "drx-status-dot offline";
+          statusEl.appendChild(dot);
+          statusEl.appendChild(document.createTextNode(b.connected ? `En ligne (${Number(b.onlineCount) || 0})` : "Hors ligne"));
+          infoBox.appendChild(titleEl);
+          infoBox.appendChild(statusEl);
+          row.appendChild(infoBox);
+
+          if (b.connected || (b.sessions && b.sessions.length > 0)) {
+            const disc = document.createElement("button");
+            disc.type = "button";
+            disc.className = "drx-btn drx-btn-red";
+            disc.style.width = "auto";
+            disc.style.minHeight = "34px";
+            disc.style.padding = "4px 12px";
+            disc.style.fontSize = "12px";
+            disc.textContent = "Déconnecter";
+            disc.addEventListener("click", async () => {
+              disc.disabled = true;
+              try {
+                const res = await fetch(`${API_URL}/api/owner/disconnect`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ownerCode: verifiedOwnerCode, bot: b.botKey }),
+                });
+                if (!res.ok) throw new Error("disconnect_failed");
+                opmMsg.textContent = `${b.displayName} dekonekte.`;
+                loadOwnerPanelData();
+                fetchOnlineCounts();
+              } catch (_) {
+                opmMsg.textContent = "Pa ka dekonekte kounye a.";
+                disc.disabled = false;
+              }
+            });
+            row.appendChild(disc);
+          }
+          opmBotsList.appendChild(row);
+
+          (b.sessions || []).forEach((s) => {
+            if (s.code) {
+              const codeKey = String(s.code);
+              seenCodes.add(codeKey);
+              codeRows.push({ label: String(b.displayName || ""), number: String(s.number || ""), code: codeKey });
+            }
+          });
+        });
+
+        Object.entries(botCodes).forEach(([id, info]) => {
+          if (info && info.code && !seenCodes.has(String(info.code))) {
+            codeRows.push({ label: id.toUpperCase(), number: String(info.number || ""), code: String(info.code) });
+          }
+        });
+
+        opmCodesList.innerHTML = "";
+        if (!codeRows.length) {
+          opmCodesList.textContent = "Okenn kòd aktif pou moman sa a.";
+        } else {
+          codeRows.forEach((item) => {
+            const cRow = document.createElement("div");
+            cRow.className = "drx-owner-row";
+            const left = document.createElement("span");
+            const strong = document.createElement("strong");
+            strong.textContent = item.label;
+            left.appendChild(strong);
+            left.appendChild(document.createTextNode(` • ${item.number}`));
+            const codeEl = document.createElement("code");
+            codeEl.style.color = "#38bdf8";
+            codeEl.style.fontWeight = "700";
+            codeEl.textContent = item.code;
+            cRow.appendChild(left);
+            cRow.appendChild(codeEl);
+            opmCodesList.appendChild(cRow);
+          });
+        }
+      }
+
+      async function verifyAndOpenOwner() {
+        const entered = (oamInput.value || "").trim();
+        if (!entered) {
+          oamMsg.textContent = "Kòd pa bon";
+          return;
+        }
+        oamSubmit.disabled = true;
+        let valid = false;
+        try {
+          const res = await fetch(`${API_URL}/api/verify-premium`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ premiumCode: entered }),
+          });
+          if (res.ok) valid = true;
+          else if (res.status === 403) valid = false;
+          else valid = (await sha256Hex(entered)) === PREMIUM_CODE_SHA256;
+        } catch (_) {
+          valid = (await sha256Hex(entered)) === PREMIUM_CODE_SHA256;
+        } finally {
+          oamSubmit.disabled = false;
+        }
+
+        if (!valid) {
+          oamMsg.textContent = "Kòd pa bon";
+          return;
+        }
+
+        verifiedOwnerCode = entered;
+        closeModal(oamBackdrop);
+        const isReverted = localStorage.getItem(REVERT_KEY) === "true";
+        opmRevertBtn.textContent = isReverted ? "✨ Re-aktive modal & animasyon" : "↩️ Tounen jan l te ye a";
+        opmMsg.textContent = "";
+        opmBackdrop.classList.add("open");
+        loadOwnerPanelData();
+      }
+
+      if (oamSubmit) oamSubmit.addEventListener("click", verifyAndOpenOwner);
+      if (oamInput) oamInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyAndOpenOwner(); });
+
+      if (opmBackupBtn) {
+        opmBackupBtn.addEventListener("click", () => {
+          try {
+            const snap = {
+              savedAt: new Date().toISOString(),
+              botCodes,
+              lastOnlineCounts,
+              reverted: document.body.classList.contains("drx-reverted"),
+            };
+            localStorage.setItem(BACKUP_KEY, JSON.stringify(snap));
+            opmMsg.textContent = `💾 Kopi sove (${new Date().toLocaleTimeString()}).`;
+          } catch (_) {
+            opmMsg.textContent = "Pa ka sove kopi a.";
+          }
+        });
+      }
+
+      if (opmRevertBtn) {
+        opmRevertBtn.addEventListener("click", () => {
+          const currentlyReverted = document.body.classList.contains("drx-reverted");
+          if (!currentlyReverted) {
+            document.body.classList.add("drx-reverted");
+            try { localStorage.setItem(REVERT_KEY, "true"); } catch (_) {}
+            opmRevertBtn.textContent = "✨ Re-aktive modal & animasyon";
+            opmMsg.textContent = "↩️ Paj la tounen jan l te ye anvan an.";
+          } else {
+            document.body.classList.remove("drx-reverted");
+            try { localStorage.setItem(REVERT_KEY, "false"); } catch (_) {}
+            opmRevertBtn.textContent = "↩️ Tounen jan l te ye a";
+            opmMsg.textContent = "✨ Modal info, pairing & animasyon re-aktive.";
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>
