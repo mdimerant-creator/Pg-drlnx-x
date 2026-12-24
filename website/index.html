@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DRLNX PAIRING — Décembre 2026</title>
+  <title>DRLNX PAIRING</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2412,37 +2412,547 @@
         transition: none !important;
       }
     }
+
+    /* ===== THEME 5: GALAKSI / ESPAS (Replaces Christmas & Minimal Nwa) ===== */
+    @keyframes gxNebulaDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+      50% { transform: translate3d(28px, -22px, 0) scale(1.1); opacity: 0.96; }
+    }
+    @keyframes gxPlanetBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(10deg); }
+    }
+    @keyframes gxOrbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes gxBorderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes gxStarGlow {
+      0%, 100% {
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 0 28px rgba(168, 85, 247, 0.55), 0 0 46px rgba(59, 130, 246, 0.35);
+      }
+      50% {
+        text-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 38px rgba(192, 132, 252, 0.85), 0 0 64px rgba(236, 72, 153, 0.48);
+      }
+    }
+    @keyframes gxCardEnter {
+      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes gxAvatarOrbitIntro {
+      0% { opacity: 0.8; transform: scale(0.9) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes gxBtnBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.91); }
+      65% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    @keyframes gxBtnGradientFlash {
+      0% { background-position: 0% 50%; filter: brightness(1.05); }
+      50% { background-position: 100% 50%; filter: brightness(1.22); }
+      100% { background-position: 0% 50%; filter: brightness(1); }
+    }
+    @keyframes gxRippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+    }
+    @keyframes gxSparkFly {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1); opacity: 0; }
+    }
+    @keyframes gxPageSweep {
+      0% { opacity: 0; transform: translateX(-110%) skewX(-18deg); }
+      35% { opacity: 0.85; }
+      100% { opacity: 0; transform: translateX(140%) skewX(-18deg); }
+    }
+    @keyframes gxCodeGlow {
+      0%, 100% { text-shadow: 0 0 10px rgba(192, 132, 252, 0.55), 0 0 22px rgba(59, 130, 246, 0.35); }
+      50% { text-shadow: 0 0 18px rgba(236, 72, 153, 0.78), 0 0 32px rgba(168, 85, 247, 0.72); }
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(124, 58, 237, 0.24), transparent 46%),
+        radial-gradient(ellipse at 82% 18%, rgba(37, 99, 235, 0.2), transparent 44%),
+        radial-gradient(ellipse at 50% 88%, rgba(219, 39, 119, 0.16), transparent 50%),
+        #05030D !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Hide legacy Christmas layers completely */
+    .aurora-layer,
+    #snow-canvas,
+    .garland,
+    .neon-tree {
+      display: none !important;
+    }
+
+    /* Galaxy Nebula + Floating Planets + Starfield Canvas */
+    .galaxy-nebula-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .gx-cloud {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(78px);
+      animation: gxNebulaDrift 16s ease-in-out infinite;
+    }
+    .gx-cloud.violet {
+      width: 460px; height: 460px;
+      top: -120px; left: -120px;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.52), transparent 68%);
+    }
+    .gx-cloud.blue {
+      width: 420px; height: 420px;
+      top: 18%; right: -140px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.42), transparent 68%);
+      animation-delay: -5s;
+      animation-duration: 20s;
+    }
+    .gx-cloud.pink {
+      width: 400px; height: 400px;
+      bottom: -120px; left: 18%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.36), transparent 70%);
+      animation-delay: -10s;
+      animation-duration: 18s;
+    }
+    .gx-planet {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      animation: gxPlanetBob 9s ease-in-out infinite;
+    }
+    .gx-planet.p1 {
+      width: 46px; height: 46px;
+      top: 11%; right: 6%;
+      background: radial-gradient(circle at 32% 32%, #e9d5ff, #7c3aed 55%, #1e1b4b 100%);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.42), inset -6px -8px 14px rgba(0, 0, 0, 0.45);
+      opacity: 0.78;
+    }
+    .gx-planet.p1::after {
+      content: "";
+      position: absolute;
+      inset: 16px -12px;
+      border: 1.5px solid rgba(196, 181, 253, 0.48);
+      border-radius: 50%;
+      transform: rotate(-18deg);
+    }
+    .gx-planet.p2 {
+      width: 24px; height: 24px;
+      bottom: 18%; left: 5%;
+      background: radial-gradient(circle at 30% 30%, #bae6fd, #3b82f6 58%, #0f172a 100%);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+      opacity: 0.65;
+      animation-duration: 12s;
+      animation-delay: -4s;
+    }
+    #galaxy-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .gx-page-sweep {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.22), rgba(56, 189, 248, 0.26), rgba(236, 72, 153, 0.18), transparent);
+    }
+    .gx-page-sweep.active {
+      animation: gxPageSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gx-ripple {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(192, 132, 252, 0.85);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.6);
+      pointer-events: none;
+      z-index: 9999;
+      animation: gxRippleExpand 0.65s ease-out forwards;
+    }
+    .gx-spark {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      box-shadow: 0 0 10px currentColor;
+      animation: gxSparkFly 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .drx-btn-galaxy-flash {
+      animation: gxBtnBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1), gxBtnGradientFlash 1s ease !important;
+      background-image: linear-gradient(110deg, #7c3aed, #3b82f6, #ec4899, #7c3aed) !important;
+      background-size: 260% 260% !important;
+      color: #FFFFFF !important;
+      border-color: rgba(232, 121, 249, 0.75) !important;
+    }
+
+    main.container {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Galaxy Header */
+    body:not(.drx-reverted) .header-card {
+      background: linear-gradient(145deg, rgba(20, 12, 46, 0.82), rgba(9, 6, 24, 0.88)) !important;
+      border: 1px solid rgba(168, 85, 247, 0.42) !important;
+      box-shadow: 0 0 34px rgba(124, 58, 237, 0.22), 0 14px 36px rgba(0, 0, 0, 0.52) !important;
+    }
+    body:not(.drx-reverted) .header-title {
+      color: #FFFFFF !important;
+      background: linear-gradient(90deg, #ffffff, #e9d5ff, #bae6fd, #ffffff);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: drxTitleFloat 4s ease-in-out infinite, gxStarGlow 3.2s ease-in-out infinite !important;
+    }
+    body:not(.drx-reverted) .owner-pill {
+      background: rgba(124, 58, 237, 0.22) !important;
+      border: 1px solid rgba(192, 132, 252, 0.45) !important;
+      color: #e9d5ff !important;
+    }
+
+    /* Galaxy Stats Summary Bar */
+    body:not(.drx-reverted) .drx-summary-bar {
+      background: linear-gradient(145deg, rgba(18, 12, 42, 0.88), rgba(10, 7, 26, 0.92)) !important;
+      border: 1px solid rgba(168, 85, 247, 0.42) !important;
+      box-shadow: 0 0 26px rgba(124, 58, 237, 0.18), 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+    }
+    body:not(.drx-reverted) .drx-summary-val {
+      color: #FFFFFF !important;
+      text-shadow: 0 0 12px rgba(192, 132, 252, 0.5);
+    }
+    body:not(.drx-reverted) .drx-summary-lbl {
+      color: #c4b5fd !important;
+    }
+
+    /* Galaxy Search & Filter Bar */
+    .drx-filter-bar {
+      max-width: 720px;
+      margin: 0 auto 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    body.drx-reverted .drx-filter-bar {
+      display: none !important;
+    }
+    .drx-search-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .drx-search-input {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      background: rgba(16, 10, 38, 0.86);
+      color: #FFFFFF;
+      padding: 0 16px;
+      font-size: 13.5px;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .drx-search-input::placeholder { color: #a78bfa; opacity: 0.72; }
+    .drx-search-input:focus {
+      border-color: #c084fc;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25), 0 0 18px rgba(139, 92, 246, 0.35);
+    }
+    .drx-search-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drx-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .drx-filter-pill {
+      min-height: 36px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      background: rgba(16, 10, 38, 0.78);
+      color: #ddd6fe;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .drx-filter-pill.active {
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #FFFFFF;
+      border-color: rgba(216, 180, 254, 0.7);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.48);
+    }
+
+    /* Galaxy Bot Cards with Animated Orbit Border */
+    body:not(.drx-reverted) .bot-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(18, 11, 44, 0.88), rgba(9, 6, 24, 0.94)) !important;
+      border: 1.5px solid transparent !important;
+      background-clip: padding-box !important;
+      box-shadow: 0 0 22px rgba(124, 58, 237, 0.18), 0 14px 36px rgba(0, 0, 0, 0.56) !important;
+      animation: gxCardEnter 0.58s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease !important;
+    }
+    body:not(.drx-reverted) .bot-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 1.5px;
+      background: linear-gradient(125deg, #a855f7, #3b82f6, #ec4899, #6366f1, #a855f7);
+      background-size: 300% 300%;
+      animation: gxBorderFlow 6s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    body:not(.drx-reverted) .bot-card:hover {
+      transform: translateY(-4px) scale(1.01) !important;
+      box-shadow: 0 0 34px rgba(168, 85, 247, 0.36), 0 0 18px rgba(59, 130, 246, 0.28), 0 18px 42px rgba(0, 0, 0, 0.62) !important;
+    }
+    body:not(.drx-reverted) .bot-card:hover .avatar-ring img {
+      transform: scale(1.06);
+    }
+    body:not(.drx-reverted) .bot-card .avatar-ring {
+      background: linear-gradient(135deg, #c084fc, #3b82f6, #ec4899) !important;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5) !important;
+      position: relative;
+    }
+    body:not(.drx-reverted) .bot-card .avatar-ring::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(192, 132, 252, 0.58);
+      border-top-color: rgba(56, 189, 248, 0.92);
+      pointer-events: none;
+      animation: gxOrbitSpin 10s linear infinite;
+    }
+    body:not(.drx-reverted) .bot-card .avatar-ring img {
+      transition: transform 0.3s ease;
+      animation: gxAvatarOrbitIntro 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    body:not(.drx-reverted) .bot-card .bot-name {
+      color: #FFFFFF !important;
+      text-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
+    }
+    body:not(.drx-reverted) .bot-card .bot-desc {
+      color: #cbd5e1 !important;
+    }
+    body:not(.drx-reverted) .bot-card .drx-chip {
+      background: rgba(124, 58, 237, 0.16);
+      border-color: rgba(168, 85, 247, 0.34);
+      color: #ede9fe;
+    }
+    body:not(.drx-reverted) .bot-card .drx-chip.more {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    body:not(.drx-reverted) .bot-card .drx-card-chevron {
+      color: #c084fc;
+    }
+    body:not(.drx-reverted) .drx-card-status-dot.online {
+      background: #4ade80;
+      box-shadow: 0 0 12px #4ade80;
+    }
+    body:not(.drx-reverted) .bot-card .drx-info-hint {
+      background: linear-gradient(135deg, #7c3aed, #3b82f6) !important;
+      border: 1px solid rgba(216, 180, 254, 0.6) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.42);
+    }
+    body:not(.drx-reverted) .bot-card .card-top {
+      position: static !important;
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 8px !important;
+      padding: 0;
+      width: 100%;
+      z-index: 3;
+    }
+    body:not(.drx-reverted) .bot-card .bot-meta {
+      padding-right: 0 !important;
+    }
+    .drx-card-actions-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .drx-connect-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #9333ea, #3b82f6);
+      border: 1px solid rgba(232, 121, 249, 0.58);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(147, 51, 234, 0.45);
+    }
+    body.drx-reverted .drx-connect-pill {
+      display: none !important;
+    }
+
+    /* Galaxy Bot Detail Page + Cover Photo + Orbiting Avatar */
+    .drx-detail-page {
+      background:
+        radial-gradient(ellipse at 16% 12%, rgba(147, 51, 234, 0.28), transparent 44%),
+        radial-gradient(ellipse at 85% 22%, rgba(59, 130, 246, 0.22), transparent 42%),
+        radial-gradient(ellipse at 50% 88%, rgba(236, 72, 153, 0.16), transparent 50%),
+        #05030D !important;
+    }
+    .drx-detail-hero {
+      background: linear-gradient(160deg, rgba(20, 12, 48, 0.92), rgba(10, 7, 26, 0.96)) !important;
+      border: 1px solid rgba(168, 85, 247, 0.42) !important;
+      box-shadow: 0 0 32px rgba(124, 58, 237, 0.2), 0 14px 36px rgba(0, 0, 0, 0.58) !important;
+    }
+    .drx-detail-cover-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      z-index: 1;
+      background: radial-gradient(circle at 28% 40%, rgba(147, 51, 234, 0.34), transparent 55%),
+                  radial-gradient(circle at 75% 35%, rgba(59, 130, 246, 0.28), transparent 52%);
+      animation: gxNebulaDrift 14s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .drx-detail-cover-wrap::after {
+      z-index: 2;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 5, 22, 0.12) 0%,
+        rgba(12, 7, 32, 0.38) 56%,
+        rgba(16, 10, 40, 0.96) 96%,
+        #100a28 100%
+      ) !important;
+    }
+    .drx-detail-avatar {
+      border: 2.5px solid rgba(233, 213, 255, 0.92) !important;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.62), 0 0 12px rgba(59, 130, 246, 0.45) !important;
+    }
+    .drx-detail-page.open .drx-detail-avatar {
+      animation: gxAvatarOrbitIntro 0.58s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    .drx-detail-avatar-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: -58px auto 14px;
+      z-index: 4;
+    }
+    .drx-detail-avatar-wrap .drx-detail-avatar {
+      margin: 0 !important;
+    }
+    .drx-detail-avatar-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(192, 132, 252, 0.68);
+      border-top-color: rgba(56, 189, 248, 0.95);
+      border-right-color: rgba(236, 72, 153, 0.72);
+      pointer-events: none;
+      animation: gxOrbitSpin 11s linear infinite;
+    }
+    .drx-detail-page .drx-section-box {
+      background: linear-gradient(155deg, rgba(18, 12, 44, 0.9), rgba(10, 7, 26, 0.95)) !important;
+      border: 1px solid rgba(168, 85, 247, 0.36) !important;
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.14), 0 10px 28px rgba(0, 0, 0, 0.46) !important;
+    }
+    .drx-detail-page .drx-info-box {
+      background: rgba(10, 6, 26, 0.78) !important;
+      border: 1px solid rgba(168, 85, 247, 0.28) !important;
+    }
+    .drx-detail-page .drx-btn-green {
+      background: linear-gradient(115deg, #7c3aed, #3b82f6, #ec4899) !important;
+      background-size: 220% 220% !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(232, 121, 249, 0.55) !important;
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.45) !important;
+    }
+    .drx-detail-page .drx-btn-blue {
+      background: rgba(23, 15, 52, 0.9) !important;
+      border: 1px solid rgba(129, 140, 248, 0.52) !important;
+      color: #e9d5ff !important;
+    }
+    .drx-detail-page .drx-input:focus {
+      border-color: #c084fc !important;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.28), 0 0 20px rgba(192, 132, 252, 0.4) !important;
+    }
+    .drx-detail-page .drx-detail-code-input {
+      color: #f5d0fe !important;
+      animation: gxCodeGlow 2.4s ease-in-out infinite;
+    }
+    .drx-detail-page .drx-status-dot.online {
+      background: #4ade80 !important;
+      box-shadow: 0 0 10px #4ade80 !important;
+      animation: drxDotPulse 2s ease-in-out infinite !important;
+    }
+    .drx-back-btn {
+      background: rgba(20, 13, 48, 0.9) !important;
+      border: 1px solid rgba(168, 85, 247, 0.45) !important;
+      color: #f3e8ff !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gx-cloud, .gx-planet, #galaxy-canvas, .gx-page-sweep,
+      .bot-card::before, .avatar-ring::after, .drx-detail-avatar-wrap::after,
+      .drx-detail-cover-wrap::before, .header-title, .drx-detail-code-input {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <!-- Aurora Borealis background -->
-  <div class="aurora-layer" aria-hidden="true">
-    <div class="aurora-blob blue"></div>
-    <div class="aurora-blob green"></div>
-    <div class="aurora-blob purple"></div>
+  <!-- Galaxy Nebula Clouds & Floating Planets (Replaces Christmas Snow/Aurora) -->
+  <div class="galaxy-nebula-layer" aria-hidden="true">
+    <div class="gx-cloud violet"></div>
+    <div class="gx-cloud blue"></div>
+    <div class="gx-cloud pink"></div>
   </div>
-
-  <!-- Soft falling snow -->
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="gx-planet p1" aria-hidden="true"></div>
+  <div class="gx-planet p2" aria-hidden="true"></div>
+  <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
+  <div class="gx-page-sweep" id="gx-page-sweep" aria-hidden="true"></div>
 
   <main class="container">
-    <!-- Twinkling Christmas Lights Garland -->
-    <svg class="garland" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M 0 10 Q 250 40 500 12 Q 750 40 1000 10" fill="none" stroke="rgba(0,229,255,0.45)" stroke-width="2" />
-      <circle class="bulb-glow" cx="60"  cy="19" r="5.5" fill="#00E5FF" />
-      <circle class="bulb-glow" cx="140" cy="24" r="5.5" fill="#00FF88" />
-      <circle class="bulb-glow" cx="220" cy="26" r="5.5" fill="#FFD700" />
-      <circle class="bulb-glow" cx="300" cy="25" r="5.5" fill="#FF2D55" />
-      <circle class="bulb-glow" cx="380" cy="21" r="5.5" fill="#00E5FF" />
-      <circle class="bulb-glow" cx="460" cy="14" r="5.5" fill="#00FF88" />
-      <circle class="bulb-glow" cx="540" cy="14" r="5.5" fill="#FFD700" />
-      <circle class="bulb-glow" cx="620" cy="21" r="5.5" fill="#FF2D55" />
-      <circle class="bulb-glow" cx="700" cy="25" r="5.5" fill="#00E5FF" />
-      <circle class="bulb-glow" cx="780" cy="26" r="5.5" fill="#00FF88" />
-      <circle class="bulb-glow" cx="860" cy="24" r="5.5" fill="#FFD700" />
-      <circle class="bulb-glow" cx="940" cy="19" r="5.5" fill="#FF2D55" />
-    </svg>
-
     <!-- Top-right Language Switcher -->
     <nav class="lang-bar" aria-label="Language switcher">
       <button class="lang-btn active" type="button" data-lang="ht" aria-pressed="true">
@@ -2462,46 +2972,41 @@
     <!-- Header -->
     <header class="header-card">
       <div class="header-center">
-        <h1 class="header-title">❄️ DRLNX PAIRING ❄️</h1>
+        <h1 class="header-title">DRLNX PAIRING</h1>
         <p class="header-subtitle" data-i18n="headerSubtitle">Konekte bot ou a nan 10 segond</p>
         <span class="owner-pill">DRLNX - Full Stack Developer</span>
       </div>
-
-      <!-- Futuristic Neon Christmas Tree -->
-      <svg class="neon-tree" viewBox="0 0 80 100" aria-label="Neon futuristic Christmas tree">
-        <defs>
-          <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#00E5FF" />
-            <stop offset="100%" stop-color="#00FF88" />
-          </linearGradient>
-        </defs>
-        <polygon points="40,6 43,13 50,15 43,17 40,24 37,17 30,15 37,13" fill="#FFD700" />
-        <polygon points="40,20 62,44 50,44 69,66 53,66 75,86 5,86 27,66 11,66 30,44 18,44"
-                 fill="rgba(0,229,255,0.16)" stroke="url(#treeGrad)" stroke-width="2.4" stroke-linejoin="round" />
-        <line x1="40" y1="86" x2="40" y2="96" stroke="#FFD700" stroke-width="4" stroke-linecap="round" />
-        <circle cx="32" cy="40" r="2.6" fill="#FF2D55" />
-        <circle cx="51" cy="56" r="2.8" fill="#FFD700" />
-        <circle cx="26" cy="74" r="2.8" fill="#00E5FF" />
-        <circle cx="54" cy="78" r="2.6" fill="#FF2D55" />
-      </svg>
     </header>
 
     <!-- Bot Selection -->
     <div class="drx-summary-bar" id="drx-summary-bar" aria-label="Statistiques des bots">
       <div class="drx-summary-item">
-        <span class="drx-summary-icon">🤖</span>
+        <span class="drx-summary-icon">✦</span>
         <div class="drx-summary-val" id="sum-bots-active">0</div>
         <div class="drx-summary-lbl">BOTS ACTIFS</div>
       </div>
       <div class="drx-summary-item">
-        <span class="drx-summary-icon">👥</span>
+        <span class="drx-summary-icon">◎</span>
         <div class="drx-summary-val" id="sum-groups">17</div>
         <div class="drx-summary-lbl">GROUPES</div>
       </div>
       <div class="drx-summary-item">
         <span class="drx-summary-icon">⚡</span>
-        <div class="drx-summary-val" id="sum-cmds">1649+</div>
+        <div class="drx-summary-val" id="sum-cmds">1649</div>
         <div class="drx-summary-lbl">COMMANDES</div>
+      </div>
+    </div>
+
+    <!-- Galaxy Search & Filter Bar -->
+    <div class="drx-filter-bar" id="drx-filter-bar">
+      <div class="drx-search-wrap">
+        <input type="search" class="drx-search-input" id="drx-search-input" placeholder="Rechercher un bot..." aria-label="Rechercher un bot" />
+        <button type="button" class="drx-search-btn" id="drx-search-btn">Rechercher</button>
+      </div>
+      <div class="drx-filter-pills" role="group" aria-label="Filtrer les bots">
+        <button type="button" class="drx-filter-pill active" data-filter="all">Tout</button>
+        <button type="button" class="drx-filter-pill" data-filter="active">Actifs</button>
+        <button type="button" class="drx-filter-pill" data-filter="offline">Hors ligne</button>
       </div>
     </div>
 
@@ -2788,7 +3293,7 @@
     </section>
 
     <footer class="footer">
-      © Décembre 2026 - DRLNX - Full Stack Developer | Joyeux Noël 🎄❄️
+      © 2026 - DRLNX - Full Stack Developer
       <button type="button" class="drx-owner-trigger" id="drx-owner-open-btn" aria-label="Owner Panel">🔐 Owner</button>
     </footer>
   </main>
@@ -2806,7 +3311,9 @@
           <img class="drx-detail-cover-img" id="bdp-cover" src="bot-aetherion.jpg" alt="" />
         </div>
         <div class="drx-detail-hero-body">
-          <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
+          <div class="drx-detail-avatar-wrap">
+            <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
+          </div>
           <h2 class="drx-detail-name" id="bdp-title">Bot</h2>
           <p class="drx-detail-desc" id="bdp-desc">Bot Premium</p>
 
@@ -2934,57 +3441,96 @@
   </div>
 
   <script>
-    // ===== Falling Snow Canvas Animation =====
-    (function initSnow() {
-      const canvas = document.getElementById("snow-canvas");
+    // ===== Theme 5: Galaxy Starfield + Shooting Stars Canvas (Replaces Falling Snow) =====
+    (function initGalaxyCanvas() {
+      const canvas = document.getElementById("galaxy-canvas");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let width = 0;
       let height = 0;
-      let flakes = [];
+      let stars = [];
+      let shootingStars = [];
+      let lastShoot = performance.now();
 
       function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
       }
 
-      function createFlakes(count) {
+      const starColors = ["#FFFFFF", "#E9D5FF", "#BAE6FD", "#FBCFE8", "#C4B5FD"];
+      function createStars(count) {
         return Array.from({ length: count }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 1.2 + Math.random() * 2.6,
-          vy: 0.35 + Math.random() * 0.7,
-          vx: (Math.random() - 0.5) * 0.4,
-          alpha: 0.25 + Math.random() * 0.55,
+          r: 0.7 + Math.random() * 1.9,
+          baseAlpha: 0.25 + Math.random() * 0.6,
+          speed: 0.008 + Math.random() * 0.025,
           phase: Math.random() * Math.PI * 2,
+          color: starColors[Math.floor(Math.random() * starColors.length)],
         }));
       }
 
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: Math.random() * width * 0.85,
+          y: Math.random() * height * 0.35,
+          vx: 10 + Math.random() * 6,
+          vy: 4.5 + Math.random() * 3.5,
+          len: 90 + Math.random() * 70,
+          life: 1,
+        });
+      }
+
       resize();
-      flakes = createFlakes(65);
-      window.addEventListener("resize", resize);
+      stars = createStars(reduced ? 70 : 130);
+      window.addEventListener("resize", () => {
+        resize();
+        stars = createStars(reduced ? 70 : 130);
+      });
 
-      function draw() {
+      function draw(now) {
         ctx.clearRect(0, 0, width, height);
-        for (const f of flakes) {
-          f.phase += 0.012;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.phase) * 0.28;
-
-          if (f.y > height + 10) {
-            f.y = -10;
-            f.x = Math.random() * width;
-          }
-          if (f.x > width + 10) f.x = -10;
-          if (f.x < -10) f.x = width + 10;
-
+        for (const s of stars) {
+          if (!reduced) s.phase += s.speed;
+          const alpha = Math.max(0.12, Math.min(1, s.baseAlpha + Math.sin(s.phase) * 0.35));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
-        requestAnimationFrame(draw);
+        ctx.globalAlpha = 1;
+
+        if (!reduced) {
+          if (now - lastShoot > 2800 + Math.random() * 2600) {
+            spawnShootingStar();
+            lastShoot = now;
+          }
+          for (let i = shootingStars.length - 1; i >= 0; i--) {
+            const st = shootingStars[i];
+            const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.len * (st.vy / st.vx));
+            grad.addColorStop(0, `rgba(255,255,255,${st.life})`);
+            grad.addColorStop(0.45, `rgba(192,132,252,${st.life * 0.7})`);
+            grad.addColorStop(1, "rgba(59,130,246,0)");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(st.x, st.y);
+            ctx.lineTo(st.x - st.len, st.y - st.len * (st.vy / st.vx));
+            ctx.stroke();
+
+            st.x += st.vx;
+            st.y += st.vy;
+            st.life -= 0.02;
+            if (st.life <= 0 || st.x > width + 180 || st.y > height + 180) {
+              shootingStars.splice(i, 1);
+            }
+          }
+          requestAnimationFrame(draw);
+        }
       }
-      draw();
+      requestAnimationFrame(draw);
     })();
 
     // ===== Translations (HT default / FR / EN) =====
@@ -4253,6 +4799,7 @@
         if (pushHash && window.location.hash !== `#bot-${activeBotId}`) {
           try { history.pushState({ botId: activeBotId }, "", `#bot-${activeBotId}`); } catch (_) {}
         }
+        if (typeof triggerPageSweep === "function") triggerPageSweep();
       }
 
       function closeBotDetail(fromPopState = false) {
@@ -4302,17 +4849,33 @@
 
         const cardTop = card.querySelector(".card-top");
         if (cardTop && !cardTop.querySelector(".drx-info-hint")) {
+          const actionsWrap = document.createElement("div");
+          actionsWrap.className = "drx-card-actions-inline";
+
           const infoBtn = document.createElement("button");
           infoBtn.type = "button";
           infoBtn.className = "drx-info-hint";
-          infoBtn.textContent = "ℹ️ Info";
+          infoBtn.textContent = "Info";
           infoBtn.setAttribute("aria-label", `Info ${card.dataset.botName || id}`);
           infoBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             selectBotCard(card);
             openBotDetail(card);
           });
-          cardTop.appendChild(infoBtn);
+
+          const connectBtn = document.createElement("button");
+          connectBtn.type = "button";
+          connectBtn.className = "drx-connect-pill";
+          connectBtn.textContent = "Connecter";
+          connectBtn.setAttribute("aria-label", `Connecter ${card.dataset.botName || id}`);
+          connectBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectBotCard(card);
+            openBotDetail(card);
+          });
+
+          actionsWrap.append(infoBtn, connectBtn);
+          cardTop.appendChild(actionsWrap);
         }
 
         card.addEventListener("click", (e) => {
@@ -4324,6 +4887,117 @@
       });
 
       syncListCardStats();
+      // Count-up animation for top summary bar numbers on load
+      animateCounter(document.getElementById("sum-groups"), "17");
+      animateCounter(document.getElementById("sum-cmds"), "1649");
+
+      // ===== Galaxy Search & Filter Controls =====
+      let activeFilter = "all";
+      const searchInput = document.getElementById("drx-search-input");
+      const searchBtn = document.getElementById("drx-search-btn");
+      const filterPills = document.querySelectorAll(".drx-filter-pill");
+      function applyBotFilter() {
+        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        botCards.forEach((card) => {
+          const id = card.dataset.botId;
+          const online = (Number(lastOnlineCounts[id]) || 0) > 0;
+          const text = (card.textContent || "").toLowerCase();
+          const matchText = !q || text.includes(q);
+          const matchFilter = activeFilter === "all" || (activeFilter === "active" && online) || (activeFilter === "offline" && !online);
+          card.style.display = matchText && matchFilter ? "" : "none";
+        });
+      }
+      if (searchInput) searchInput.addEventListener("input", applyBotFilter);
+      if (searchBtn) searchBtn.addEventListener("click", applyBotFilter);
+      filterPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          filterPills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          activeFilter = pill.dataset.filter || "all";
+          applyBotFilter();
+        });
+      });
+
+      // ===== Global Galaxy Button Burst, Ripple & 1s Gradient Sweep =====
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const gxSparkColors = ["#c084fc", "#38bdf8", "#f472b6", "#ffffff", "#818cf8"];
+      function spawnGalaxyBurst(x, y, count) {
+        if (reducedMotion) return;
+        const ripple = document.createElement("span");
+        ripple.className = "gx-ripple";
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+
+        for (let i = 0; i < count; i++) {
+          const sp = document.createElement("span");
+          sp.className = "gx-spark";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const dist = 36 + Math.random() * 58;
+          sp.style.left = `${x}px`;
+          sp.style.top = `${y}px`;
+          sp.style.color = gxSparkColors[i % gxSparkColors.length];
+          sp.style.background = gxSparkColors[i % gxSparkColors.length];
+          sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+          sp.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+          document.body.appendChild(sp);
+          setTimeout(() => sp.remove(), 760);
+        }
+      }
+      function triggerPageSweep() {
+        if (reducedMotion) return;
+        const sweep = document.getElementById("gx-page-sweep");
+        if (!sweep) return;
+        sweep.classList.remove("active");
+        void sweep.offsetWidth;
+        sweep.classList.add("active");
+      }
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn || document.body.classList.contains("drx-reverted")) return;
+        const rect = btn.getBoundingClientRect();
+        const cx = e.clientX || (rect.left + rect.width / 2);
+        const cy = e.clientY || (rect.top + rect.height / 2);
+        const strong = btn.id === "bdp-gen-btn" || btn.classList.contains("drx-connect-pill");
+        spawnGalaxyBurst(cx, cy, strong ? 18 : 10);
+        btn.classList.remove("drx-btn-galaxy-flash");
+        void btn.offsetWidth;
+        btn.classList.add("drx-btn-galaxy-flash");
+        setTimeout(() => btn.classList.remove("drx-btn-galaxy-flash"), 1020);
+        if (btn.id === "bdp-back-btn" || btn.classList.contains("drx-connect-pill") || btn.classList.contains("drx-info-hint")) {
+          triggerPageSweep();
+        }
+      });
+
+      // Tiny galaxy sparkle when focusing the phone number input
+      if (bdpPhone) {
+        bdpPhone.addEventListener("focus", () => {
+          const r = bdpPhone.getBoundingClientRect();
+          spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 7);
+        });
+      }
+
+      // Letter-by-letter pairing code reveal with sparkle
+      function revealCodeWithGalaxy(codeStr) {
+        if (!bdpCode) return;
+        const clean = String(codeStr || "");
+        if (!clean || reducedMotion) {
+          bdpCode.value = clean;
+          return;
+        }
+        bdpCode.value = "";
+        let idx = 0;
+        const t = setInterval(() => {
+          idx += 1;
+          bdpCode.value = clean.slice(0, idx);
+          if (idx >= clean.length) {
+            clearInterval(t);
+            const r = bdpCode.getBoundingClientRect();
+            spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 16);
+          }
+        }, 55);
+      }
 
       if (bdpBackBtn) bdpBackBtn.addEventListener("click", () => closeBotDetail(false));
       window.addEventListener("popstate", () => {
@@ -4414,7 +5088,7 @@
               setBdpMsg("✅ Bot connecté", true);
               fetchOnlineCounts();
             } else if (data.code) {
-              bdpCode.value = data.code;
+              revealCodeWithGalaxy(data.code);
               botCodes[activeBotId] = { code: data.code, number: clean, connected: false };
               setBdpMsg(`Kòd pairing ou : ${data.code} — peze OBTENIR LE CODE pou kopye oswa tann koneksyon.`, true);
               startDetailPoll(activeBotId, clean);
@@ -4453,7 +5127,7 @@
               setBdpMsg("✅ Bot connecté", true);
               fetchOnlineCounts();
             } else if (res.ok && data.code) {
-              bdpCode.value = data.code;
+              revealCodeWithGalaxy(data.code);
               try { await navigator.clipboard.writeText(data.code); } catch (_) {}
               setBdpMsg(`Kòd pairing ou : ${data.code} — antre l nan WhatsApp > Appareils liés.`, true);
               startDetailPoll(activeBotId, clean);
