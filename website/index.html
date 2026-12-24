@@ -3399,20 +3399,20 @@
       display: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-img {
-      filter: brightness(0.88) saturate(1.08) !important;
+      filter: brightness(0.98) saturate(1.06) !important;
       transform: scale(1.01) !important;
-      object-position: center 26%;
+      object-position: center 22%;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-wrap::after {
       background: linear-gradient(
         90deg,
-        rgba(8, 12, 34, 0.84) 0%,
-        rgba(17, 22, 62, 0.44) 50%,
-        rgba(30, 20, 74, 0.18) 100%
+        rgba(8, 12, 34, 0.28) 0%,
+        rgba(17, 22, 62, 0.12) 48%,
+        rgba(30, 20, 74, 0.06) 100%
       ), linear-gradient(
         180deg,
-        rgba(8, 12, 34, 0.12) 0%,
-        rgba(12, 16, 44, 0.92) 98%
+        rgba(8, 12, 34, 0.08) 0%,
+        rgba(12, 16, 44, 0.72) 96%
       ) !important;
     }
     #bot-detail-page.drx-theme-standard .drx-cover-tag-pill {
@@ -4596,7 +4596,7 @@
           </div>
           <div class="card-body">
             <div class="avatar-ring">
-              <img src="bot-aetherion.jpg" alt="AETHERION avatar" />
+              <img src="bot-aetherion.jpg?v=20261224" alt="AETHERION avatar" />
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">AETHERION</h3>
@@ -4633,7 +4633,7 @@
           </div>
           <div class="card-body">
             <div class="avatar-ring">
-              <img src="bot-aurelion.jpg" alt="AURELION avatar" />
+              <img src="bot-aurelion.jpg?v=20261224" alt="AURELION avatar" />
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">AURELION</h3>
@@ -4670,7 +4670,7 @@
           </div>
           <div class="card-body">
             <div class="avatar-ring">
-              <img src="assets/nexus.jpg" alt="NEXUS-X-ULTIMATE avatar" />
+              <img src="assets/nexus.jpg?v=20261224" alt="NEXUS-X-ULTIMATE avatar" />
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">NEXUS-X-ULTIMATE</h3>
@@ -4707,7 +4707,7 @@
           </div>
           <div class="card-body">
             <div class="avatar-ring">
-              <img src="assets/kryptix.jpg" alt="KRYPTIX-MD avatar" />
+              <img src="assets/kryptix.jpg?v=20261224" alt="KRYPTIX-MD avatar" />
             </div>
             <div class="bot-meta">
               <h3 class="bot-name">KRYPTIX-MD</h3>
@@ -6270,6 +6270,7 @@
       const BOT_META = {
         aetherion: {
           premium: false,
+          cover: "assets/aetherion-cover.jpg?v=20261224",
           version: "V1.0",
           developer: "DARLENS",
           lang: "Français",
@@ -6283,6 +6284,7 @@
         },
         aurelion: {
           premium: false,
+          cover: "assets/aurelion-cover.jpg?v=20261224",
           version: "V1.0",
           developer: "DARLENS",
           lang: "Français",
@@ -6296,6 +6298,7 @@
         },
         nexus: {
           premium: false,
+          cover: "assets/nexus-cover.jpg?v=20261224",
           version: "V1.0 Ultimate",
           developer: "DARLENS",
           lang: "Français",
@@ -6309,6 +6312,7 @@
         },
         kryptix: {
           premium: false,
+          cover: "assets/kryptix-cover.jpg?v=20261224",
           version: "V1.0 MD",
           developer: "DARLENS",
           lang: "Français",
@@ -6697,7 +6701,7 @@
           : rawName;
 
         const imgSrc = img ? img.getAttribute("src") : "";
-        if (bdpCover) bdpCover.src = imgSrc;
+        if (bdpCover) bdpCover.src = meta.cover || imgSrc;
         bdpAvatar.src = imgSrc;
         bdpAvatar.alt = img ? img.getAttribute("alt") : `${displayName} avatar`;
         bdpTitle.textContent = displayName;
