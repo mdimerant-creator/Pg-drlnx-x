@@ -3412,8 +3412,7 @@
       box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
     }
     #bot-detail-page.drx-theme-standard .drx-cover-watermark {
-      color: rgba(186, 230, 253, 0.22);
-      font-size: clamp(28px, 6vw, 54px);
+      display: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-detail-hero-body {
       padding: 0 22px;
@@ -4482,7 +4481,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
               </button>
             </div>
-            <div class="drx-cover-watermark" id="bdp-cover-watermark">SHIKAMARU</div>
+            <div class="drx-cover-watermark" id="bdp-cover-watermark"></div>
           </div>
         </div>
 
@@ -6161,7 +6160,7 @@
         if (bdpBrandIcon) bdpBrandIcon.textContent = isPremium ? "👑" : displayName.charAt(0).toUpperCase();
         if (bdpBrandName) bdpBrandName.textContent = isPremium ? "ROYAL GALAXY" : displayName;
         if (bdpCoverTag) bdpCoverTag.textContent = isPremium ? "✦ ROYAL GALAXY • PREMIUM" : "● BOT WHATSAPP • MULTI-DEVICE";
-        if (bdpCoverWatermark) bdpCoverWatermark.textContent = isPremium ? "ROYAL GALAXY" : (meta.developer || "SHIKAMARU");
+        if (bdpCoverWatermark) bdpCoverWatermark.textContent = isPremium ? "ROYAL GALAXY" : "";
         if (bdpAboutHeading) bdpAboutHeading.textContent = isPremium ? "Informations" : "À propos";
         if (bdpAboutText) bdpAboutText.textContent = meta.about || (descEl ? descEl.textContent.trim() : "");
         if (bdpOwnerLabel) bdpOwnerLabel.textContent = isPremium ? "Propriétaire" : "Développeur";
