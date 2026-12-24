@@ -2163,24 +2163,69 @@
     .drx-detail-page .drx-status-dot.offline {
       background: #6B7280;
     }
+    @keyframes drxCoverFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
     .drx-detail-hero {
       text-align: center;
-      padding: 26px 20px 22px;
+      padding: 0 0 22px;
       border-radius: 18px;
       background: #1A1A1A;
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .drx-detail-cover-wrap {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      overflow: hidden;
+      background: #0A0A0A;
+    }
+    .drx-detail-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+      display: block;
+      filter: blur(2.5px) brightness(0.76);
+      transform: scale(1.06);
+    }
+    .drx-detail-page.open .drx-detail-cover-img {
+      animation: drxCoverFadeIn 0.55s ease both;
+    }
+    .drx-detail-cover-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 10, 10, 0.14) 0%,
+        rgba(10, 10, 10, 0.35) 55%,
+        rgba(26, 26, 26, 0.96) 96%,
+        #1A1A1A 100%
+      );
+      pointer-events: none;
+    }
+    .drx-detail-hero-body {
+      position: relative;
+      z-index: 2;
+      padding: 0 20px;
     }
     .drx-detail-avatar {
       width: 112px;
       height: 112px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      margin: 0 auto 14px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+      margin: -58px auto 14px;
       display: block;
+      position: relative;
+      z-index: 3;
+      background: #1A1A1A;
     }
     .drx-detail-page.open .drx-detail-avatar {
       animation: drxMinAvatarZoom 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -2360,6 +2405,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .drx-detail-page,
+      .drx-detail-page.open .drx-detail-cover-img,
       .drx-detail-page.open .drx-detail-avatar,
       .drx-detail-page.open .drx-min-stagger {
         animation: none !important;
@@ -2756,27 +2802,32 @@
       </div>
 
       <div class="drx-detail-hero drx-min-stagger">
-        <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
-        <h2 class="drx-detail-name" id="bdp-title">Bot</h2>
-        <p class="drx-detail-desc" id="bdp-desc">Bot Premium</p>
-
-        <div class="drx-min-stats-grid">
-          <div class="drx-info-box">
-            <div class="drx-info-val" id="bdp-groups">0</div>
-            <div class="drx-info-label">Groupes</div>
-          </div>
-          <div class="drx-info-box">
-            <div class="drx-info-val" id="bdp-cmds-count">0</div>
-            <div class="drx-info-label">Commandes</div>
-          </div>
-          <div class="drx-info-box">
-            <div class="drx-info-val" id="bdp-cats-count">0</div>
-            <div class="drx-info-label">Catégories</div>
-          </div>
+        <div class="drx-detail-cover-wrap" aria-hidden="true">
+          <img class="drx-detail-cover-img" id="bdp-cover" src="bot-aetherion.jpg" alt="" />
         </div>
+        <div class="drx-detail-hero-body">
+          <img class="drx-detail-avatar" id="bdp-avatar" src="bot-aetherion.jpg" alt="Bot avatar" />
+          <h2 class="drx-detail-name" id="bdp-title">Bot</h2>
+          <p class="drx-detail-desc" id="bdp-desc">Bot Premium</p>
 
-        <div class="drx-detail-owner-line">Version <strong id="bdp-version">V1.0</strong> • Propriétaire : <strong>SHIKAMARU</strong></div>
-        <div class="drx-chips-wrap" id="bdp-chips" style="justify-content:center;"></div>
+          <div class="drx-min-stats-grid">
+            <div class="drx-info-box">
+              <div class="drx-info-val" id="bdp-groups">0</div>
+              <div class="drx-info-label">Groupes</div>
+            </div>
+            <div class="drx-info-box">
+              <div class="drx-info-val" id="bdp-cmds-count">0</div>
+              <div class="drx-info-label">Commandes</div>
+            </div>
+            <div class="drx-info-box">
+              <div class="drx-info-val" id="bdp-cats-count">0</div>
+              <div class="drx-info-label">Catégories</div>
+            </div>
+          </div>
+
+          <div class="drx-detail-owner-line">Version <strong id="bdp-version">V1.0</strong> • Propriétaire : <strong>SHIKAMARU</strong></div>
+          <div class="drx-chips-wrap" id="bdp-chips" style="justify-content:center;"></div>
+        </div>
       </div>
 
       <div class="drx-section-box drx-min-stagger" id="bdp-pairing-section">
@@ -3991,6 +4042,7 @@
 
       const detailPage = document.getElementById("bot-detail-page");
       const bdpBackBtn = document.getElementById("bdp-back-btn");
+      const bdpCover = document.getElementById("bdp-cover");
       const bdpAvatar = document.getElementById("bdp-avatar");
       const bdpTitle = document.getElementById("bdp-title");
       const bdpDesc = document.getElementById("bdp-desc");
@@ -4168,7 +4220,9 @@
         const saved = botCodes[activeBotId] || {};
         const onlineCount = lastOnlineCounts[activeBotId] || 0;
 
-        bdpAvatar.src = img ? img.getAttribute("src") : "";
+        const imgSrc = img ? img.getAttribute("src") : "";
+        if (bdpCover) bdpCover.src = imgSrc;
+        bdpAvatar.src = imgSrc;
         bdpAvatar.alt = img ? img.getAttribute("alt") : "";
         bdpTitle.textContent = nameEl ? nameEl.textContent.trim() : activeBotId.toUpperCase();
         bdpDesc.textContent = descEl ? descEl.textContent.trim() : "";
