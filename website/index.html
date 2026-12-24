@@ -3649,9 +3649,279 @@
       border-top: 1px solid rgba(129, 140, 248, 0.24);
       color: #94A3B8;
     }
+
+    /* =====================================================================
+       20 MOBILE-FRIENDLY ANIMATIONS & GLASSMORPHISM (Style 8 ONLY — No Gold)
+       ===================================================================== */
+    @keyframes drxStdBgShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes drxStdNebulaMove {
+      0%, 100% { transform: translate3d(-4%, -2%, 0) scale(1); }
+      50% { transform: translate3d(5%, 4%, 0) scale(1.08); }
+    }
+    @keyframes drxStdAvatarPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.22), 0 0 18px rgba(59, 130, 246, 0.38);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(56, 189, 248, 0.26), 0 0 28px rgba(124, 58, 237, 0.56);
+      }
+    }
+    @keyframes drxStdTitleShimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes drxStdCardLift {
+      0% { opacity: 0; transform: translate3d(0, 16px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes drxStdGenBtnPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(59, 130, 246, 0.38), 0 4px 14px rgba(124, 58, 237, 0.28); }
+      50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.62), 0 6px 20px rgba(124, 58, 237, 0.5); }
+    }
+    @keyframes drxStdCodeGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.26), inset 0 0 10px rgba(59, 130, 246, 0.12); }
+      50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.56), inset 0 0 16px rgba(124, 58, 237, 0.22); }
+    }
+    @keyframes drxStdSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes drxStdTimerWarnBlink {
+      0%, 100% { opacity: 1; color: #F87171; }
+      50% { opacity: 0.45; color: #FCA5A5; }
+    }
+    @keyframes drxStdOnlinePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.58), 0 0 8px rgba(52, 211, 153, 0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0), 0 0 12px rgba(52, 211, 153, 0.85); }
+    }
+    @keyframes drxStdChipBounce {
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.92); }
+      65% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.04); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes drxConfettiFall {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate3d(var(--cx, 0px), var(--cy, 90px), 0) rotate(var(--cr, 220deg)) scale(0.5); }
+    }
+
+    /* #2 Drifting Nebula Layer (Standard ONLY) */
+    .drx-std-nebula {
+      display: none;
+    }
+    #bot-detail-page.drx-theme-standard .drx-std-nebula {
+      display: block;
+      position: fixed;
+      inset: -12%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 78% 62%, rgba(124, 58, 237, 0.18), transparent 42%),
+        radial-gradient(circle at 48% 12%, rgba(59, 130, 246, 0.13), transparent 36%);
+      animation: drxStdNebulaMove 18s ease-in-out infinite;
+    }
+    /* #3 Animated Background Gradient */
+    #bot-detail-page.drx-theme-standard {
+      background-size: 165% 165% !important;
+      animation: drxStdBgShift 16s ease-in-out infinite;
+    }
+    /* Glassmorphism Cards */
+    #bot-detail-page.drx-theme-standard .drx-detail-hero,
+    #bot-detail-page.drx-theme-standard .drx-info-box,
+    #bot-detail-page.drx-theme-standard .drx-section-box,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    /* #4 Parallax Cover Photo */
+    #bot-detail-page.drx-theme-standard .drx-detail-cover-img {
+      will-change: transform;
+      transition: transform 0.08s linear;
+    }
+    /* #5 Avatar Pulsing Blue Glow */
+    #bot-detail-page.drx-theme-standard .drx-detail-avatar {
+      animation: drxMinAvatarZoom 0.42s ease both, drxStdAvatarPulse 3.2s ease-in-out 0.42s infinite !important;
+    }
+    /* #6 Bot Title Shimmer */
+    #bot-detail-page.drx-theme-standard .drx-detail-name {
+      background: linear-gradient(100deg, #FFFFFF 0%, #FFFFFF 36%, #93C5FD 50%, #C4B5FD 58%, #FFFFFF 72%, #FFFFFF 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      animation: drxStdTitleShimmer 4.8s linear infinite;
+    }
+    /* #8 Staggered Card Lift */
+    #bot-detail-page.drx-theme-standard.open .drx-min-stagger {
+      animation: drxStdCardLift 0.46s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    #bot-detail-page.drx-theme-standard.open .drx-min-stagger:nth-of-type(1) { animation-delay: 0.04s !important; }
+    #bot-detail-page.drx-theme-standard.open .drx-min-stagger:nth-of-type(2) { animation-delay: 0.12s !important; }
+    #bot-detail-page.drx-theme-standard.open .drx-main-grid .drx-min-stagger:nth-child(1) { animation-delay: 0.18s !important; }
+    #bot-detail-page.drx-theme-standard.open .drx-main-grid .drx-min-stagger:nth-child(2) { animation-delay: 0.25s !important; }
+    #bot-detail-page.drx-theme-standard.open .drx-cmds-card { animation-delay: 0.31s !important; }
+    /* #9 Generate Button Blue Glow Pulse */
+    #bot-detail-page.drx-theme-standard #bdp-gen-btn {
+      animation: drxStdGenBtnPulse 2.8s ease-in-out infinite;
+      border-radius: 13px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+    }
+    #bot-detail-page.drx-theme-standard #bdp-gen-btn:disabled {
+      animation: none;
+      opacity: 0.88;
+    }
+    /* #10 Spinner inside button */
+    .drx-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2.2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      display: inline-block;
+      animation: drxStdSpin 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+    /* BUG 1: Readonly code field + placeholder + hint */
+    .drx-detail-code-input[readonly] {
+      cursor: default;
+      user-select: all;
+      -webkit-user-select: all;
+      caret-color: transparent;
+    }
+    .drx-detail-code-input::placeholder {
+      color: #64748B;
+      opacity: 0.88;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    .drx-code-hint {
+      font-size: 11px;
+      color: #94A3B8;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .drx-detail-code-box.has-code .drx-code-hint {
+      display: none;
+    }
+    /* #12 Blue Glow on Code Box when code is present */
+    #bot-detail-page.drx-theme-standard .drx-detail-code-box.has-code {
+      border-color: #38BDF8 !important;
+      border-style: solid !important;
+      animation: drxStdCodeGlow 2.4s ease-in-out infinite;
+    }
+    /* #13 Copy button copied state */
+    .drx-code-copy-btn.copied {
+      padding: 0 10px !important;
+      width: auto !important;
+      font-size: 11.5px;
+      font-weight: 700;
+      gap: 4px;
+      background: rgba(52, 211, 153, 0.18) !important;
+      border-color: rgba(52, 211, 153, 0.65) !important;
+      color: #6EE7B7 !important;
+    }
+    /* BUG 2 + #14 Timer wrapper & shrinking progress bar */
+    .drx-timer-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+    .drx-timer-wrap .drx-code-expire-note {
+      margin-top: 0;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .drx-timer-wrap.expired .drx-code-expire-note {
+      color: #F87171 !important;
+      font-weight: 700;
+    }
+    .drx-timer-bar-wrap {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .drx-timer-bar {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38BDF8, #818CF8, #7C3AED);
+      transition: width 0.9s linear, background 0.3s ease;
+    }
+    /* #15 Red blinking timer warning (< 30s) */
+    .drx-timer-wrap.timer-warning .drx-code-expire-note {
+      animation: drxStdTimerWarnBlink 0.9s ease-in-out infinite;
+      color: #F87171 !important;
+      font-weight: 800;
+    }
+    .drx-timer-wrap.timer-warning .drx-timer-bar {
+      background: linear-gradient(90deg, #EF4444, #F87171) !important;
+    }
+    /* #16 Pulsing Green Online Dot */
+    #bot-detail-page.drx-theme-standard .drx-status-dot.online {
+      animation: drxStdOnlinePulse 1.8s ease-in-out infinite !important;
+    }
+    /* #17 Phone input blue border glow on focus */
+    #bot-detail-page.drx-theme-standard #bdp-phone:focus {
+      border-color: #38BDF8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 0 18px rgba(59, 130, 246, 0.35) !important;
+    }
+    /* #18 Chip gentle bounce on page open */
+    #bot-detail-page.drx-theme-standard.open .drx-chip {
+      animation: drxStdChipBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #bot-detail-page.drx-theme-standard.open .drx-chip:nth-child(2) { animation-delay: 0.08s; }
+    #bot-detail-page.drx-theme-standard.open .drx-chip:nth-child(3) { animation-delay: 0.14s; }
+    #bot-detail-page.drx-theme-standard.open .drx-chip:nth-child(4) { animation-delay: 0.2s; }
+    /* #19 Share / Favori hover & tap scale */
+    #bot-detail-page.drx-theme-standard .drx-action-pill-btn {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    #bot-detail-page.drx-theme-standard .drx-action-pill-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 16px rgba(96, 165, 250, 0.32);
+    }
+    /* #20 Blue-Violet confetti particles */
+    .drx-confetti {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 10050;
+      animation: drxConfettiFall 1s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+    /* Crisp spacing polish */
+    #bot-detail-page.drx-theme-standard .drx-about-text,
+    #bot-detail-page.drx-theme-standard .drx-pairing-sub {
+      line-height: 1.62;
+      letter-spacing: 0.01em;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      #bot-detail-page.drx-theme-standard::before {
+      #bot-detail-page.drx-theme-standard,
+      #bot-detail-page.drx-theme-standard::before,
+      #bot-detail-page.drx-theme-standard .drx-std-nebula,
+      #bot-detail-page.drx-theme-standard .drx-detail-avatar,
+      #bot-detail-page.drx-theme-standard .drx-detail-name,
+      #bot-detail-page.drx-theme-standard #bdp-gen-btn,
+      #bot-detail-page.drx-theme-standard .drx-detail-code-box.has-code,
+      #bot-detail-page.drx-theme-standard .drx-status-dot.online,
+      #bot-detail-page.drx-theme-standard.open .drx-chip,
+      #bot-detail-page.drx-theme-standard.open .drx-min-stagger,
+      .drx-timer-wrap.timer-warning .drx-code-expire-note {
         animation: none !important;
+      }
+      #bot-detail-page.drx-theme-standard .drx-detail-name {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
       }
     }
 
@@ -4446,6 +4716,7 @@
   <section class="drx-detail-page drx-theme-standard" id="bot-detail-page" aria-label="Détails du bot" aria-hidden="true">
     <div class="drx-royal-stars" aria-hidden="true"></div>
     <div class="drx-royal-cloud" aria-hidden="true"></div>
+    <div class="drx-std-nebula" aria-hidden="true"></div>
 
     <div class="drx-detail-inner">
       <!-- Top Minimal Navigation -->
@@ -4631,14 +4902,15 @@
             <label for="bdp-phone" style="display:block;font-size:11px;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:700;">Numéro WhatsApp</label>
             <input type="tel" class="drx-input" id="bdp-phone" inputmode="tel" placeholder="+50958070727" aria-label="Numéro WhatsApp" />
 
-            <div class="drx-detail-code-box" style="margin-bottom:12px;">
+            <div class="drx-detail-code-box" id="bdp-code-box" style="margin-bottom:12px;">
               <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.09em;color:#9CA3AF;margin-bottom:2px;font-weight:700;">Code Pairing</div>
               <div class="drx-code-input-wrap">
-                <input type="text" class="drx-detail-code-input" id="bdp-code" placeholder="---- ----" aria-label="Code Pairing" />
+                <input type="text" class="drx-detail-code-input" id="bdp-code" readonly inputmode="none" tabindex="-1" aria-readonly="true" placeholder="• • • • - • • • •" aria-label="Code Pairing" />
                 <button type="button" class="drx-code-copy-btn" id="bdp-copy-code-btn" aria-label="Copier le code pairing" title="Copier">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 </button>
               </div>
+              <div class="drx-code-hint" id="bdp-code-hint">Kòd la ap parèt la</div>
             </div>
 
             <div class="drx-detail-btn-row">
@@ -4646,7 +4918,12 @@
               <button type="button" class="drx-btn drx-btn-blue" id="bdp-get-btn">OBTENIR LE CODE</button>
             </div>
 
-            <div class="drx-code-expire-note drx-std-block" id="bdp-expire-note">Le code expire dans 02:00 • Ne le partagez avec personne.</div>
+            <div class="drx-timer-wrap" id="bdp-timer-wrap" style="display:none;">
+              <div class="drx-code-expire-note" id="bdp-expire-note" aria-live="polite"></div>
+              <div class="drx-timer-bar-wrap" id="bdp-timer-bar-wrap">
+                <div class="drx-timer-bar" id="bdp-timer-bar"></div>
+              </div>
+            </div>
           </div>
 
           <div class="drx-connected-num-line">Connecté avec ce numéro : <strong id="bdp-connected-num">Aucun</strong></div>
@@ -5944,8 +6221,110 @@
       const bdpFavBtn = document.getElementById("bdp-fav-btn");
       const bdpFavLabel = document.getElementById("bdp-fav-label");
       const bdpCopyCodeBtn = document.getElementById("bdp-copy-code-btn");
+      const bdpCodeBox = document.getElementById("bdp-code-box");
+      const bdpCodeHint = document.getElementById("bdp-code-hint");
+      const bdpTimerWrap = document.getElementById("bdp-timer-wrap");
+      const bdpExpireNote = document.getElementById("bdp-expire-note");
+      const bdpTimerBar = document.getElementById("bdp-timer-bar");
       const bdpFooterCopy = document.getElementById("bdp-footer-copy");
       const FAV_STORAGE_KEY = "drlnx_favorite_bots_v1";
+      const PAIRING_TTL_SEC = 120;
+      const pairingDeadlines = {};
+      let pairingTimerId = null;
+      let codeTypingTimer = null;
+      let copyResetTimer = null;
+      const origCopyIconSvg = bdpCopyCodeBtn ? bdpCopyCodeBtn.innerHTML : "";
+
+      function formatTimerMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+      function clearPairingTyping() {
+        if (codeTypingTimer) {
+          clearInterval(codeTypingTimer);
+          codeTypingTimer = null;
+        }
+      }
+      function stopPairingTimerUi(hideWrap = true) {
+        if (pairingTimerId) {
+          clearInterval(pairingTimerId);
+          pairingTimerId = null;
+        }
+        if (bdpTimerWrap && hideWrap) {
+          bdpTimerWrap.style.display = "none";
+          bdpTimerWrap.classList.remove("timer-warning", "expired");
+          if (bdpExpireNote) bdpExpireNote.textContent = "";
+          if (bdpTimerBar) bdpTimerBar.style.width = "100%";
+        }
+      }
+      function syncCodeBoxState(hasCode) {
+        if (bdpCodeBox) bdpCodeBox.classList.toggle("has-code", Boolean(hasCode));
+        if (bdpCodeHint) bdpCodeHint.style.display = hasCode ? "none" : "block";
+      }
+      function updatePairingTimerTick(botId) {
+        const deadline = pairingDeadlines[botId];
+        if (!deadline || botId !== activeBotId) {
+          stopPairingTimerUi(true);
+          return;
+        }
+        const remaining = Math.ceil((deadline - Date.now()) / 1000);
+        if (remaining <= 0) {
+          delete pairingDeadlines[botId];
+          if (pairingTimerId) {
+            clearInterval(pairingTimerId);
+            pairingTimerId = null;
+          }
+          clearPairingTyping();
+          if (bdpCode) bdpCode.value = "";
+          if (botCodes[botId]) botCodes[botId].code = "";
+          syncCodeBoxState(false);
+          if (bdpTimerWrap && bdpExpireNote) {
+            bdpTimerWrap.style.display = "block";
+            bdpTimerWrap.classList.remove("timer-warning");
+            bdpTimerWrap.classList.add("expired");
+            bdpExpireNote.textContent = "Kòd la ekspire, mande yon lòt";
+            if (bdpTimerBar) bdpTimerBar.style.width = "0%";
+          }
+          return;
+        }
+        if (bdpTimerWrap && bdpExpireNote) {
+          bdpTimerWrap.style.display = "block";
+          bdpTimerWrap.classList.remove("expired");
+          bdpTimerWrap.classList.toggle("timer-warning", remaining < 30);
+          bdpExpireNote.textContent = `Kòd la ekspire nan ${formatTimerMMSS(remaining)}`;
+          if (bdpTimerBar) {
+            bdpTimerBar.style.width = `${Math.max(0, Math.min(100, (remaining / PAIRING_TTL_SEC) * 100))}%`;
+          }
+        }
+      }
+      function startPairingTimer(botId, durationSec = PAIRING_TTL_SEC) {
+        if (!botId) return;
+        stopPairingTimerUi(false);
+        pairingDeadlines[botId] = Date.now() + durationSec * 1000;
+        updatePairingTimerTick(botId);
+        pairingTimerId = setInterval(() => updatePairingTimerTick(botId), 1000);
+      }
+      function spawnBlueVioletConfetti() {
+        if (reducedMotion || !bdpCodeBox) return;
+        const rect = bdpCodeBox.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const palette = ["#38BDF8", "#60A5FA", "#818CF8", "#A78BFA", "#7C3AED", "#E0F2FE"];
+        for (let i = 0; i < 24; i++) {
+          const p = document.createElement("span");
+          p.className = "drx-confetti";
+          p.style.left = `${cx + (Math.random() - 0.5) * (rect.width * 0.65)}px`;
+          p.style.top = `${cy + (Math.random() - 0.5) * 18}px`;
+          p.style.background = palette[i % palette.length];
+          p.style.setProperty("--cx", `${(Math.random() - 0.5) * 170}px`);
+          p.style.setProperty("--cy", `${55 + Math.random() * 95}px`);
+          p.style.setProperty("--cr", `${(Math.random() - 0.5) * 520}deg`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1060);
+        }
+      }
 
       function readFavSet() {
         try {
@@ -6112,6 +6491,9 @@
             if (!res.ok) return;
             const d = await res.json();
             if (d.connected) {
+              delete pairingDeadlines[botId];
+              stopPairingTimerUi(true);
+              clearPairingTyping();
               renderBdpStatus(true, d.deviceName, d.connectedAt);
               setBdpMsg("✅ Bot connecté", true);
               if (botCodes[botId]) {
@@ -6177,8 +6559,25 @@
         syncFavButton(activeBotId);
         syncAccessKeyDisplay();
 
+        clearPairingTyping();
+        stopPairingTimerUi(true);
+        if (bdpCover) bdpCover.style.transform = "translate3d(0, 0, 0) scale(1.01)";
         bdpPhone.value = saved.number || (card.querySelector(".card-phone-input")?.value || "");
-        bdpCode.value = saved.code && saved.code !== "SESYON SOVE" ? saved.code : "";
+
+        const activeDeadline = pairingDeadlines[activeBotId] || 0;
+        const hasValidSavedCode = Boolean(
+          saved.code &&
+          saved.code !== "SESYON SOVE" &&
+          saved.code !== "LYE" &&
+          activeDeadline > Date.now()
+        );
+        bdpCode.value = hasValidSavedCode ? saved.code : "";
+        syncCodeBoxState(hasValidSavedCode);
+        if (hasValidSavedCode && !saved.connected) {
+          updatePairingTimerTick(activeBotId);
+          pairingTimerId = setInterval(() => updatePairingTimerTick(activeBotId), 1000);
+        }
+
         setBdpMsg("");
         if (bdpPremiumMsg) bdpPremiumMsg.textContent = "";
 
@@ -6205,8 +6604,24 @@
         if (isPremium && typeof triggerPageSweep === "function") triggerPageSweep();
       }
 
+      // #4 Smooth cover photo scroll parallax
+      if (detailPage && bdpCover) {
+        let parallaxTick = false;
+        detailPage.addEventListener("scroll", () => {
+          if (reducedMotion || parallaxTick) return;
+          parallaxTick = true;
+          requestAnimationFrame(() => {
+            const offset = Math.min(44, Math.max(0, detailPage.scrollTop * 0.24));
+            bdpCover.style.transform = `translate3d(0, ${offset}px, 0) scale(1.04)`;
+            parallaxTick = false;
+          });
+        }, { passive: true });
+      }
+
       function closeBotDetail(fromPopState = false) {
         stopDetailPoll();
+        clearPairingTyping();
+        stopPairingTimerUi(false);
         detailPage.classList.remove("open");
         detailPage.setAttribute("aria-hidden", "true");
         document.body.classList.remove("drx-detail-open");
@@ -6390,27 +6805,36 @@
         });
       }
 
-      // Letter-by-letter pairing code reveal
+      // Letter-by-letter pairing code reveal + glow + confetti (BUG 1 + #11 + #12 + #20)
       function revealCodeWithGalaxy(codeStr) {
         if (!bdpCode) return;
-        const clean = String(codeStr || "");
-        if (!clean || reducedMotion) {
+        clearPairingTyping();
+        const clean = String(codeStr || "").trim();
+        if (!clean) {
+          bdpCode.value = "";
+          syncCodeBoxState(false);
+          return;
+        }
+        syncCodeBoxState(true);
+        if (reducedMotion) {
           bdpCode.value = clean;
           return;
         }
         bdpCode.value = "";
         let idx = 0;
-        const t = setInterval(() => {
+        codeTypingTimer = setInterval(() => {
           idx += 1;
           bdpCode.value = clean.slice(0, idx);
           if (idx >= clean.length) {
-            clearInterval(t);
-            if (!detailPage || !detailPage.classList.contains("drx-theme-standard")) {
+            clearPairingTyping();
+            if (detailPage && detailPage.classList.contains("drx-theme-standard")) {
+              spawnBlueVioletConfetti();
+            } else {
               const r = bdpCode.getBoundingClientRect();
               spawnGalaxyBurst(r.left + r.width / 2, r.top + r.height / 2, 14, royalSparkColors);
             }
           }
-        }, 55);
+        }, 60);
       }
 
       if (bdpCopyCodeBtn) {
@@ -6426,6 +6850,14 @@
           } catch (_) {
             setBdpMsg(`Code : ${val}`, true);
           }
+          // #13 Copy button feedback: ✅ Kopye! for 2 seconds
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          bdpCopyCodeBtn.classList.add("copied");
+          bdpCopyCodeBtn.textContent = "✅ Kopye!";
+          copyResetTimer = setTimeout(() => {
+            bdpCopyCodeBtn.classList.remove("copied");
+            bdpCopyCodeBtn.innerHTML = origCopyIconSvg;
+          }, 2000);
         });
       }
       async function handleShareBot() {
@@ -6521,8 +6953,17 @@
             setBdpMsg(getPremiumErrText(), false);
             return;
           }
+          // Cancel any old timer & clear stale code while generating a fresh one
+          stopPairingTimerUi(true);
+          delete pairingDeadlines[activeBotId];
+          clearPairingTyping();
+          bdpCode.value = "";
+          syncCodeBoxState(false);
+
+          // #10 Loading spinner "Ap jenere..." (~1s smooth polish)
+          const genStart = Date.now();
           bdpGenBtn.disabled = true;
-          bdpGenBtn.textContent = "GÉNÉRATION...";
+          bdpGenBtn.innerHTML = '<span class="drx-spinner" aria-hidden="true"></span><span>Ap jenere...</span>';
           setBdpMsg("");
           try {
             const payload = { bot: activeBotId, number: clean };
@@ -6533,18 +6974,23 @@
               body: JSON.stringify(payload),
             });
             const data = await res.json().catch(() => ({}));
+            const elapsed = Date.now() - genStart;
+            if (elapsed < 900) await new Promise((r) => setTimeout(r, 900 - elapsed));
             if (!res.ok) {
               setBdpMsg(data.error || "Erè pairing ❌", false);
               return;
             }
             if (data.connected) {
+              delete pairingDeadlines[activeBotId];
+              stopPairingTimerUi(true);
               botCodes[activeBotId] = { code: data.code || "LYE", number: clean, connected: true, deviceName: data.deviceName || "WhatsApp", connectedAt: Date.now() };
               renderBdpStatus(true, data.deviceName || "WhatsApp", Date.now());
               setBdpMsg("✅ Bot connecté", true);
               fetchOnlineCounts();
             } else if (data.code) {
-              revealCodeWithGalaxy(data.code);
               botCodes[activeBotId] = { code: data.code, number: clean, connected: false };
+              revealCodeWithGalaxy(data.code);
+              startPairingTimer(activeBotId, PAIRING_TTL_SEC);
               setBdpMsg(`Kòd pairing ou : ${data.code} — peze OBTENIR LE CODE pou kopye oswa tann koneksyon.`, true);
               startDetailPoll(activeBotId, clean);
             } else {
@@ -6566,6 +7012,7 @@
           const existingCode = (bdpCode.value || "").trim() || (botCodes[activeBotId]?.code || "");
           if (existingCode && existingCode !== "SESYON SOVE" && existingCode !== "LYE") {
             bdpCode.value = existingCode;
+            syncCodeBoxState(true);
             try { await navigator.clipboard.writeText(existingCode); } catch (_) {}
             setBdpMsg(`Kòd ou : ${existingCode} (kopye!) — ap tann WhatsApp konekte...`, true);
           }
@@ -6577,12 +7024,18 @@
             const res = await fetch(`${API_URL}/api/status?bot=${encodeURIComponent(activeBotId)}&number=${encodeURIComponent(clean)}`);
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.connected) {
+              delete pairingDeadlines[activeBotId];
+              stopPairingTimerUi(true);
               botCodes[activeBotId] = { code: existingCode || "LYE", number: clean, connected: true, deviceName: data.deviceName, connectedAt: data.connectedAt };
               renderBdpStatus(true, data.deviceName, data.connectedAt);
               setBdpMsg("✅ Bot connecté", true);
               fetchOnlineCounts();
             } else if (res.ok && data.code) {
+              botCodes[activeBotId] = { code: data.code, number: clean, connected: false };
               revealCodeWithGalaxy(data.code);
+              if (!pairingDeadlines[activeBotId] || pairingDeadlines[activeBotId] <= Date.now()) {
+                startPairingTimer(activeBotId, PAIRING_TTL_SEC);
+              }
               try { await navigator.clipboard.writeText(data.code); } catch (_) {}
               setBdpMsg(`Kòd pairing ou : ${data.code} — antre l nan WhatsApp > Appareils liés.`, true);
               startDetailPoll(activeBotId, clean);
@@ -6610,8 +7063,12 @@
               body: JSON.stringify({ bot: activeBotId, number: clean }),
             });
             if (res.ok) {
+              delete pairingDeadlines[activeBotId];
+              stopPairingTimerUi(true);
+              clearPairingTyping();
               botCodes[activeBotId] = { code: "", number: clean, connected: false };
               bdpCode.value = "";
+              syncCodeBoxState(false);
               renderBdpStatus(false);
               setBdpMsg("Bot dekonekte.", true);
               fetchOnlineCounts();
