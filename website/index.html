@@ -1524,6 +1524,13 @@
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
       50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
     }
+    @keyframes drxTitleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    body:not(.drx-reverted) .header-title {
+      animation: drxTitleFloat 3.6s ease-in-out infinite;
+    }
     body:not(.drx-reverted) .bot-card {
       animation: drxCardRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.22s ease, box-shadow 0.22s ease;
@@ -1805,7 +1812,7 @@
       line-height: 1.6;
     }
     @media (prefers-reduced-motion: reduce) {
-      .bot-card, .conn-dot, .drx-status-dot, .drx-modal-sheet {
+      .header-title, .bot-card, .conn-dot, .drx-status-dot, .drx-modal-sheet {
         animation: none !important;
         transition: none !important;
       }
@@ -2208,7 +2215,7 @@
         <h3 class="drx-section-title">Connecter ce bot</h3>
         <div id="bim-connected-view" style="display:none;">
           <div class="drx-connected-box">
-            <div style="font-weight:800;color:#4ade80;font-size:15px;">✅ Bot connecté</div>
+            <div style="font-weight:800;color:#4ade80;font-size:15px;">✅ Bot connecté avec succès!</div>
             <div id="bim-device-name" style="font-size:13px;color:#e2e8f0;margin-top:6px;">Appareil : WhatsApp</div>
             <div id="bim-connected-time" style="font-size:12px;color:#94a3b8;margin-top:3px;"></div>
           </div>
@@ -3408,7 +3415,7 @@
             const d = await res.json();
             if (d.connected) {
               renderBimStatus(true, d.deviceName, d.connectedAt);
-              setBimMsg("✅ Bot connecté", true);
+              setBimMsg("✅ Bot connecté avec succès!", true);
               if (botCodes[botId]) botCodes[botId].connected = true;
               stopModalPoll();
               fetchOnlineCounts();
@@ -3470,6 +3477,11 @@
             openBotModal(card);
           });
         }
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("input, button, a, select, textarea, label, .card-code-box, .premium-lock-panel, .card-actions")) return;
+          selectBotCard(card);
+          openBotModal(card);
+        });
       });
 
       function closeModal(backdrop) {
@@ -3513,7 +3525,7 @@
             if (data.connected) {
               botCodes[modalBotId] = { code: data.code || "LYE", number: clean, connected: true, connectedAt: Date.now() };
               renderBimStatus(true, data.deviceName || "WhatsApp", Date.now());
-              setBimMsg("✅ Bot connecté", true);
+              setBimMsg("✅ Bot connecté avec succès!", true);
             } else if (data.code) {
               bimCode.value = data.code;
               botCodes[modalBotId] = { code: data.code, number: clean, connected: false };
@@ -3546,7 +3558,7 @@
             if (res.ok && data.connected) {
               botCodes[modalBotId] = { code: bimCode.value.trim() || "LYE", number: clean, connected: true, deviceName: data.deviceName, connectedAt: data.connectedAt };
               renderBimStatus(true, data.deviceName, data.connectedAt);
-              setBimMsg("✅ Bot connecté", true);
+              setBimMsg("✅ Bot connecté avec succès!", true);
               fetchOnlineCounts();
             } else {
               setBimMsg("Antre kòd la nan WhatsApp > Appareils liés, epi tann koneksyon...", true);
