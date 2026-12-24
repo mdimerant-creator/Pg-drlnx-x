@@ -1838,6 +1838,13 @@
     body.drx-detail-open {
       overflow: hidden;
     }
+    /* Pause heavy main-page background animations while detail overlay is open (60fps mobile) */
+    body.drx-detail-open .gx-cloud,
+    body.drx-detail-open .gx-planet,
+    body.drx-detail-open #galaxy-canvas {
+      animation-play-state: paused !important;
+      visibility: hidden !important;
+    }
 
     .drx-summary-bar {
       display: grid;
@@ -3247,23 +3254,26 @@
     }
 
     /* =====================================================================
-       A. NON-PREMIUM — STYLE 8: GALAXY VIOLET BLEU
-       Deep midnight blue / violet galaxy, blue/violet borders, stars & moon
-       STRICTLY NO gold, NO crown, NO PREMIUM badge! (CSS only)
+       A. NON-PREMIUM — STYLE 8: GALAXY VIOLET BLEU (60FPS Optimized)
+       Deep #050514, 2 static glow orbs, 25 opacity stars, 1 static nebula
+       STRICTLY NO gold, NO crown, NO PREMIUM badge!
        ===================================================================== */
     @keyframes drxStdStarTwinkle {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 0.95; }
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.92; }
     }
     #bot-detail-page.drx-theme-standard {
       background:
-        radial-gradient(ellipse at 14% 10%, rgba(59, 130, 246, 0.30), transparent 46%),
-        radial-gradient(ellipse at 86% 18%, rgba(124, 58, 237, 0.30), transparent 44%),
-        radial-gradient(ellipse at 52% 88%, rgba(37, 99, 235, 0.22), transparent 52%),
-        linear-gradient(165deg, #070B1E 0%, #0E1333 48%, #160F38 100%) !important;
+        /* 1 static translucent nebula at the top */
+        radial-gradient(ellipse 90% 34% at 50% 0%, rgba(56, 189, 248, 0.14), rgba(124, 58, 237, 0.08) 52%, transparent 78%),
+        /* 2 fixed ambient light orbs: blue top-left, violet bottom-right */
+        radial-gradient(circle 280px at 8% 12%, rgba(37, 99, 235, 0.24), transparent 72%),
+        radial-gradient(circle 320px at 92% 88%, rgba(124, 58, 237, 0.22), transparent 72%),
+        #050514 !important;
+      background-attachment: fixed !important;
       color: #F8FAFC !important;
     }
-    /* Subtle twinkling blue/violet stars (no extra HTML/JS) */
+    /* 25 small crisp stars (opacity-only, never moving, zero lag) */
     #bot-detail-page.drx-theme-standard::before {
       content: "";
       position: fixed;
@@ -3271,32 +3281,37 @@
       pointer-events: none;
       z-index: 0;
       background-image:
-        radial-gradient(1.5px 1.5px at 8% 14%, #BAE6FD 60%, transparent),
-        radial-gradient(1.3px 1.3px at 22% 62%, #C4B5FD 60%, transparent),
-        radial-gradient(1.8px 1.8px at 36% 12%, #FFFFFF 60%, transparent),
-        radial-gradient(1.4px 1.4px at 54% 28%, #93C5FD 60%, transparent),
-        radial-gradient(1.6px 1.6px at 68% 9%, #DDD6FE 60%, transparent),
-        radial-gradient(1.3px 1.3px at 82% 42%, #BAE6FD 60%, transparent),
-        radial-gradient(1.6px 1.6px at 91% 18%, #C4B5FD 60%, transparent),
-        radial-gradient(1.3px 1.3px at 14% 84%, #93C5FD 60%, transparent),
-        radial-gradient(1.5px 1.5px at 44% 78%, #A78BFA 60%, transparent),
-        radial-gradient(1.8px 1.8px at 76% 86%, #BAE6FD 60%, transparent),
-        radial-gradient(1.2px 1.2px at 94% 68%, #FFFFFF 60%, transparent);
+        radial-gradient(1.3px 1.3px at 5% 8%, #E0F2FE 60%, transparent),
+        radial-gradient(1.2px 1.2px at 12% 24%, #C4B5FD 60%, transparent),
+        radial-gradient(1.6px 1.6px at 19% 6%, #FFFFFF 60%, transparent),
+        radial-gradient(1.2px 1.2px at 26% 42%, #93C5FD 60%, transparent),
+        radial-gradient(1.4px 1.4px at 31% 18%, #DDD6FE 60%, transparent),
+        radial-gradient(1.1px 1.1px at 37% 66%, #BAE6FD 60%, transparent),
+        radial-gradient(1.5px 1.5px at 42% 11%, #FFFFFF 60%, transparent),
+        radial-gradient(1.2px 1.2px at 48% 34%, #A5B4FC 60%, transparent),
+        radial-gradient(1.3px 1.3px at 53% 82%, #93C5FD 60%, transparent),
+        radial-gradient(1.5px 1.5px at 59% 19%, #C4B5FD 60%, transparent),
+        radial-gradient(1.2px 1.2px at 64% 52%, #BAE6FD 60%, transparent),
+        radial-gradient(1.6px 1.6px at 69% 9%, #FFFFFF 60%, transparent),
+        radial-gradient(1.2px 1.2px at 74% 72%, #A78BFA 60%, transparent),
+        radial-gradient(1.4px 1.4px at 79% 28%, #93C5FD 60%, transparent),
+        radial-gradient(1.2px 1.2px at 84% 46%, #DDD6FE 60%, transparent),
+        radial-gradient(1.5px 1.5px at 89% 14%, #BAE6FD 60%, transparent),
+        radial-gradient(1.3px 1.3px at 94% 38%, #FFFFFF 60%, transparent),
+        radial-gradient(1.2px 1.2px at 96% 78%, #C4B5FD 60%, transparent),
+        radial-gradient(1.3px 1.3px at 8% 68%, #A5B4FC 60%, transparent),
+        radial-gradient(1.5px 1.5px at 15% 88%, #BAE6FD 60%, transparent),
+        radial-gradient(1.2px 1.2px at 29% 79%, #C4B5FD 60%, transparent),
+        radial-gradient(1.4px 1.4px at 45% 91%, #93C5FD 60%, transparent),
+        radial-gradient(1.2px 1.2px at 62% 88%, #DDD6FE 60%, transparent),
+        radial-gradient(1.3px 1.3px at 81% 92%, #BAE6FD 60%, transparent),
+        radial-gradient(1.1px 1.1px at 91% 62%, #93C5FD 60%, transparent);
       animation: drxStdStarTwinkle 5.5s ease-in-out infinite;
     }
-    /* Soft glowing crescent moon halo in upper corner (pure CSS) */
+    /* Static soft top nebula overlay — never moves */
     #bot-detail-page.drx-theme-standard::after {
-      content: "";
-      position: fixed;
-      top: 26px;
-      right: 28px;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.32;
-      box-shadow: -14px 6px 0 0 #BAE6FD, -18px 8px 28px 0 rgba(96, 165, 250, 0.55);
+      content: none !important;
+      display: none !important;
     }
     #bot-detail-page.drx-theme-standard .drx-std-only {
       display: inline-flex;
@@ -3651,132 +3666,211 @@
     }
 
     /* =====================================================================
-       20 MOBILE-FRIENDLY ANIMATIONS & GLASSMORPHISM (Style 8 ONLY — No Gold)
+       60FPS GPU ANIMATIONS + CONIC-GRADIENT CARD BORDERS + DARLENS BADGE
+       Only transform & opacity animated — zero backdrop-filter / heavy shadows
        ===================================================================== */
-    @keyframes drxStdBgShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    @keyframes drxStdNebulaMove {
-      0%, 100% { transform: translate3d(-4%, -2%, 0) scale(1); }
-      50% { transform: translate3d(5%, 4%, 0) scale(1.08); }
-    }
-    @keyframes drxStdAvatarPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.22), 0 0 18px rgba(59, 130, 246, 0.38);
-      }
-      50% {
-        box-shadow: 0 0 0 7px rgba(56, 189, 248, 0.26), 0 0 28px rgba(124, 58, 237, 0.56);
-      }
+    @keyframes drxBorderSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
     }
     @keyframes drxStdTitleShimmer {
       0% { background-position: -200% center; }
       100% { background-position: 200% center; }
     }
-    @keyframes drxStdCardLift {
-      0% { opacity: 0; transform: translate3d(0, 16px, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    @keyframes drxStdGenBtnPulse {
-      0%, 100% { box-shadow: 0 0 16px rgba(59, 130, 246, 0.38), 0 4px 14px rgba(124, 58, 237, 0.28); }
-      50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.62), 0 6px 20px rgba(124, 58, 237, 0.5); }
-    }
-    @keyframes drxStdCodeGlow {
-      0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.26), inset 0 0 10px rgba(59, 130, 246, 0.12); }
-      50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.56), inset 0 0 16px rgba(124, 58, 237, 0.22); }
-    }
     @keyframes drxStdSpin {
       to { transform: rotate(360deg); }
     }
     @keyframes drxStdTimerWarnBlink {
-      0%, 100% { opacity: 1; color: #F87171; }
-      50% { opacity: 0.45; color: #FCA5A5; }
-    }
-    @keyframes drxStdOnlinePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.58), 0 0 8px rgba(52, 211, 153, 0.6); }
-      50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0), 0 0 12px rgba(52, 211, 153, 0.85); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.38; }
     }
     @keyframes drxStdChipBounce {
-      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.92); }
-      65% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.04); }
+      0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.95); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     @keyframes drxConfettiFall {
       0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
       100% { opacity: 0; transform: translate3d(var(--cx, 0px), var(--cy, 90px), 0) rotate(var(--cr, 220deg)) scale(0.5); }
     }
+    @keyframes drxDevSparklePass {
+      0%, 72%, 100% { opacity: 0; transform: translate3d(-10px, 2px, 0) scale(0.6); }
+      82% { opacity: 1; transform: translate3d(2px, -4px, 0) scale(1.15); }
+      92% { opacity: 0.85; transform: translate3d(14px, -2px, 0) scale(0.9); }
+    }
+    @keyframes drxDevBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14) translateY(-2px); }
+      65% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    @keyframes drxDevPop {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate3d(var(--dx, 0px), var(--dy, -38px), 0) scale(1.15); }
+    }
 
-    /* #2 Drifting Nebula Layer (Standard ONLY) */
+    /* Disable moving nebula element for max 60fps smoothness */
     .drx-std-nebula {
-      display: none;
+      display: none !important;
     }
-    #bot-detail-page.drx-theme-standard .drx-std-nebula {
-      display: block;
-      position: fixed;
-      inset: -12%;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(circle at 22% 28%, rgba(56, 189, 248, 0.16), transparent 40%),
-        radial-gradient(circle at 78% 62%, rgba(124, 58, 237, 0.18), transparent 42%),
-        radial-gradient(circle at 48% 12%, rgba(59, 130, 246, 0.13), transparent 36%);
-      animation: drxStdNebulaMove 18s ease-in-out infinite;
-    }
-    /* #3 Animated Background Gradient */
-    #bot-detail-page.drx-theme-standard {
-      background-size: 165% 165% !important;
-      animation: drxStdBgShift 16s ease-in-out infinite;
-    }
-    /* Glassmorphism Cards */
+
+    /* Remove heavy backdrop-filter & animated box-shadow on cards */
     #bot-detail-page.drx-theme-standard .drx-detail-hero,
     #bot-detail-page.drx-theme-standard .drx-info-box,
     #bot-detail-page.drx-theme-standard .drx-section-box,
     #bot-detail-page.drx-theme-standard #bdp-pairing-section {
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
-    /* #4 Parallax Cover Photo */
+    #bot-detail-page.drx-theme-standard .drx-detail-hero {
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42) !important;
+    }
     #bot-detail-page.drx-theme-standard .drx-detail-cover-img {
+      max-width: 100%;
       will-change: transform;
-      transition: transform 0.08s linear;
     }
-    /* #5 Avatar Pulsing Blue Glow */
+
+    /* IntersectionObserver reveal (GPU opacity + transform only) */
+    #bot-detail-page.drx-theme-standard .drx-min-stagger {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stagger.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Thin 1.5px rotating conic-gradient borders (Bleu -> Violet -> Cyan -> Bleu) */
+    #bot-detail-page.drx-theme-standard #bdp-about-card,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section,
+    #bot-detail-page.drx-theme-standard .drx-cmds-card {
+      position: relative;
+      overflow: hidden;
+      border: 0 !important;
+      background-clip: padding-box !important;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45) !important;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease !important;
+    }
+    #bot-detail-page.drx-theme-standard #bdp-about-card::before,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section::before,
+    #bot-detail-page.drx-theme-standard .drx-cmds-card::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 260%;
+      aspect-ratio: 1 / 1;
+      background: conic-gradient(from 0deg, #3B82F6, #8B5CF6, #06B6D4, #3B82F6);
+      opacity: 0.58;
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform;
+      animation: drxBorderSpin 6s linear infinite;
+      transition: opacity 0.2s ease;
+    }
+    /* Inner dark plate masking center so only crisp 1.5px border shows */
+    #bot-detail-page.drx-theme-standard #bdp-about-card::after,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section::after,
+    #bot-detail-page.drx-theme-standard .drx-cmds-card::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 16.5px;
+      background: linear-gradient(155deg, rgba(14, 20, 52, 0.96), rgba(9, 12, 34, 0.98));
+      z-index: 0;
+      pointer-events: none;
+    }
+    #bot-detail-page.drx-theme-standard #bdp-about-card > *,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section > *,
+    #bot-detail-page.drx-theme-standard .drx-cmds-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    /* Connecter ce bot border is livelier than secondary cards */
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section::before {
+      opacity: 0.96;
+      background: conic-gradient(from 0deg, #06B6D4, #3B82F6, #8B5CF6, #38BDF8, #06B6D4);
+    }
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section::after {
+      background: linear-gradient(155deg, rgba(14, 22, 62, 0.96), rgba(18, 12, 48, 0.98));
+    }
+    /* Subtle hover/lift on cards */
+    #bot-detail-page.drx-theme-standard #bdp-about-card:hover,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section:hover,
+    #bot-detail-page.drx-theme-standard .drx-cmds-card:hover,
+    #bot-detail-page.drx-theme-standard .drx-info-box:hover {
+      transform: translate3d(0, -3px, 0) !important;
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.22) !important;
+    }
+    #bot-detail-page.drx-theme-standard #bdp-about-card:hover::before,
+    #bot-detail-page.drx-theme-standard #bdp-pairing-section:hover::before,
+    #bot-detail-page.drx-theme-standard .drx-cmds-card:hover::before {
+      opacity: 1;
+    }
+
+    /* 3 Stat Cards — Each with its own crisp 1.5px accent border (Bleu, Violet, Cyan) */
+    #bot-detail-page.drx-theme-standard .drx-info-box {
+      background: rgba(12, 18, 48, 0.92) !important;
+      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.36) !important;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid .drx-info-box:nth-child(1) {
+      border: 1.5px solid rgba(59, 130, 246, 0.78) !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid .drx-info-box:nth-child(2) {
+      border: 1.5px solid rgba(139, 92, 246, 0.78) !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid .drx-info-box:nth-child(3) {
+      border: 1.5px solid rgba(6, 182, 212, 0.78) !important;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid .drx-info-box:nth-child(1) .drx-stat-icon {
+      color: #60A5FA;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid .drx-info-box:nth-child(2) .drx-stat-icon {
+      color: #A78BFA;
+    }
+    #bot-detail-page.drx-theme-standard .drx-min-stats-grid .drx-info-box:nth-child(3) .drx-stat-icon {
+      color: #22D3EE;
+    }
+
+    /* Static clean glow on Avatar (no laggy box-shadow animation) */
     #bot-detail-page.drx-theme-standard .drx-detail-avatar {
-      animation: drxMinAvatarZoom 0.42s ease both, drxStdAvatarPulse 3.2s ease-in-out 0.42s infinite !important;
+      animation: drxMinAvatarZoom 0.36s ease both !important;
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.22), 0 0 18px rgba(59, 130, 246, 0.34) !important;
     }
-    /* #6 Bot Title Shimmer */
+
+    /* Bot Title gentle shimmer (GPU background-position clip) */
     #bot-detail-page.drx-theme-standard .drx-detail-name {
       background: linear-gradient(100deg, #FFFFFF 0%, #FFFFFF 36%, #93C5FD 50%, #C4B5FD 58%, #FFFFFF 72%, #FFFFFF 100%);
       background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent !important;
-      animation: drxStdTitleShimmer 4.8s linear infinite;
+      animation: drxStdTitleShimmer 5.2s linear infinite;
     }
-    /* #8 Staggered Card Lift */
-    #bot-detail-page.drx-theme-standard.open .drx-min-stagger {
-      animation: drxStdCardLift 0.46s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-    }
-    #bot-detail-page.drx-theme-standard.open .drx-min-stagger:nth-of-type(1) { animation-delay: 0.04s !important; }
-    #bot-detail-page.drx-theme-standard.open .drx-min-stagger:nth-of-type(2) { animation-delay: 0.12s !important; }
-    #bot-detail-page.drx-theme-standard.open .drx-main-grid .drx-min-stagger:nth-child(1) { animation-delay: 0.18s !important; }
-    #bot-detail-page.drx-theme-standard.open .drx-main-grid .drx-min-stagger:nth-child(2) { animation-delay: 0.25s !important; }
-    #bot-detail-page.drx-theme-standard.open .drx-cmds-card { animation-delay: 0.31s !important; }
-    /* #9 Generate Button Blue Glow Pulse */
+
+    /* Generate button — crisp static glow + hover scale (no animated box-shadow) */
     #bot-detail-page.drx-theme-standard #bdp-gen-btn {
-      animation: drxStdGenBtnPulse 2.8s ease-in-out infinite;
       border-radius: 13px !important;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       letter-spacing: 0.02em;
+      box-shadow: 0 4px 18px rgba(79, 70, 229, 0.38) !important;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    #bot-detail-page.drx-theme-standard #bdp-gen-btn:hover {
+      transform: translate3d(0, -1px, 0);
+    }
+    #bot-detail-page.drx-theme-standard #bdp-gen-btn:active {
+      transform: scale(0.97);
     }
     #bot-detail-page.drx-theme-standard #bdp-gen-btn:disabled {
-      animation: none;
       opacity: 0.88;
     }
-    /* #10 Spinner inside button */
+
+    /* Spinner inside button */
     .drx-spinner {
       width: 15px;
       height: 15px;
@@ -3787,6 +3881,7 @@
       animation: drxStdSpin 0.65s linear infinite;
       flex-shrink: 0;
     }
+
     /* BUG 1: Readonly code field + placeholder + hint */
     .drx-detail-code-input[readonly] {
       cursor: default;
@@ -3809,13 +3904,14 @@
     .drx-detail-code-box.has-code .drx-code-hint {
       display: none;
     }
-    /* #12 Blue Glow on Code Box when code is present */
+    /* Crisp static blue glow when code is present (zero shadow thrash) */
     #bot-detail-page.drx-theme-standard .drx-detail-code-box.has-code {
       border-color: #38BDF8 !important;
       border-style: solid !important;
-      animation: drxStdCodeGlow 2.4s ease-in-out infinite;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
     }
-    /* #13 Copy button copied state */
+
+    /* Copy button copied state */
     .drx-code-copy-btn.copied {
       padding: 0 10px !important;
       width: auto !important;
@@ -3826,7 +3922,8 @@
       border-color: rgba(52, 211, 153, 0.65) !important;
       color: #6EE7B7 !important;
     }
-    /* BUG 2 + #14 Timer wrapper & shrinking progress bar */
+
+    /* BUG 2 + GPU scaleX Timer progress bar */
     .drx-timer-wrap {
       margin-top: 10px;
       text-align: center;
@@ -3852,10 +3949,12 @@
       width: 100%;
       height: 100%;
       border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(1);
       background: linear-gradient(90deg, #38BDF8, #818CF8, #7C3AED);
-      transition: width 0.9s linear, background 0.3s ease;
+      transition: transform 0.9s linear;
+      will-change: transform;
     }
-    /* #15 Red blinking timer warning (< 30s) */
     .drx-timer-wrap.timer-warning .drx-code-expire-note {
       animation: drxStdTimerWarnBlink 0.9s ease-in-out infinite;
       color: #F87171 !important;
@@ -3864,31 +3963,89 @@
     .drx-timer-wrap.timer-warning .drx-timer-bar {
       background: linear-gradient(90deg, #EF4444, #F87171) !important;
     }
-    /* #16 Pulsing Green Online Dot */
-    #bot-detail-page.drx-theme-standard .drx-status-dot.online {
-      animation: drxStdOnlinePulse 1.8s ease-in-out infinite !important;
-    }
-    /* #17 Phone input blue border glow on focus */
+
+    /* Phone input focus glow */
     #bot-detail-page.drx-theme-standard #bdp-phone:focus {
       border-color: #38BDF8 !important;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 0 18px rgba(59, 130, 246, 0.35) !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28) !important;
     }
-    /* #18 Chip gentle bounce on page open */
+
+    /* Chip gentle entrance */
     #bot-detail-page.drx-theme-standard.open .drx-chip {
-      animation: drxStdChipBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: drxStdChipBounce 0.36s ease both;
     }
-    #bot-detail-page.drx-theme-standard.open .drx-chip:nth-child(2) { animation-delay: 0.08s; }
-    #bot-detail-page.drx-theme-standard.open .drx-chip:nth-child(3) { animation-delay: 0.14s; }
-    #bot-detail-page.drx-theme-standard.open .drx-chip:nth-child(4) { animation-delay: 0.2s; }
-    /* #19 Share / Favori hover & tap scale */
+
+    /* Share / Favori hover scale (GPU transform) */
     #bot-detail-page.drx-theme-standard .drx-action-pill-btn {
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
     #bot-detail-page.drx-theme-standard .drx-action-pill-btn:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 16px rgba(96, 165, 250, 0.32);
+      transform: scale(1.05);
     }
-    /* #20 Blue-Violet confetti particles */
+
+    /* DARLENS Official Developer Name + Badge (ALL bots) */
+    .drx-dev-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .drx-dev-btn {
+      position: relative;
+      background: linear-gradient(90deg, #38BDF8, #818CF8, #22D3EE, #38BDF8);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      border: none;
+      padding: 2px 3px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.38));
+      animation: drxStdTitleShimmer 4.5s linear infinite;
+      will-change: transform;
+    }
+    .drx-dev-btn::after {
+      content: "✨";
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      font-size: 11px;
+      color: #BAE6FD;
+      -webkit-text-fill-color: #BAE6FD;
+      pointer-events: none;
+      animation: drxDevSparklePass 3s ease-in-out infinite;
+    }
+    .drx-dev-btn.drx-dev-bounce {
+      animation: drxStdTitleShimmer 4.5s linear infinite, drxDevBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drx-dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #BAE6FD;
+      white-space: nowrap;
+    }
+    .drx-dev-pop {
+      position: fixed;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 10060;
+      animation: drxDevPop 0.85s ease-out forwards;
+    }
+
+    /* Blue-Violet confetti particles */
     .drx-confetti {
       position: fixed;
       width: 7px;
@@ -3896,9 +4053,9 @@
       border-radius: 2px;
       pointer-events: none;
       z-index: 10050;
-      animation: drxConfettiFall 1s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+      animation: drxConfettiFall 0.95s ease-out forwards;
     }
-    /* Crisp spacing polish */
+
     #bot-detail-page.drx-theme-standard .drx-about-text,
     #bot-detail-page.drx-theme-standard .drx-pairing-sub {
       line-height: 1.62;
@@ -3906,20 +4063,25 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #bot-detail-page.drx-theme-standard,
       #bot-detail-page.drx-theme-standard::before,
-      #bot-detail-page.drx-theme-standard .drx-std-nebula,
+      #bot-detail-page.drx-theme-standard #bdp-about-card::before,
+      #bot-detail-page.drx-theme-standard #bdp-pairing-section::before,
+      #bot-detail-page.drx-theme-standard .drx-cmds-card::before,
       #bot-detail-page.drx-theme-standard .drx-detail-avatar,
       #bot-detail-page.drx-theme-standard .drx-detail-name,
-      #bot-detail-page.drx-theme-standard #bdp-gen-btn,
-      #bot-detail-page.drx-theme-standard .drx-detail-code-box.has-code,
-      #bot-detail-page.drx-theme-standard .drx-status-dot.online,
+      .drx-dev-btn,
+      .drx-dev-btn::after,
       #bot-detail-page.drx-theme-standard.open .drx-chip,
-      #bot-detail-page.drx-theme-standard.open .drx-min-stagger,
       .drx-timer-wrap.timer-warning .drx-code-expire-note {
         animation: none !important;
       }
-      #bot-detail-page.drx-theme-standard .drx-detail-name {
+      #bot-detail-page.drx-theme-standard .drx-min-stagger {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      #bot-detail-page.drx-theme-standard .drx-detail-name,
+      .drx-dev-btn {
         color: #FFFFFF !important;
         -webkit-text-fill-color: #FFFFFF !important;
       }
@@ -4744,7 +4906,7 @@
       <!-- Hero Card with Real Bot Cover Photo -->
       <div class="drx-detail-hero drx-min-stagger">
         <div class="drx-detail-cover-wrap">
-          <img class="drx-detail-cover-img" id="bdp-cover" src="bot-aetherion.jpg" alt="" />
+          <img class="drx-detail-cover-img" id="bdp-cover" src="bot-aetherion.jpg" loading="lazy" decoding="async" alt="" />
           <div class="drx-cover-overlay-ui">
             <div class="drx-cover-top-row">
               <span class="drx-cover-tag-pill" id="bdp-cover-tag">● BOT WHATSAPP • MULTI-DEVICE</span>
@@ -4859,7 +5021,10 @@
             </div>
             <div class="drx-info-kv-row">
               <span class="drx-info-kv-lbl" id="bdp-owner-label">Développeur</span>
-              <span class="drx-info-kv-val" id="bdp-owner-val">SHIKAMARU</span>
+              <span class="drx-dev-wrap">
+                <button type="button" class="drx-dev-btn" id="bdp-owner-val" aria-label="DARLENS Devlopè Ofisyèl">DARLENS</button>
+                <span class="drx-dev-badge">✅ Devlopè Ofisyèl</span>
+              </span>
             </div>
             <div class="drx-info-kv-row drx-royal-only">
               <span class="drx-info-kv-lbl">Langue</span>
@@ -6106,7 +6271,7 @@
         aetherion: {
           premium: false,
           version: "V1.0",
-          developer: "SHIKAMARU",
+          developer: "DARLENS",
           lang: "Français",
           groups: 17,
           cmdsCount: "300",
@@ -6119,7 +6284,7 @@
         aurelion: {
           premium: false,
           version: "V1.0",
-          developer: "SHIKAMARU",
+          developer: "DARLENS",
           lang: "Français",
           groups: 0,
           cmdsCount: "100",
@@ -6132,7 +6297,7 @@
         nexus: {
           premium: false,
           version: "V1.0 Ultimate",
-          developer: "SHIKAMARU",
+          developer: "DARLENS",
           lang: "Français",
           groups: 0,
           cmdsCount: "449",
@@ -6145,7 +6310,7 @@
         kryptix: {
           premium: false,
           version: "V1.0 MD",
-          developer: "SHIKAMARU",
+          developer: "DARLENS",
           lang: "Français",
           groups: 0,
           cmdsCount: "500",
@@ -6158,7 +6323,7 @@
         darlensv8: {
           premium: true,
           version: "V8 Premium",
-          developer: "SHIKAMARU",
+          developer: "DARLENS",
           lang: "Français",
           groups: 0,
           cmdsCount: "300+",
@@ -6256,7 +6421,7 @@
           bdpTimerWrap.style.display = "none";
           bdpTimerWrap.classList.remove("timer-warning", "expired");
           if (bdpExpireNote) bdpExpireNote.textContent = "";
-          if (bdpTimerBar) bdpTimerBar.style.width = "100%";
+          if (bdpTimerBar) bdpTimerBar.style.transform = "scaleX(1)";
         }
       }
       function syncCodeBoxState(hasCode) {
@@ -6285,7 +6450,7 @@
             bdpTimerWrap.classList.remove("timer-warning");
             bdpTimerWrap.classList.add("expired");
             bdpExpireNote.textContent = "Kòd la ekspire, mande yon lòt";
-            if (bdpTimerBar) bdpTimerBar.style.width = "0%";
+            if (bdpTimerBar) bdpTimerBar.style.transform = "scaleX(0)";
           }
           return;
         }
@@ -6295,7 +6460,8 @@
           bdpTimerWrap.classList.toggle("timer-warning", remaining < 30);
           bdpExpireNote.textContent = `Kòd la ekspire nan ${formatTimerMMSS(remaining)}`;
           if (bdpTimerBar) {
-            bdpTimerBar.style.width = `${Math.max(0, Math.min(100, (remaining / PAIRING_TTL_SEC) * 100))}%`;
+            const ratio = Math.max(0, Math.min(1, remaining / PAIRING_TTL_SEC));
+            bdpTimerBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
           }
         }
       }
@@ -6514,13 +6680,13 @@
         const img = card.querySelector(".avatar-ring img");
         const nameEl = card.querySelector(".bot-name");
         const descEl = card.querySelector(".bot-desc");
-        const meta = BOT_META[activeBotId] || { premium: false, version: "V1.0", developer: "SHIKAMARU", lang: "Français", groups: 0, cmdsCount: "0", catsCount: 0, cmds: ".menu, .ai", categories: [], about: "" };
+        const meta = BOT_META[activeBotId] || { premium: false, version: "V1.0", developer: "DARLENS", lang: "Français", groups: 0, cmdsCount: "0", catsCount: 0, cmds: ".menu, .ai", categories: [], about: "" };
         const isPremium = Boolean(meta.premium);
         const saved = botCodes[activeBotId] || {};
         const onlineCount = lastOnlineCounts[activeBotId] || 0;
 
         // Automatic per-bot theme switch:
-        // Non-premium bots -> Style Senp 2 (Soft Gri / Klè)
+        // Non-premium bots -> Style 8 (Galaxy Violet Bleu)
         // Premium bots     -> Style 9 (Royal Galaxy)
         detailPage.classList.toggle("drx-theme-royal", isPremium);
         detailPage.classList.toggle("drx-theme-standard", !isPremium);
@@ -6546,12 +6712,12 @@
         if (bdpAboutHeading) bdpAboutHeading.textContent = isPremium ? "Informations" : "À propos";
         if (bdpAboutText) bdpAboutText.textContent = meta.about || (descEl ? descEl.textContent.trim() : "");
         if (bdpOwnerLabel) bdpOwnerLabel.textContent = isPremium ? "Propriétaire" : "Développeur";
-        if (bdpOwnerVal) bdpOwnerVal.textContent = meta.developer || "SHIKAMARU";
+        if (bdpOwnerVal) bdpOwnerVal.textContent = meta.developer || "DARLENS";
         if (bdpLangVal) bdpLangVal.textContent = meta.lang || "Français";
         if (bdpFooterCopy) {
           bdpFooterCopy.textContent = isPremium
-            ? `© Royal Galaxy — ${displayName} 👑`
-            : `${displayName} © 2025 — Simple. Rapide. Élégant.`;
+            ? `© Royal Galaxy — ${displayName} by DARLENS 👑`
+            : `${displayName} © 2025 — Développé par DARLENS`;
         }
 
         renderChips(bdpChips, meta);
@@ -6602,17 +6768,60 @@
           try { history.pushState({ botId: activeBotId }, "", `#bot-${activeBotId}`); } catch (_) {}
         }
         if (isPremium && typeof triggerPageSweep === "function") triggerPageSweep();
+        // IntersectionObserver: animate only visible cards smoothly on 60fps
+        const staggerCards = detailPage.querySelectorAll(".drx-min-stagger");
+        if ("IntersectionObserver" in window && !reducedMotion) {
+          const io = new IntersectionObserver((entries, obs) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add("is-visible");
+                obs.unobserve(en.target);
+              }
+            });
+          }, { root: detailPage, threshold: 0.06 });
+          staggerCards.forEach((el) => {
+            el.classList.remove("is-visible");
+            io.observe(el);
+          });
+        } else {
+          staggerCards.forEach((el) => el.classList.add("is-visible"));
+        }
       }
 
-      // #4 Smooth cover photo scroll parallax
+      // Click bounce + tiny sparkle/heart pop on DARLENS official developer name
+      if (bdpOwnerVal) {
+        bdpOwnerVal.addEventListener("click", () => {
+          bdpOwnerVal.classList.remove("drx-dev-bounce");
+          void bdpOwnerVal.offsetWidth;
+          bdpOwnerVal.classList.add("drx-dev-bounce");
+          if (reducedMotion) return;
+          const r = bdpOwnerVal.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const icons = ["✨", "💙", "💜", "✨", "💙", "⚡"];
+          icons.forEach((ic, idx) => {
+            const sp = document.createElement("span");
+            sp.className = "drx-dev-pop";
+            sp.textContent = ic;
+            sp.style.left = `${cx + (Math.random() - 0.5) * 44}px`;
+            sp.style.top = `${cy - 6}px`;
+            sp.style.setProperty("--dx", `${(idx - 2.5) * 16}px`);
+            sp.style.setProperty("--dy", `${-28 - Math.random() * 26}px`);
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 880);
+          });
+        });
+      }
+
+      // #4 Smooth cover photo scroll parallax (GPU transform only)
       if (detailPage && bdpCover) {
         let parallaxTick = false;
         detailPage.addEventListener("scroll", () => {
           if (reducedMotion || parallaxTick) return;
           parallaxTick = true;
           requestAnimationFrame(() => {
-            const offset = Math.min(44, Math.max(0, detailPage.scrollTop * 0.24));
-            bdpCover.style.transform = `translate3d(0, ${offset}px, 0) scale(1.04)`;
+            const offset = Math.min(40, Math.max(0, detailPage.scrollTop * 0.22));
+            bdpCover.style.transform = `translate3d(0, ${offset}px, 0) scale(1.03)`;
             parallaxTick = false;
           });
         }, { passive: true });
