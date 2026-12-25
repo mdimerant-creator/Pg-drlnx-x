@@ -4530,39 +4530,51 @@
     }
 
     /* ============================================================
-       ACCESS CODE GATE (before main bot list)
+       PREMIUM-ONLY ACCESS MODAL (DARLENS-BOT-V8 & DARKLORD ONLY)
        ============================================================ */
-    body.drx-gate-locked {
-      overflow: hidden !important;
-    }
-    body.drx-gate-locked .container,
-    body.drx-gate-locked main,
-    body.drx-gate-locked .app-shell,
-    body.drx-gate-locked #drx-top-header,
-    body.drx-gate-locked #bots-grid,
-    body.drx-gate-locked #pairing-console,
-    body.drx-gate-locked #drx-summary-bar,
-    body.drx-gate-locked #drx-filter-bar {
-      visibility: hidden !important;
-      pointer-events: none !important;
-    }
-    #drx-access-gate {
+    #drx-prem-modal {
       position: fixed;
       inset: 0;
       z-index: 99990;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 22% 18%, rgba(212, 175, 55, 0.16), transparent 44%),
-        radial-gradient(circle at 80% 82%, rgba(168, 85, 247, 0.18), transparent 48%),
-        linear-gradient(155deg, #06040D 0%, #0F091A 52%, #07040B 100%);
-      transition: opacity 0.25s ease;
+        radial-gradient(circle at 22% 18%, rgba(212, 175, 55, 0.14), transparent 44%),
+        radial-gradient(circle at 80% 82%, rgba(220, 38, 38, 0.14), transparent 48%),
+        rgba(5, 4, 12, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
-    #drx-access-gate.is-unlocked {
-      opacity: 0;
-      pointer-events: none;
+    #drx-prem-modal.is-open {
+      display: flex;
+    }
+    #drx-prem-modal.is-darklord .drx-gate-card {
+      border-color: rgba(220, 38, 38, 0.82);
+      box-shadow: 0 0 42px rgba(220, 38, 38, 0.34), 0 22px 54px rgba(0, 0, 0, 0.8);
+    }
+    .drx-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F8FAFC;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+    .drx-modal-close:active {
+      transform: scale(0.94);
     }
     .drx-gate-card {
       width: 100%;
@@ -4911,30 +4923,31 @@
     }
   </style>
 </head>
-<body class="drx-gate-locked">
-  <!-- Access Code Gate (Shown before the main bot list) -->
-  <div id="drx-access-gate" role="dialog" aria-modal="true" aria-labelledby="drx-gate-title">
+<body>
+  <!-- Premium-Only Access Modal (Shown ONLY when clicking DARLENS-BOT-V8 or DARKLORD while locked) -->
+  <div id="drx-prem-modal" role="dialog" aria-modal="true" aria-labelledby="drx-prem-modal-title" aria-hidden="true">
     <div class="drx-gate-card">
-      <div class="drx-gate-crown" aria-hidden="true">👑</div>
-      <div class="drx-gate-brand">DRLNX PAIRING</div>
-      <h1 class="drx-gate-title" id="drx-gate-title">Antre Kòd Aksè ou</h1>
-      <p class="drx-gate-sub">Mete kle aksè ou a pou ouvri lis bot WhatsApp yo.</p>
+      <button type="button" id="drx-prem-close" class="drx-modal-close" aria-label="Fèmen">&times;</button>
+      <div class="drx-gate-crown" id="drx-prem-modal-icon" aria-hidden="true">👑</div>
+      <div class="drx-gate-brand" id="drx-prem-modal-brand">DRLNX PREMIUM</div>
+      <h2 class="drx-gate-title" id="drx-prem-modal-title">Antre Kòd Premium ou</h2>
+      <p class="drx-gate-sub" id="drx-prem-modal-sub">Mete kòd Premium ou a pou konekte bot sa a.</p>
       <input
         type="password"
-        id="drx-gate-input"
+        id="drx-prem-input"
         class="drx-gate-input"
-        placeholder="Kòd aksè..."
+        placeholder="Kòd Premium..."
         autocomplete="off"
-        aria-label="Antre Kòd Aksè ou"
+        aria-label="Antre Kòd Premium ou"
       />
-      <button type="button" id="drx-gate-submit" class="drx-gate-submit">Antre</button>
-      <div id="drx-gate-error" class="drx-gate-error" aria-live="polite"></div>
+      <button type="button" id="drx-prem-submit" class="drx-gate-submit">Antre</button>
+      <div id="drx-prem-error" class="drx-gate-error" aria-live="polite"></div>
       <a
-        href="https://wa.me/18092508472?text=Bonjou%20Darlens%2C%20mwen%20ta%20renmen%20mande%20yon%20k%C3%B2d%20aks%C3%A8%20pou%20DRLNX%20PAIRING."
+        href="https://wa.me/18092508472?text=Bonjou%20Darlens%2C%20mwen%20ta%20renmen%20mande%20yon%20k%C3%B2d%20Premium%20pou%20DRLNX%20PAIRING."
         target="_blank"
         rel="noopener noreferrer"
         class="drx-gate-wa-btn"
-        id="drx-gate-wa-btn"
+        id="drx-prem-wa-btn"
       >
         <span>💬 Mande yon kòd (WhatsApp Owner)</span>
       </a>
@@ -5019,8 +5032,160 @@
 
     <h2 class="section-heading" data-i18n="sectionTitle">Chwazi Bot Ou</h2>
     <section class="bots-grid" id="bots-grid">
-      <!-- 1. DARLENS-BOT-V8 - PREMIUM (Pure Royal Gold Luxury, VIP) -->
-      <article class="bot-card theme-darlensv8 selected" data-bot-id="darlensv8" data-bot-name="DARLENS-BOT-V8" data-premium-locked="true">
+      <!-- 1. AETHERION -->
+      <article class="bot-card theme-aetherion selected" data-bot-id="aetherion" data-bot-name="AETHERION">
+        <div>
+          <div class="card-top">
+            <span class="node-tag primary"><span class="node-dot"></span>17 GWOUP • 300 CMD<span class="conn-dot" title="Konekte"></span></span>
+            <span class="december-badge">DÉCEMBRE ❄️</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="bot-aetherion.jpg?v=20261224" alt="AETHERION avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">AETHERION</h3>
+              <div class="online-count" id="count-aetherion">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descAetherion">17 gwoup, 300 commands : anime, dl, ia, jeux, groupe, outils, infos, musique, économie</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-action-zone">
+          <div class="card-controls">
+            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou AETHERION" />
+            <div class="card-inline-msg" aria-live="polite"></div>
+            <div class="card-btn-row">
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
+            </div>
+          </div>
+          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
+            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
+            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="glass-shards"></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. AURELION -->
+      <article class="bot-card theme-aurelion" data-bot-id="aurelion" data-bot-name="AURELION">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>100 CMD • FF<span class="conn-dot" title="Konekte"></span></span>
+            <span class="december-badge">DÉCEMBRE ❄️</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="bot-aurelion.jpg?v=20261224" alt="AURELION avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">AURELION</h3>
+              <div class="online-count" id="count-aurelion">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descAurelion">10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-action-zone">
+          <div class="card-controls">
+            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou AURELION" />
+            <div class="card-inline-msg" aria-live="polite"></div>
+            <div class="card-btn-row">
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
+            </div>
+          </div>
+          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
+            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
+            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="glass-shards"></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. NEXUS-X-ULTIMATE -->
+      <article class="bot-card theme-nexus" data-bot-id="nexus" data-bot-name="NEXUS-X-ULTIMATE">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>NEXUS • NEON<span class="conn-dot" title="Konekte"></span></span>
+            <span class="december-badge">DÉCEMBRE ❄️</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="assets/nexus.jpg?v=20261224" alt="NEXUS-X-ULTIMATE avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">NEXUS-X-ULTIMATE</h3>
+              <div class="online-count" id="count-nexus">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descNexus">Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-action-zone">
+          <div class="card-controls">
+            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou NEXUS-X-ULTIMATE" />
+            <div class="card-inline-msg" aria-live="polite"></div>
+            <div class="card-btn-row">
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
+            </div>
+          </div>
+          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
+            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
+            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="glass-shards"></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. KRYPTIX-MD -->
+      <article class="bot-card theme-kryptix" data-bot-id="kryptix" data-bot-name="KRYPTIX-MD">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>MATRIX • 500 CMD<span class="conn-dot" title="Konekte"></span></span>
+            <span class="december-badge">DÉCEMBRE ❄️</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="assets/kryptix.jpg?v=20261224" alt="KRYPTIX-MD avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">KRYPTIX-MD</h3>
+              <div class="online-count" id="count-kryptix">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descKryptix">Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping &amp; .menu</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-action-zone">
+          <div class="card-controls">
+            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou KRYPTIX-MD" />
+            <div class="card-inline-msg" aria-live="polite"></div>
+            <div class="card-btn-row">
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
+            </div>
+          </div>
+          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
+            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
+            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="glass-shards"></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. DARLENS-BOT-V8 - PREMIUM (Below standard bots — Pure Royal Gold Luxury) -->
+      <article class="bot-card theme-darlensv8" data-bot-id="darlensv8" data-bot-name="DARLENS-BOT-V8" data-premium-locked="true">
         <span class="drx-prem-aura" aria-hidden="true"></span>
         <span class="drx-aura-particle" style="left:12%;--px:10px;--pd:3.8s;--pdelay:0s" aria-hidden="true"></span>
         <span class="drx-aura-particle" style="left:32%;--px:-12px;--pd:4.5s;--pdelay:0.8s" aria-hidden="true"></span>
@@ -5029,8 +5194,8 @@
         <span class="drx-aura-particle" style="left:90%;--px:-14px;--pd:4.7s;--pdelay:1.9s" aria-hidden="true"></span>
         <div>
           <div class="card-top">
-            <span class="node-tag primary"><span class="node-dot"></span>👑 VIP • 300+ CMD<span class="conn-dot" title="Konekte"></span></span>
-            <span class="premium-v8-badge">👑 VIP</span>
+            <span class="node-tag"><span class="node-dot"></span>👑 VIP • 300+ CMD<span class="conn-dot" title="Konekte"></span></span>
+            <span class="premium-v8-badge">👑 PREMIUM • VIP</span>
           </div>
           <div class="card-body">
             <div class="avatar-ring">
@@ -5075,160 +5240,8 @@
         </div>
       </article>
 
-      <!-- 2. AETHERION -->
-      <article class="bot-card theme-aetherion" data-bot-id="aetherion" data-bot-name="AETHERION">
-        <div>
-          <div class="card-top">
-            <span class="node-tag"><span class="node-dot"></span>17 GWOUP • 300 CMD<span class="conn-dot" title="Konekte"></span></span>
-            <span class="december-badge">DÉCEMBRE ❄️</span>
-          </div>
-          <div class="card-body">
-            <div class="avatar-ring">
-              <img src="bot-aetherion.jpg?v=20261224" alt="AETHERION avatar" />
-            </div>
-            <div class="bot-meta">
-              <h3 class="bot-name">AETHERION</h3>
-              <div class="online-count" id="count-aetherion">🟢 ... konekte</div>
-              <p class="bot-desc" data-i18n="descAetherion">17 gwoup, 300 commands : anime, dl, ia, jeux, groupe, outils, infos, musique, économie</p>
-            </div>
-          </div>
-        </div>
-        <div class="card-action-zone">
-          <div class="card-controls">
-            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou AETHERION" />
-            <div class="card-inline-msg" aria-live="polite"></div>
-            <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
-            </div>
-          </div>
-          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
-            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
-            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <div class="glass-shards"></div>
-            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 3. AURELION -->
-      <article class="bot-card theme-aurelion" data-bot-id="aurelion" data-bot-name="AURELION">
-        <div>
-          <div class="card-top">
-            <span class="node-tag"><span class="node-dot"></span>100 CMD • FF<span class="conn-dot" title="Konekte"></span></span>
-            <span class="december-badge">DÉCEMBRE ❄️</span>
-          </div>
-          <div class="card-body">
-            <div class="avatar-ring">
-              <img src="bot-aurelion.jpg?v=20261224" alt="AURELION avatar" />
-            </div>
-            <div class="bot-meta">
-              <h3 class="bot-name">AURELION</h3>
-              <div class="online-count" id="count-aurelion">🟢 ... konekte</div>
-              <p class="bot-desc" data-i18n="descAurelion">10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities</p>
-            </div>
-          </div>
-        </div>
-        <div class="card-action-zone">
-          <div class="card-controls">
-            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou AURELION" />
-            <div class="card-inline-msg" aria-live="polite"></div>
-            <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
-            </div>
-          </div>
-          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
-            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
-            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <div class="glass-shards"></div>
-            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 4. NEXUS-X-ULTIMATE -->
-      <article class="bot-card theme-nexus" data-bot-id="nexus" data-bot-name="NEXUS-X-ULTIMATE">
-        <div>
-          <div class="card-top">
-            <span class="node-tag"><span class="node-dot"></span>NEXUS • NEON<span class="conn-dot" title="Konekte"></span></span>
-            <span class="december-badge">DÉCEMBRE ❄️</span>
-          </div>
-          <div class="card-body">
-            <div class="avatar-ring">
-              <img src="assets/nexus.jpg?v=20261224" alt="NEXUS-X-ULTIMATE avatar" />
-            </div>
-            <div class="bot-meta">
-              <h3 class="bot-name">NEXUS-X-ULTIMATE</h3>
-              <div class="online-count" id="count-nexus">🟢 ... konekte</div>
-              <p class="bot-desc" data-i18n="descNexus">Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto</p>
-            </div>
-          </div>
-        </div>
-        <div class="card-action-zone">
-          <div class="card-controls">
-            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou NEXUS-X-ULTIMATE" />
-            <div class="card-inline-msg" aria-live="polite"></div>
-            <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
-            </div>
-          </div>
-          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
-            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
-            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <div class="glass-shards"></div>
-            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 5. KRYPTIX-MD -->
-      <article class="bot-card theme-kryptix" data-bot-id="kryptix" data-bot-name="KRYPTIX-MD">
-        <div>
-          <div class="card-top">
-            <span class="node-tag"><span class="node-dot"></span>MATRIX • 500 CMD<span class="conn-dot" title="Konekte"></span></span>
-            <span class="december-badge">DÉCEMBRE ❄️</span>
-          </div>
-          <div class="card-body">
-            <div class="avatar-ring">
-              <img src="assets/kryptix.jpg?v=20261224" alt="KRYPTIX-MD avatar" />
-            </div>
-            <div class="bot-meta">
-              <h3 class="bot-name">KRYPTIX-MD</h3>
-              <div class="online-count" id="count-kryptix">🟢 ... konekte</div>
-              <p class="bot-desc" data-i18n="descKryptix">Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping &amp; .menu</p>
-            </div>
-          </div>
-        </div>
-        <div class="card-action-zone">
-          <div class="card-controls">
-            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou KRYPTIX-MD" />
-            <div class="card-inline-msg" aria-live="polite"></div>
-            <div class="card-btn-row">
-              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
-              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
-            </div>
-          </div>
-          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
-            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
-            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <div class="glass-shards"></div>
-            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 6. DARKLORD (Bottom — Distinct Black / Dark Crimson Fire King, DARK badge) -->
-      <article class="bot-card theme-darklord" data-bot-id="darklord" data-bot-name="DARKLORD">
+      <!-- 6. DARKLORD (Very bottom, after DARLENS-BOT-V8 — Distinct Black / Dark Crimson Fire King) -->
+      <article class="bot-card theme-darklord" data-bot-id="darklord" data-bot-name="DARKLORD" data-premium-locked="true">
         <span class="drx-prem-aura" aria-hidden="true"></span>
         <span class="drx-aura-particle" style="left:14%;--px:12px;--pd:3.6s;--pdelay:0.2s" aria-hidden="true"></span>
         <span class="drx-aura-particle" style="left:36%;--px:-10px;--pd:4.3s;--pdelay:0.9s" aria-hidden="true"></span>
@@ -5238,7 +5251,7 @@
         <div>
           <div class="card-top">
             <span class="node-tag"><span class="node-dot"></span>311 CMD • PREFIX .<span class="conn-dot" title="Konekte"></span></span>
-            <span class="darklord-dark-badge">🔥 DARK</span>
+            <span class="darklord-dark-badge">🔥 PREMIUM • DARK</span>
           </div>
           <div class="card-body">
             <div class="avatar-ring">
@@ -5277,7 +5290,7 @@
       <div class="console-header">
         <div>
           <div class="console-kicker" data-i18n="consoleKicker">KONSÒL PAIRING WHATSAPP</div>
-          <div class="selected-bot-label" id="selected-bot-label">Bot chwazi: DARLENS-BOT-V8</div>
+          <div class="selected-bot-label" id="selected-bot-label">Bot chwazi: AETHERION</div>
         </div>
         <div class="key-icon-circle" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -5884,7 +5897,7 @@
       },
     };
 
-    const ONLINE_BOT_IDS = ["darlensv8", "aetherion", "aurelion", "nexus", "kryptix", "darklord"];
+    const ONLINE_BOT_IDS = ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8", "darklord"];
     const lastOnlineCounts = {};
     let currentLang = "ht";
 
@@ -6074,8 +6087,8 @@
     const STATUS_POLL_MS = 3000;
     const EXAMPLE_NUMBER = "50958070727";
 
-    let selectedBotId = "darlensv8";
-    let selectedBotName = "DARLENS-BOT-V8";
+    let selectedBotId = "aetherion";
+    let selectedBotName = "AETHERION";
     let currentCode = "";
     let activeNumber = "";
     let countdownTimer = null;
@@ -6198,6 +6211,8 @@
 
       darlensv8Unlocked = true;
       if (card) card.dataset.premiumLocked = "false";
+      const dlCard = document.querySelector('.bot-card[data-bot-id="darklord"]');
+      if (dlCard) dlCard.dataset.premiumLocked = "false";
       if (errEl) {
         errEl.textContent = "";
         errEl.classList.remove("visible");
@@ -6229,11 +6244,13 @@
         localStorage.removeItem(PREMIUM_STORAGE_CODE);
       } catch (_) {}
       const card = document.querySelector('.bot-card[data-bot-id="darlensv8"]');
+      const dlCard = document.querySelector('.bot-card[data-bot-id="darklord"]');
       const overlay = document.getElementById("darlensv8-lock-overlay");
       const lockIcon = document.getElementById("darlensv8-lock-icon");
       const controls = document.getElementById("darlensv8-controls");
       const errEl = document.getElementById("darlensv8-error-msg");
       if (card) card.dataset.premiumLocked = "true";
+      if (dlCard) dlCard.dataset.premiumLocked = "true";
       if (controls) controls.classList.remove("revealed");
       if (lockIcon) lockIcon.textContent = "🔒";
       if (overlay) {
@@ -6607,15 +6624,15 @@
         return { ok: false, error: t("invalidNumber") };
       }
 
-      if (selectedBotId === "darlensv8" && (!darlensv8Unlocked || !darlensv8Code)) {
-        const pErr = getPremiumErrText();
+      if ((selectedBotId === "darlensv8" || selectedBotId === "darklord") && (!darlensv8Unlocked || !darlensv8Code)) {
+        const pErr = "Kòd pa kòrèk";
         setValidationError(true, pErr);
-        const v8Card = document.querySelector('.bot-card[data-bot-id="darlensv8"]');
-        if (v8Card) {
-          v8Card.scrollIntoView({ behavior: "smooth", block: "center" });
-          v8Card.classList.remove("premium-shake");
-          void v8Card.offsetWidth;
-          v8Card.classList.add("premium-shake");
+        const premCard = document.querySelector(`.bot-card[data-bot-id="${selectedBotId}"]`);
+        if (premCard && typeof window.drxRequirePremium === "function") {
+          window.drxRequirePremium(premCard, () => {
+            selectBotCard(premCard);
+            handleGenerate();
+          });
         }
         return { ok: false, error: pErr };
       }
@@ -6632,7 +6649,7 @@
 
       try {
         const payload = { bot: selectedBotId, number: cleanNumber };
-        if (selectedBotId === "darlensv8") {
+        if (selectedBotId === "darlensv8" || selectedBotId === "darklord") {
           payload.premiumCode = darlensv8Code;
         }
         const response = await fetch(`${API_URL}/api/pairing`, {
@@ -6649,8 +6666,8 @@
         }
 
         if (!response.ok) {
-          if (selectedBotId === "darlensv8" && response.status === 403) {
-            const pErr = getPremiumErrText();
+          if ((selectedBotId === "darlensv8" || selectedBotId === "darklord") && response.status === 403) {
+            const pErr = "Kòd pa kòrèk";
             relockDarlensv8(pErr);
             setValidationError(true, pErr);
             return { ok: false, error: pErr };
@@ -7149,7 +7166,7 @@
             : "";
         } else {
           bdpConnectedView.style.display = "none";
-          const locked = activeBotId === "darlensv8" && (!darlensv8Unlocked || !darlensv8Code);
+          const locked = (activeBotId === "darlensv8" || activeBotId === "darklord") && (!darlensv8Unlocked || !darlensv8Code);
           bdpPremiumGate.style.display = locked ? "block" : "none";
           bdpFormView.style.display = locked ? "none" : "block";
         }
@@ -7198,7 +7215,6 @@
         detailPage.classList.toggle("drx-theme-royal", isPremium);
         detailPage.classList.toggle("drx-theme-darklord", activeBotId === "darklord");
         detailPage.classList.toggle("drx-theme-standard", !isPremium);
-        if (typeof window.drxPlayGoldReveal === "function") window.drxPlayGoldReveal();
 
         const rawName = (nameEl ? nameEl.textContent : activeBotId.toUpperCase()).trim();
         const displayName = isPremium
@@ -7393,11 +7409,24 @@
           infoBtn.className = "drx-info-hint";
           infoBtn.textContent = "Info";
           infoBtn.setAttribute("aria-label", `Info ${card.dataset.botName || id}`);
-          infoBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
+          const openWithGate = () => {
             if (typeof window.drxFlashCard === "function") window.drxFlashCard(card);
+            const botId = card.dataset.botId;
+            const isPremBot = botId === "darlensv8" || botId === "darklord";
+            if (isPremBot && (!darlensv8Unlocked || !darlensv8Code) && typeof window.drxRequirePremium === "function") {
+              window.drxRequirePremium(card, () => {
+                selectBotCard(card);
+                openBotDetail(card);
+              });
+              return;
+            }
             selectBotCard(card);
             openBotDetail(card);
+          };
+
+          infoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openWithGate();
           });
 
           const connectBtn = document.createElement("button");
@@ -7407,9 +7436,7 @@
           connectBtn.setAttribute("aria-label", `Connecter ${card.dataset.botName || id}`);
           connectBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (typeof window.drxFlashCard === "function") window.drxFlashCard(card);
-            selectBotCard(card);
-            openBotDetail(card);
+            openWithGate();
           });
 
           actionsWrap.append(infoBtn, connectBtn);
@@ -7420,6 +7447,15 @@
           if (document.body.classList.contains("drx-reverted")) return;
           if (e.target.closest("button, a, input, select, textarea, label")) return;
           if (typeof window.drxFlashCard === "function") window.drxFlashCard(card);
+          const botId = card.dataset.botId;
+          const isPremBot = botId === "darlensv8" || botId === "darklord";
+          if (isPremBot && (!darlensv8Unlocked || !darlensv8Code) && typeof window.drxRequirePremium === "function") {
+            window.drxRequirePremium(card, () => {
+              selectBotCard(card);
+              openBotDetail(card);
+            });
+            return;
+          }
           selectBotCard(card);
           openBotDetail(card);
         });
@@ -7669,9 +7705,9 @@
             setBdpMsg("Nimewo a pa valab ❌", false);
             return;
           }
-          if (activeBotId === "darlensv8" && (!darlensv8Unlocked || !darlensv8Code)) {
+          if ((activeBotId === "darlensv8" || activeBotId === "darklord") && (!darlensv8Unlocked || !darlensv8Code)) {
             renderBdpStatus(false);
-            setBdpMsg(getPremiumErrText(), false);
+            setBdpMsg("Kòd pa kòrèk", false);
             return;
           }
           // Cancel any old timer & clear stale code while generating a fresh one
@@ -7688,7 +7724,7 @@
           setBdpMsg("");
           try {
             const payload = { bot: activeBotId, number: clean };
-            if (activeBotId === "darlensv8") payload.premiumCode = darlensv8Code;
+            if (activeBotId === "darlensv8" || activeBotId === "darklord") payload.premiumCode = darlensv8Code;
             const res = await fetch(`${API_URL}/api/pairing`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -8022,16 +8058,21 @@
     })();
 
     // ============================================================
-    // ACCESS CODE GATE + RAPID 0.8s GOLD CURTAIN REVEAL
+    // PREMIUM-ONLY ACCESS MODAL + RAPID 0.8s GOLD CURTAIN REVEAL
+    // (Only DARLENS-BOT-V8 and DARKLORD require the Premium code)
     // ============================================================
     (() => {
-      const GATE_SESSION_KEY = "drlnx_gate_ok_v1";
-      const gateEl = document.getElementById("drx-access-gate");
-      const gateInput = document.getElementById("drx-gate-input");
-      const gateSubmit = document.getElementById("drx-gate-submit");
-      const gateError = document.getElementById("drx-gate-error");
+      const modalEl = document.getElementById("drx-prem-modal");
+      const modalClose = document.getElementById("drx-prem-close");
+      const modalIcon = document.getElementById("drx-prem-modal-icon");
+      const modalBrand = document.getElementById("drx-prem-modal-brand");
+      const modalSub = document.getElementById("drx-prem-modal-sub");
+      const modalInput = document.getElementById("drx-prem-input");
+      const modalSubmit = document.getElementById("drx-prem-submit");
+      const modalError = document.getElementById("drx-prem-error");
       const goldReveal = document.getElementById("drx-gold-reveal");
       let revealTimer = null;
+      let pendingCallback = null;
 
       window.drxPlayGoldReveal = function () {
         if (!goldReveal) return;
@@ -8053,29 +8094,44 @@
         setTimeout(() => card.classList.remove("drx-card-flash"), 420);
       };
 
-      function unlockGate(withReveal = true) {
-        if (withReveal) window.drxPlayGoldReveal();
-        document.body.classList.remove("drx-gate-locked");
-        if (gateEl) {
-          gateEl.classList.add("is-unlocked");
-          setTimeout(() => {
-            if (gateEl.classList.contains("is-unlocked")) gateEl.style.display = "none";
-          }, 260);
-        }
+      function closeModal() {
+        pendingCallback = null;
+        if (!modalEl) return;
+        modalEl.classList.remove("is-open", "is-darklord");
+        modalEl.setAttribute("aria-hidden", "true");
+        if (modalError) modalError.textContent = "";
       }
 
-      if (sessionStorage.getItem(GATE_SESSION_KEY) === "1") {
-        unlockGate(false);
-      }
-
-      async function handleGateSubmit() {
-        const entered = (gateInput ? gateInput.value : "").trim();
-        if (!entered) {
-          if (gateError) gateError.textContent = "Kòd pa kòrèk";
+      window.drxRequirePremium = function (card, onSuccess) {
+        if (darlensv8Unlocked && darlensv8Code) {
+          if (typeof onSuccess === "function") onSuccess();
           return;
         }
-        if (gateSubmit) gateSubmit.disabled = true;
-        if (gateError) gateError.textContent = "";
+        pendingCallback = onSuccess;
+        if (!modalEl) return;
+        const botId = card && card.dataset ? card.dataset.botId : "darlensv8";
+        const isDark = botId === "darklord";
+        modalEl.classList.toggle("is-darklord", isDark);
+        if (modalIcon) modalIcon.textContent = isDark ? "🔥" : "👑";
+        if (modalBrand) modalBrand.textContent = isDark ? "DARKLORD • PREMIUM" : "DARLENS-BOT-V8 • PREMIUM";
+        if (modalSub) modalSub.textContent = isDark
+          ? "Antre kòd Premium ou a pou konekte DARKLORD."
+          : "Antre kòd Premium ou a pou konekte DARLENS-BOT-V8.";
+        if (modalError) modalError.textContent = "";
+        if (modalInput) modalInput.value = "";
+        modalEl.classList.add("is-open");
+        modalEl.setAttribute("aria-hidden", "false");
+        setTimeout(() => { if (modalInput) modalInput.focus(); }, 60);
+      };
+
+      async function handleModalSubmit() {
+        const entered = (modalInput ? modalInput.value : "").trim();
+        if (!entered) {
+          if (modalError) modalError.textContent = "Kòd pa kòrèk";
+          return;
+        }
+        if (modalSubmit) modalSubmit.disabled = true;
+        if (modalError) modalError.textContent = "";
         let valid = false;
         try {
           const res = await fetch(`${API_URL}/api/verify-premium`, {
@@ -8089,21 +8145,44 @@
         } catch (_) {
           valid = (await sha256Hex(entered)) === PREMIUM_CODE_SHA256;
         } finally {
-          if (gateSubmit) gateSubmit.disabled = false;
+          if (modalSubmit) modalSubmit.disabled = false;
         }
 
         if (!valid) {
-          if (gateError) gateError.textContent = "Kòd pa kòrèk";
-          if (gateInput) gateInput.select();
+          if (modalError) modalError.textContent = "Kòd pa kòrèk";
+          if (modalInput) modalInput.select();
           return;
         }
 
-        try { sessionStorage.setItem(GATE_SESSION_KEY, "1"); } catch (_) {}
-        unlockGate(true);
+        darlensv8Code = entered;
+        darlensv8Unlocked = true;
+        try {
+          localStorage.setItem(PREMIUM_STORAGE_UNLOCKED, "true");
+          localStorage.setItem(PREMIUM_STORAGE_CODE, entered);
+        } catch (_) {}
+        const v8Card = document.querySelector('.bot-card[data-bot-id="darlensv8"]');
+        if (typeof applyDarlensv8Unlocked === "function") applyDarlensv8Unlocked(v8Card, false);
+
+        const cb = pendingCallback;
+        closeModal();
+        window.drxPlayGoldReveal();
+        setTimeout(() => {
+          if (typeof cb === "function") cb();
+        }, 280);
       }
 
-      if (gateSubmit) gateSubmit.addEventListener("click", handleGateSubmit);
-      if (gateInput) gateInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleGateSubmit(); });
+      if (modalSubmit) modalSubmit.addEventListener("click", handleModalSubmit);
+      if (modalClose) modalClose.addEventListener("click", closeModal);
+      if (modalInput) {
+        modalInput.addEventListener("input", () => { if (modalError) modalError.textContent = ""; });
+        modalInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleModalSubmit(); });
+      }
+      if (modalEl) {
+        modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closeModal(); });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalEl && modalEl.classList.contains("is-open")) closeModal();
+      });
     })();
   </script>
 </body>

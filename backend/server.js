@@ -457,10 +457,10 @@ async function handlePairingRequest(req, res) {
     return res.status(400).json({ error: "Nimewo a pa valab" });
   }
 
-  // Separate website Premium V8 unlock gate for darlensv8 ONLY
-  if (botKey === "darlensv8" && !isValidPremiumCode(req.body?.premiumCode)) {
+  // Shared Premium unlock gate for darlensv8 and darklord ONLY
+  if ((botKey === "darlensv8" || botKey === "darklord") && !isValidPremiumCode(req.body?.premiumCode)) {
     return res.status(403).json({
-      error: "KÒD PREMIUM PA BON - Kontakte Darlens pou jwenn kòd la",
+      error: "Kòd pa kòrèk",
     });
   }
 
