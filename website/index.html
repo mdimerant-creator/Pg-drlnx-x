@@ -316,7 +316,8 @@
     .bot-card.theme-nexus .avatar-ring { border-color: #A855F7; box-shadow: 0 0 16px rgba(168, 85, 247, 0.55); }
     .bot-card.theme-kryptix .avatar-ring { border-color: #22C55E; box-shadow: 0 0 16px rgba(34, 197, 94, 0.55); }
 
-    /* Kat 5: DARLENS-BOT-V8 PREMIUM (Luxury Black / Gold) */
+    /* Kat 1 & 6: DARKLORD / DARLENS-BOT-V8 PREMIUM (Luxury Black / Gold) */
+    .bot-card.theme-darklord,
     .bot-card.theme-darlensv8 {
       --accent: #FACC15;
       --accent2: #B45309;
@@ -328,17 +329,28 @@
       border: 2px solid rgba(250, 204, 21, 0.85);
       box-shadow: 0 10px 34px rgba(250, 204, 21, 0.22), inset 0 0 28px rgba(250, 204, 21, 0.08);
     }
+    .bot-card.theme-darklord {
+      grid-column: 1 / -1;
+      background: linear-gradient(145deg, rgba(24, 10, 40, 0.95), rgba(8, 4, 14, 0.98));
+      border: 2px solid rgba(250, 204, 21, 0.88);
+      box-shadow: 0 10px 34px rgba(168, 85, 247, 0.24), 0 0 28px rgba(250, 204, 21, 0.2), inset 0 0 28px rgba(250, 204, 21, 0.08);
+    }
+    .bot-card.theme-darklord:hover,
     .bot-card.theme-darlensv8:hover {
       box-shadow: 0 16px 40px rgba(250, 204, 21, 0.38), inset 0 0 32px rgba(250, 204, 21, 0.14);
     }
+    .bot-card.theme-darklord .node-tag,
     .bot-card.theme-darlensv8 .node-tag { color: #FDE047; }
+    .bot-card.theme-darklord .node-dot,
     .bot-card.theme-darlensv8 .node-dot { background: #FACC15; box-shadow: 0 0 10px #FACC15; }
+    .bot-card.theme-darklord .avatar-ring,
     .bot-card.theme-darlensv8 .avatar-ring {
       width: 84px;
       height: 84px;
       background: conic-gradient(#FEF08A, #D97706, #FACC15, #78350F, #FEF08A);
       box-shadow: 0 0 24px rgba(250, 204, 21, 0.65);
     }
+    .bot-card.theme-darklord .bot-name,
     .bot-card.theme-darlensv8 .bot-name {
       color: #FDE047;
       text-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
@@ -1921,6 +1933,7 @@
       border: 1.5px solid rgba(34, 197, 94, 0.65) !important;
       box-shadow: 0 0 24px rgba(34, 197, 94, 0.18), 0 14px 34px rgba(0, 0, 0, 0.55) !important;
     }
+    body:not(.drx-reverted) .bot-card.theme-darklord,
     body:not(.drx-reverted) .bot-card.theme-darlensv8 {
       border: 1.5px solid rgba(245, 158, 11, 0.8) !important;
       box-shadow: 0 0 28px rgba(245, 158, 11, 0.22), 0 14px 34px rgba(0, 0, 0, 0.58) !important;
@@ -1961,6 +1974,7 @@
       background: linear-gradient(135deg, #4ade80, #06b6d4);
       box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
     }
+    body:not(.drx-reverted) .bot-card.theme-darklord .avatar-ring,
     body:not(.drx-reverted) .bot-card.theme-darlensv8 .avatar-ring {
       background: linear-gradient(135deg, #fef08a, #f59e0b, #b45309);
       box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
@@ -2009,6 +2023,7 @@
     body:not(.drx-reverted) .bot-card.theme-kryptix .bot-name {
       color: #4ade80 !important;
     }
+    body:not(.drx-reverted) .bot-card.theme-darklord .bot-name,
     body:not(.drx-reverted) .bot-card.theme-darlensv8 .bot-name {
       color: #fcd34d !important;
     }
@@ -4565,7 +4580,7 @@
       </div>
       <div class="drx-summary-item">
         <span class="drx-summary-icon">⚡</span>
-        <div class="drx-summary-val" id="sum-cmds">1649</div>
+        <div class="drx-summary-val" id="sum-cmds">1960</div>
         <div class="drx-summary-lbl">COMMANDES</div>
       </div>
     </div>
@@ -4585,10 +4600,48 @@
 
     <h2 class="section-heading" data-i18n="sectionTitle">Chwazi Bot Ou</h2>
     <section class="bots-grid" id="bots-grid">
-      <article class="bot-card theme-aetherion selected" data-bot-id="aetherion" data-bot-name="AETHERION">
+      <!-- Kat 1 (Prensipal): DARKLORD - PREMIUM V2.0 -->
+      <article class="bot-card theme-darklord selected" data-bot-id="darklord" data-bot-name="DARKLORD">
         <div>
           <div class="card-top">
-            <span class="node-tag primary"><span class="node-dot"></span>17 GWOUP • 300 CMD<span class="conn-dot" title="Konekte"></span></span>
+            <span class="node-tag primary"><span class="node-dot"></span>👑 BOT PRENSIPAL • 311 CMD • PREFIX .<span class="conn-dot" title="Konekte"></span></span>
+            <span class="premium-v8-badge">👑 PREMIUM • V2.0</span>
+          </div>
+          <div class="card-body">
+            <div class="avatar-ring">
+              <img src="assets/darklord.svg?v=20261224" alt="DARKLORD avatar" />
+            </div>
+            <div class="bot-meta">
+              <h3 class="bot-name">👑 DARKLORD</h3>
+              <div class="online-count" id="count-darklord">🟢 ... konekte</div>
+              <p class="bot-desc" data-i18n="descDarklord">PREMIUM - Bot prensipal la (V2.0 • public • prefix .) : .menu, .play, .video, .sticker, .tagall, .kick, 311 kòmand &amp; 10 kategori</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-action-zone">
+          <div class="card-controls">
+            <input class="card-phone-input" type="tel" inputmode="tel" placeholder="50958070727" aria-label="Nimewo telefòn pou DARKLORD" />
+            <div class="card-inline-msg" aria-live="polite"></div>
+            <div class="card-btn-row">
+              <button class="unified-btn btn-generate" type="button" data-i18n="generate">JENERE KÒD</button>
+              <button class="unified-btn btn-get" type="button" data-i18n="getCode">JWENN KÒD</button>
+            </div>
+          </div>
+          <div class="glass-overlay" role="button" tabindex="0" aria-label="Peze glas la pou kase l">
+            <span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span><span class="glass-flake">❄️</span>
+            <svg class="glass-crack" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M160 70 L120 30 L85 0 M160 70 L215 35 L265 5 M160 70 L95 75 L15 95 M160 70 L235 82 L315 112 M160 70 L150 118 L128 140 M160 70 L195 108 L225 140 M120 30 L145 5 M215 35 L205 0 M95 75 L55 38 M235 82 L275 48 M150 118 L82 130" stroke="rgba(255,255,255,0.92)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="glass-shards"></div>
+            <div class="glass-label"><span data-i18n="tapGlass">❄️ PEZE GLAS LA POU KASE L ❄️</span><span class="glass-hammer">🔨</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="bot-card theme-aetherion" data-bot-id="aetherion" data-bot-name="AETHERION">
+        <div>
+          <div class="card-top">
+            <span class="node-tag"><span class="node-dot"></span>17 GWOUP • 300 CMD<span class="conn-dot" title="Konekte"></span></span>
             <span class="december-badge">DÉCEMBRE ❄️</span>
           </div>
           <div class="card-body">
@@ -5305,6 +5358,7 @@
         descAurelion: "10 kategori, 100 commands : Free Fire, AI, media, downloader, groupe, games, utilities",
         descNexus: "Système neon vyolèt/ble : kad AI, analytics, antilink, .stickercr, .menu ak foto",
         descKryptix: "Cyber bot vèt matrix : 17 kategori, downloader 4 etap, anime HD, purgeall, .ping & .menu",
+        descDarklord: "PREMIUM - Bot prensipal la (V2.0 • public • prefix .) : .menu, .play, .video, .sticker, .tagall, .kick, 311 kòmand & 10 kategori",
         descDarlensv8: "Luxury Gold Edition : 300+ kòmand, 13 meni, jwèt, gwoup, AI, downloader & baj 👑 VIP",
       },
       fr: {
@@ -5347,6 +5401,7 @@
         descAurelion: "10 catégories, 100 commandes : Free Fire, IA, médias, téléchargement, groupe, jeux, outils",
         descNexus: "Système néon violet/bleu : cartes IA, analytics, antilink, .stickercr, .menu avec photo",
         descKryptix: "Cyber bot vert matrix : 17 catégories, téléchargeur 4 étapes, anime HD, purgeall, .ping & .menu",
+        descDarklord: "PREMIUM - Bot principal (V2.0 • public • préfixe .) : .menu, .play, .video, .sticker, .tagall, .kick, 311 commandes & 10 catégories",
         descDarlensv8: "Édition Or Luxe : 300+ commandes, 13 menus, jeux, groupe, IA, téléchargement & badge 👑 VIP",
       },
       en: {
@@ -5389,11 +5444,12 @@
         descAurelion: "10 categories, 100 commands: Free Fire, AI, media, downloader, group, games, utilities",
         descNexus: "Neon violet/blue system: AI cards, analytics, antilink, .stickercr, .menu with photo",
         descKryptix: "Matrix green cyber bot: 17 categories, 4-step downloader, HD anime, purgeall, .ping & .menu",
+        descDarklord: "PREMIUM - Main bot (V2.0 • public • prefix .) : .menu, .play, .video, .sticker, .tagall, .kick, 311 commands & 10 categories",
         descDarlensv8: "Luxury Gold Edition: 300+ commands, 13 menus, games, group, AI, downloader & 👑 VIP badge",
       },
     };
 
-    const ONLINE_BOT_IDS = ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8"];
+    const ONLINE_BOT_IDS = ["darklord", "aetherion", "aurelion", "nexus", "kryptix", "darlensv8"];
     const lastOnlineCounts = {};
     let currentLang = "ht";
 
@@ -5583,8 +5639,8 @@
     const STATUS_POLL_MS = 3000;
     const EXAMPLE_NUMBER = "50958070727";
 
-    let selectedBotId = "aetherion";
-    let selectedBotName = "AETHERION";
+    let selectedBotId = "darklord";
+    let selectedBotName = "DARKLORD";
     let currentCode = "";
     let activeNumber = "";
     let countdownTimer = null;
@@ -6265,6 +6321,20 @@
       let detailPollTimer = null;
 
       const BOT_META = {
+        darklord: {
+          premium: true,
+          cover: "assets/darklord-cover.svg?v=20261224",
+          version: "V2.0",
+          developer: "Darlens",
+          lang: "Français / Kreyòl",
+          groups: 0,
+          cmdsCount: "311",
+          catsCount: 10,
+          cmds: ".menu, .play, .video, .sticker, .tagall, .kick, .hidetag, .antilink, .couple, .tiktok",
+          categories: ["Download", "Media", "Group", "Security"],
+          more: "+10 menus",
+          about: "DARKLORD (PREMIUM - Bot prensipal la) • Version V2.0 • Owner: Darlens • Prefix: . • Mode: public. 311 kòmand reyèl nan 10 meni : .downloadmenu (50), .mediamenu (50), .ownermenu (50), .groupmenu (30), .moderationmenu (30), .welcomemenu (20), .securitymenu (20), .tagmenu (20), .votemenu (12) ak .funmenu (20).",
+        },
         aetherion: {
           premium: false,
           cover: "assets/aetherion-cover.jpg?v=20261224",
@@ -6918,7 +6988,7 @@
       syncListCardStats();
       // Count-up animation for top summary bar numbers on load
       animateCounter(document.getElementById("sum-groups"), "17");
-      animateCounter(document.getElementById("sum-cmds"), "1649");
+      animateCounter(document.getElementById("sum-cmds"), "1960");
 
       // ===== Galaxy Search & Filter Controls =====
       let activeFilter = "all";

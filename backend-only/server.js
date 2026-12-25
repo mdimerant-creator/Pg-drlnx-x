@@ -21,17 +21,22 @@ const aurelionBot = require("./bots/aurelion/index.js");
 const nexusBot = require("./bots/nexus/index.js");
 const kryptixBot = require("./bots/kryptix/index.js");
 const darlensv8Bot = require("./bots/darlensv8/index.js");
+const darklordBot = require("./bots/darklord/index.js");
 
 const { logEnvCheck } = require("./lib/aiFallback.js");
 const PORT = Number(process.env.PORT) || 3000;
 const PAIRING_TTL_MS = 60_000;
 const PREMIUM_CODE = process.env.PREMIUM_CODE || "DARLENS-V8-2026";
-console.log("[BACKEND BUILD] 2026-12-23-v2 — WELCOME-PAIRING + AI-4-API (NEXUS, DARLENS, AETHERION, AURELION, KRYPTIX)");
+console.log("[BACKEND BUILD] 2026-12-24-v3 — DARKLORD + DARLENS + NEXUS + AETHERION + AURELION + KRYPTIX");
 logEnvCheck();
 const SESSIONS_ROOT = path.resolve(process.env.SESSIONS_DIR || path.join(process.cwd(), "sessions"));
 
-// Strict allowlist — ONLY the 5 real Termux bots: AETHERION, AURELION, NEXUS, KRYPTIX, DARLENS-BOT-V8
+// Strict allowlist — 6 real bots: DARKLORD, AETHERION, AURELION, NEXUS, KRYPTIX, DARLENS-BOT-V8
 const BOT_ALLOWLIST = new Map([
+  ["DARKLORD", "darklord"],
+  ["darklord", "darklord"],
+  ["DARKLORD-V2", "darklord"],
+  ["darklord-v2", "darklord"],
   ["AETHERION", "aetherion"],
   ["aetherion", "aetherion"],
   ["AURELION", "aurelion"],
@@ -53,6 +58,7 @@ const BOT_ALLOWLIST = new Map([
 ]);
 
 const BOT_DISPLAY_NAMES = {
+  darklord: "DARKLORD",
   aetherion: "AETHERION",
   aurelion: "AURELION",
   nexus: "NEXUS-X-ULTIMATE",
@@ -62,6 +68,7 @@ const BOT_DISPLAY_NAMES = {
 
 // Map each selected bot strictly to its real Termux bot module
 const BOT_RUNNERS = {
+  darklord: darklordBot,
   aetherion: aetherionBot,
   aurelion: aurelionBot,
   nexus: nexusBot,
@@ -84,6 +91,7 @@ const app = express();
 const aetherionLoadedCount = aetherionBot.chargerCommandes().size;
 const kryptixLoadedCount = kryptixBot.CATALOG ? kryptixBot.CATALOG.size : 0;
 const darlensv8LoadedCount = darlensv8Bot.COMMANDS_COUNT || 300;
+const darklordLoadedCount = darklordBot.COMMANDS_COUNT || 311;
 
 // Configure CORS so the GitHub Pages frontend can call this backend
 app.use(
@@ -400,6 +408,7 @@ app.get("/health", (_req, res) => {
     ok: true,
     service: "drlnx-pairing-backend",
     bots: {
+      darklord: { loadedCommands: darklordLoadedCount, premium: true },
       aetherion: { loadedCommands: aetherionLoadedCount },
       aurelion: { loadedCommands: 100 },
       nexus: { loadedCommands: nexusBot.commands ? Math.max(nexusBot.commands.size, 6) : 6 },
@@ -412,8 +421,8 @@ app.get("/health", (_req, res) => {
 app.get("/", (_req, res) => {
   res.json({
     ok: true,
-    service: "DRLNX Pairing Backend (AETHERION, AURELION, NEXUS-X-ULTIMATE, KRYPTIX-MD, DARLENS-BOT-V8)",
-    bots: ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8"],
+    service: "DRLNX Pairing Backend (DARKLORD, AETHERION, AURELION, NEXUS-X-ULTIMATE, KRYPTIX-MD, DARLENS-BOT-V8)",
+    bots: ["darklord", "aetherion", "aurelion", "nexus", "kryptix", "darlensv8"],
     endpoints: [
       "POST /api/pairing",
       "POST /pairing",
@@ -564,6 +573,7 @@ app.post("/heartbeat", handleHeartbeat);
 app.get("/status", (_req, res) => {
   pruneStaleClients();
   const counts = {
+    darklord: 0,
     aetherion: 0,
     aurelion: 0,
     nexus: 0,
@@ -657,7 +667,7 @@ app.post("/api/owner/sessions", (req, res) => {
   if (!isValidPremiumCode(ownerCode)) {
     return res.status(403).json({ ok: false, error: "Kòd pa bon" });
   }
-  const botList = ["aetherion", "aurelion", "nexus", "kryptix", "darlensv8"].map((botKey) => {
+  const botList = ["darklord", "aetherion", "aurelion", "nexus", "kryptix", "darlensv8"].map((botKey) => {
     const botSessions = [];
     for (const entry of sessions.values()) {
       if (entry.botKey !== botKey) continue;
@@ -712,6 +722,7 @@ app.listen(PORT, "0.0.0.0", () => {
     {
       port: PORT,
       sessionsRoot: SESSIONS_ROOT,
+      darklordCommands: darklordLoadedCount,
       aetherionCommands: aetherionLoadedCount,
       aurelionCommands: 100,
       nexusCommands: nexusBot.commands ? Math.max(nexusBot.commands.size, 6) : 6,
