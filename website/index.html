@@ -4576,6 +4576,19 @@
     .drx-modal-close:active {
       transform: scale(0.94);
     }
+    .drx-btn-wa-owner {
+      background: linear-gradient(135deg, #166534, #15803D) !important;
+      border: 1px solid rgba(74, 222, 128, 0.65) !important;
+      color: #F0FDF4 !important;
+    }
+    .drx-key-note {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(254, 240, 138, 0.72);
+      letter-spacing: 0.02em;
+    }
     .drx-gate-card {
       width: 100%;
       max-width: 420px;
@@ -5514,8 +5527,11 @@
               <span class="drx-info-kv-val" id="bdp-version">V1.0</span>
             </div>
             <div class="drx-info-kv-row drx-royal-only" id="bdp-access-key-row">
-              <span class="drx-info-kv-lbl">Clé d'accès</span>
-              <span class="drx-info-kv-val drx-key-highlight" id="bdp-access-key-val">🔒 Protégée</span>
+              <span class="drx-info-kv-lbl">Kòd Aksè Paj</span>
+              <span style="text-align:right;">
+                <span class="drx-info-kv-val drx-key-highlight" id="bdp-access-key-val">🔒 Protégée</span>
+                <span class="drx-key-note">≠ Kòd Pairing WhatsApp</span>
+              </span>
             </div>
             <div class="drx-info-kv-row">
               <span class="drx-info-kv-lbl" id="bdp-owner-label">Développeur</span>
@@ -5542,7 +5558,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             Connecter ce bot
           </h3>
-          <p class="drx-pairing-sub">Générez un code de pairing pour lier votre compte WhatsApp en quelques secondes.</p>
+          <p class="drx-pairing-sub" id="bdp-pairing-sub">Générez un code de pairing pour lier votre compte WhatsApp en quelques secondes.</p>
 
           <!-- Inline Premium Unlock (only shown for locked DARLENS-BOT-V8) -->
           <div id="bdp-premium-gate" style="display:none;margin-bottom:12px;">
@@ -5985,6 +6001,56 @@
         // Keep last known counts (or "... konekte") if API doesn't respond
       }
     }
+
+    const OWNER_WA_NUMBER = "18092508472";
+    const BOT_OFFLINE_MSG = "Bot la Hors ligne pou kounye a, kontakte Owner an";
+    let backendHealthBots = null;
+    let backendHealthPromise = null;
+
+    function isBotUnavailableResponse(status, errText) {
+      if (status === 404) return true;
+      return /bot sa a pa valab|bot.*not.*found|bot.*invalid/i.test(String(errText || ""));
+    }
+
+    function isBotLiveOnBackend(botId) {
+      if (!backendHealthBots || typeof backendHealthBots !== "object") return null;
+      return Object.prototype.hasOwnProperty.call(backendHealthBots, botId);
+    }
+
+    function buildOwnerPairingWaUrl(botId, rawNumber) {
+      const label = (BOT_DISPLAY_MAP && BOT_DISPLAY_MAP[botId]) || String(botId || "BOT").toUpperCase();
+      const numDigits = String(rawNumber || "").replace(/[^\d+]/g, "");
+      const msg = numDigits
+        ? `Bonjou Darlens, mwen bezwen kòd pairing WhatsApp pou bot ${label}. Nimewo mwen se : ${numDigits}`
+        : `Bonjou Darlens, mwen bezwen kòd pairing WhatsApp pou bot ${label}.`;
+      return `https://wa.me/${OWNER_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    const BOT_DISPLAY_MAP = {
+      aetherion: "AETHERION",
+      aurelion: "AURELION",
+      nexus: "NEXUS-X-ULTIMATE",
+      kryptix: "KRYPTIX-MD",
+      darlensv8: "DARLENS-BOT-V8",
+      darklord: "DARKLORD",
+    };
+
+    async function fetchBackendHealth(force = false) {
+      if (backendHealthPromise && !force) return backendHealthPromise;
+      backendHealthPromise = (async () => {
+        try {
+          const res = await fetch(`${API_URL}/health`, { method: "GET" });
+          if (!res.ok) return backendHealthBots;
+          const data = await res.json().catch(() => null);
+          if (data && data.bots && typeof data.bots === "object") {
+            backendHealthBots = data.bots;
+          }
+        } catch (_) {}
+        return backendHealthBots;
+      })();
+      return backendHealthPromise;
+    }
+    fetchBackendHealth();
 
     function triggerLangButtonEffect(btn) {
       if (!btn) return;
@@ -6637,6 +6703,11 @@
         return { ok: false, error: pErr };
       }
 
+      if (isBotLiveOnBackend(selectedBotId) === false) {
+        setValidationError(true, BOT_OFFLINE_MSG);
+        return { ok: false, error: BOT_OFFLINE_MSG };
+      }
+
       setValidationError(false);
       stopTimers();
       codePanel.className = "code-panel";
@@ -6672,7 +6743,14 @@
             setValidationError(true, pErr);
             return { ok: false, error: pErr };
           }
-          const msg = data.error || (response.status === 400 ? t("invalidNumber") : "Erè koneksyon ak sèvè Baileys lan.");
+          if (isBotUnavailableResponse(response.status, data.error)) {
+            if (backendHealthBots && typeof backendHealthBots === "object") {
+              delete backendHealthBots[selectedBotId];
+            }
+            setValidationError(true, BOT_OFFLINE_MSG);
+            return { ok: false, error: BOT_OFFLINE_MSG };
+          }
+          const msg = data.error || (response.status === 400 ? t("invalidNumber") : BOT_OFFLINE_MSG);
           setValidationError(true, msg.includes("❌") ? msg : `${msg} ❌`);
           return { ok: false, error: msg.includes("❌") ? msg : `${msg} ❌` };
         }
@@ -6906,6 +6984,7 @@
       const bdpLangVal = document.getElementById("bdp-lang-val");
       const bdpStatutPill = document.getElementById("bdp-statut-pill");
       const bdpAccessKeyVal = document.getElementById("bdp-access-key-val");
+      const bdpPairingSub = document.getElementById("bdp-pairing-sub");
       const bdpShareBtn = document.getElementById("bdp-share-btn");
       const bdpFavBtn = document.getElementById("bdp-fav-btn");
       const bdpFavLabel = document.getElementById("bdp-fav-label");
@@ -7036,9 +7115,27 @@
         const meta = BOT_META[activeBotId] || {};
         if (!meta.premium) return;
         if (darlensv8Unlocked && darlensv8Code) {
-          bdpAccessKeyVal.textContent = darlensv8Code;
+          bdpAccessKeyVal.textContent = "✓ Debloke";
+          bdpAccessKeyVal.title = "Kòd aksè paj Premium (pa kòd pairing WhatsApp)";
         } else {
           bdpAccessKeyVal.textContent = "🔒 Protégée";
+          bdpAccessKeyVal.title = "Antre kòd aksè paj Premium lan";
+        }
+      }
+      function syncOfflineBotUi(botId, isOffline) {
+        if (!bdpGetBtn) return;
+        if (isOffline) {
+          bdpGetBtn.dataset.waFallback = "1";
+          bdpGetBtn.textContent = "OBTENIR LE CODE (WhatsApp)";
+          bdpGetBtn.classList.add("drx-btn-wa-owner");
+          bdpGetBtn.setAttribute("aria-label", `Mande kòd pairing ${BOT_DISPLAY_MAP[botId] || botId} sou WhatsApp Owner`);
+          syncDetailStatusBadges(false);
+          if (bdpStatus) bdpStatus.innerHTML = '<span class="drx-status-dot"></span>Hors ligne';
+        } else {
+          delete bdpGetBtn.dataset.waFallback;
+          bdpGetBtn.textContent = "OBTENIR LE CODE";
+          bdpGetBtn.classList.remove("drx-btn-wa-owner");
+          bdpGetBtn.setAttribute("aria-label", "OBTENIR LE CODE");
         }
       }
       function syncDetailStatusBadges(online) {
@@ -7245,6 +7342,11 @@
             : `${displayName} © 2025 — Développé par DARLENS`;
         }
 
+        if (bdpPairingSub) {
+          bdpPairingSub.textContent = isPremium
+            ? "Kòd Aksè a se pou antre sou paj Premium lan sèlman. Kòd Pairing (8 karaktè) a se pou konekte nimewo WhatsApp ou."
+            : "Générez un code de pairing pour lier votre compte WhatsApp en quelques secondes.";
+        }
         renderChips(bdpChips, meta);
         renderChips(bdpRoyalChips, meta);
         syncFavButton(activeBotId);
@@ -7273,10 +7375,26 @@
         if (bdpPremiumMsg) bdpPremiumMsg.textContent = "";
 
         renderBdpStatus(Boolean(saved.connected), saved.deviceName, saved.connectedAt);
-        if (!saved.connected && onlineCount > 0) {
-          bdpStatus.innerHTML = '<span class="drx-status-dot online"></span>En ligne';
-          syncDetailStatusBadges(true);
+        const liveKnown = isBotLiveOnBackend(activeBotId);
+        if (!saved.connected && liveKnown === false) {
+          syncOfflineBotUi(activeBotId, true);
+          setBdpMsg(BOT_OFFLINE_MSG, false);
+        } else {
+          syncOfflineBotUi(activeBotId, false);
+          if (!saved.connected && onlineCount > 0) {
+            bdpStatus.innerHTML = '<span class="drx-status-dot online"></span>En ligne';
+            syncDetailStatusBadges(true);
+          }
         }
+        fetchBackendHealth(true).then(() => {
+          if (!detailPage.classList.contains("open") || saved.connected) return;
+          if (isBotLiveOnBackend(activeBotId) === false) {
+            syncOfflineBotUi(activeBotId, true);
+            if (!bdpMsg.textContent) setBdpMsg(BOT_OFFLINE_MSG, false);
+          } else if (isBotLiveOnBackend(activeBotId) === true) {
+            syncOfflineBotUi(activeBotId, false);
+          }
+        });
         // Re-trigger gentle entrance + count-up animation
         detailPage.classList.remove("open");
         void detailPage.offsetWidth;
@@ -7710,6 +7828,15 @@
             setBdpMsg("Kòd pa kòrèk", false);
             return;
           }
+          if (isBotLiveOnBackend(activeBotId) === false) {
+            stopPairingTimerUi(true);
+            clearPairingTyping();
+            bdpCode.value = "";
+            syncCodeBoxState(false);
+            syncOfflineBotUi(activeBotId, true);
+            setBdpMsg(`${BOT_OFFLINE_MSG} — peze "OBTENIR LE CODE (WhatsApp)" pou mande Owner an kòd pairing la.`, false);
+            return;
+          }
           // Cancel any old timer & clear stale code while generating a fresh one
           stopPairingTimerUi(true);
           delete pairingDeadlines[activeBotId];
@@ -7734,9 +7861,18 @@
             const elapsed = Date.now() - genStart;
             if (elapsed < 900) await new Promise((r) => setTimeout(r, 900 - elapsed));
             if (!res.ok) {
+              if (isBotUnavailableResponse(res.status, data.error)) {
+                if (backendHealthBots && typeof backendHealthBots === "object") {
+                  delete backendHealthBots[activeBotId];
+                }
+                syncOfflineBotUi(activeBotId, true);
+                setBdpMsg(`${BOT_OFFLINE_MSG} — peze "OBTENIR LE CODE (WhatsApp)" pou mande Owner an kòd pairing la.`, false);
+                return;
+              }
               setBdpMsg(data.error || "Erè pairing ❌", false);
               return;
             }
+            syncOfflineBotUi(activeBotId, false);
             if (data.connected) {
               delete pairingDeadlines[activeBotId];
               stopPairingTimerUi(true);
@@ -7755,7 +7891,8 @@
               startDetailPoll(activeBotId, clean);
             }
           } catch (_) {
-            setBdpMsg("Sèvè Railway la pa reponn ❌", false);
+            syncOfflineBotUi(activeBotId, true);
+            setBdpMsg(`${BOT_OFFLINE_MSG} — peze "OBTENIR LE CODE (WhatsApp)" pou mande Owner an kòd pairing la.`, false);
           } finally {
             bdpGenBtn.disabled = false;
             bdpGenBtn.textContent = "GÉNÉRER LE CODE";
@@ -7765,6 +7902,12 @@
 
       if (bdpGetBtn) {
         bdpGetBtn.addEventListener("click", async () => {
+          if (bdpGetBtn.dataset.waFallback === "1" || isBotLiveOnBackend(activeBotId) === false) {
+            const waUrl = buildOwnerPairingWaUrl(activeBotId, bdpPhone.value.trim());
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+            setBdpMsg("WhatsApp Owner louvri pou mande kòd pairing la.", true);
+            return;
+          }
           const clean = cleanWhatsAppDigits(bdpPhone.value.trim());
           const existingCode = (bdpCode.value || "").trim() || (botCodes[activeBotId]?.code || "");
           if (existingCode && existingCode !== "SESYON SOVE" && existingCode !== "LYE") {
@@ -7780,6 +7923,12 @@
           try {
             const res = await fetch(`${API_URL}/api/status?bot=${encodeURIComponent(activeBotId)}&number=${encodeURIComponent(clean)}`);
             const data = await res.json().catch(() => ({}));
+            if (!res.ok && isBotUnavailableResponse(res.status, data.error)) {
+              syncOfflineBotUi(activeBotId, true);
+              window.open(buildOwnerPairingWaUrl(activeBotId, bdpPhone.value.trim()), "_blank", "noopener,noreferrer");
+              setBdpMsg(`${BOT_OFFLINE_MSG} — WhatsApp Owner louvri.`, false);
+              return;
+            }
             if (res.ok && data.connected) {
               delete pairingDeadlines[activeBotId];
               stopPairingTimerUi(true);
@@ -7802,7 +7951,10 @@
               startDetailPoll(activeBotId, clean);
             }
           } catch (_) {
-            if (!existingCode) setBdpMsg("Pa ka jwenn kòd la kounye a ❌", false);
+            if (!existingCode) {
+              syncOfflineBotUi(activeBotId, true);
+              setBdpMsg(BOT_OFFLINE_MSG, false);
+            }
           }
         });
       }
