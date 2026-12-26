@@ -93,13 +93,28 @@ const kryptixLoadedCount = kryptixBot.CATALOG ? kryptixBot.CATALOG.size : 0;
 const darlensv8LoadedCount = darlensv8Bot.COMMANDS_COUNT || 300;
 const darklordLoadedCount = darklordBot.COMMANDS_COUNT || 311;
 
-// Configure CORS so the GitHub Pages frontend can call this backend
-app.use(
-  cors({
-    origin: process.env.ALLOWED_ORIGIN ? process.env.ALLOWED_ORIGIN.split(",").map((s) => s.trim()) : "*",
-    methods: ["GET", "POST", "OPTIONS"],
-  }),
-);
+// Configure CORS so the GitHub Pages frontend can always call this backend
+const defaultAllowedOrigins = ["https://mdimerant-creator.github.io"];
+const envAllowedOrigins = process.env.ALLOWED_ORIGIN
+  ? process.env.ALLOWED_ORIGIN.split(",")
+      .map((s) => s.trim().replace(/\/+$/, ""))
+      .filter(Boolean)
+  : [];
+const allowedOriginSet = new Set([...defaultAllowedOrigins, ...envAllowedOrigins]);
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || envAllowedOrigins.length === 0 || allowedOriginSet.has(origin.replace(/\/+$/, ""))) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-owner-code"],
+  optionsSuccessStatus: 204,
+};
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(express.json({ limit: "16kb" }));
 
 // Active session registry keyed by `${botKey}:${cleanNumber}`

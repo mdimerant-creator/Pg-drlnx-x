@@ -6039,14 +6039,16 @@
       if (backendHealthPromise && !force) return backendHealthPromise;
       backendHealthPromise = (async () => {
         try {
-          const res = await fetch(`${API_URL}/health`, { method: "GET" });
-          if (!res.ok) return backendHealthBots;
+          const res = await fetch(`${API_URL}/health`, { method: "GET", cache: "no-store" });
+          if (!res.ok) return null;
           const data = await res.json().catch(() => null);
           if (data && data.bots && typeof data.bots === "object") {
             backendHealthBots = data.bots;
           }
-        } catch (_) {}
-        return backendHealthBots;
+          return backendHealthBots;
+        } catch (_) {
+          return null;
+        }
       })();
       return backendHealthPromise;
     }
@@ -7130,12 +7132,16 @@
           bdpGetBtn.classList.add("drx-btn-wa-owner");
           bdpGetBtn.setAttribute("aria-label", `Mande kòd pairing ${BOT_DISPLAY_MAP[botId] || botId} sou WhatsApp Owner`);
           syncDetailStatusBadges(false);
-          if (bdpStatus) bdpStatus.innerHTML = '<span class="drx-status-dot"></span>Hors ligne';
+          if (bdpStatus) bdpStatus.innerHTML = '<span class="drx-status-dot offline"></span>Hors ligne';
         } else {
           delete bdpGetBtn.dataset.waFallback;
           bdpGetBtn.textContent = "OBTENIR LE CODE";
           bdpGetBtn.classList.remove("drx-btn-wa-owner");
           bdpGetBtn.setAttribute("aria-label", "OBTENIR LE CODE");
+          if (isBotLiveOnBackend(botId) === true) {
+            syncDetailStatusBadges(true);
+            if (bdpStatus) bdpStatus.innerHTML = '<span class="drx-status-dot online"></span>En ligne';
+          }
         }
       }
       function syncDetailStatusBadges(online) {
@@ -7144,7 +7150,7 @@
           bdpInlineStatus.classList.toggle("offline", !online);
         }
         if (bdpStatutPill) {
-          bdpStatutPill.textContent = online ? "● Stable" : "● Hors ligne";
+          bdpStatutPill.textContent = online ? "● En ligne" : "● Hors ligne";
           bdpStatutPill.classList.toggle("offline", !online);
         }
       }
@@ -7381,18 +7387,19 @@
           setBdpMsg(BOT_OFFLINE_MSG, false);
         } else {
           syncOfflineBotUi(activeBotId, false);
-          if (!saved.connected && onlineCount > 0) {
+          if (!saved.connected && (onlineCount > 0 || liveKnown === true)) {
             bdpStatus.innerHTML = '<span class="drx-status-dot online"></span>En ligne';
             syncDetailStatusBadges(true);
           }
         }
-        fetchBackendHealth(true).then(() => {
+        fetchBackendHealth(true).then((bots) => {
           if (!detailPage.classList.contains("open") || saved.connected) return;
-          if (isBotLiveOnBackend(activeBotId) === false) {
+          if (!bots || isBotLiveOnBackend(activeBotId) === false) {
             syncOfflineBotUi(activeBotId, true);
             if (!bdpMsg.textContent) setBdpMsg(BOT_OFFLINE_MSG, false);
           } else if (isBotLiveOnBackend(activeBotId) === true) {
             syncOfflineBotUi(activeBotId, false);
+            if (bdpMsg.textContent === BOT_OFFLINE_MSG) setBdpMsg("");
           }
         });
         // Re-trigger gentle entrance + count-up animation
