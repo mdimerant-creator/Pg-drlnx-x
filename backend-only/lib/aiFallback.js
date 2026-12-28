@@ -93,7 +93,7 @@ async function tryOpenRouter(fullPrompt) {
         headers: {
           Authorization: `Bearer ${key}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://pg-drlnx-x-production.up.railway.app',
+          'HTTP-Referer': 'https://steadfast-enthusiasm-production-e29da704.up.railway.app',
           'X-Title': 'DRLNX BOTS'
         }
       }
