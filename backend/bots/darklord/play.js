@@ -250,67 +250,120 @@ async function downloadWithYtDlp(targetUrl, tmpPrefix, totalTimeoutMs = DOWNLOAD
   return null;
 }
 
-// Authorized external audio API fallback (configured via env vars AUDIO_API_URL / AUDIO_API_KEY)
+// Authorized external audio API fallback (AUDIO_API_URL / AUDIO_API_KEY)
+// If AUDIO_API_URL is not configured, tries a 3rd fallback using YouTube Data API (if YOUTUBE_API_KEY is set)
+// and yt-dlp with format "bestaudio[ext=webm]/bestaudio/best" + alternate User-Agent.
 async function downloadWithAuthorizedApiFallback(info, tmpPrefix, remainingMs) {
   const apiUrl = process.env.AUDIO_API_URL;
-  if (!apiUrl || !info || !info.url) {
-    if (!apiUrl) console.log("PLAY ERROR:", "[fallback]", "AUDIO_API_URL not configured");
+  if (!info || !info.url) {
+    console.log("PLAY ERROR:", "[fallback]", "Missing track info/URL for fallback");
     return null;
   }
 
-  try {
-    const headers = { Accept: "application/json, audio/*", "Content-Type": "application/json" };
-    if (process.env.AUDIO_API_KEY) {
-      headers.Authorization = `Bearer ${process.env.AUDIO_API_KEY}`;
+  if (apiUrl) {
+    try {
+      const headers = { Accept: "application/json, audio/*", "Content-Type": "application/json" };
+      if (process.env.AUDIO_API_KEY) {
+        headers.Authorization = `Bearer ${process.env.AUDIO_API_KEY}`;
+      }
+
+      const reqTimeout = Math.max(10000, Math.min(35000, remainingMs));
+      const useGet = String(process.env.AUDIO_API_METHOD || "POST").toUpperCase() === "GET";
+      const apiRes = useGet
+        ? await axios.get(apiUrl, {
+          params: { url: info.url, title: info.title, author: info.author, format: "mp3" },
+          timeout: reqTimeout,
+          headers,
+        })
+        : await axios.post(
+          apiUrl,
+          { url: info.url, title: info.title, author: info.author, format: "mp3", bitrate: 128 },
+          { timeout: reqTimeout, headers },
+        );
+
+      const data = apiRes.data || {};
+      const mediaUrl = data.url || data.downloadUrl || data.link || data.audio || data.data?.url || "";
+      if (!mediaUrl) {
+        console.log("PLAY ERROR:", "[fallback]", "Authorized AUDIO_API_URL returned no media URL");
+      } else {
+        const mediaRes = await axios.get(mediaUrl, {
+          responseType: "arraybuffer",
+          timeout: Math.max(10000, Math.min(45000, remainingMs)),
+        });
+        const buf = Buffer.from(mediaRes.data || []);
+        if (buf.length < MIN_AUDIO_BYTES) {
+          console.log("PLAY ERROR:", "[fallback]", `Authorized API audio too small (${buf.length} bytes)`);
+        } else {
+          const ct = String(mediaRes.headers?.["content-type"] || "").toLowerCase();
+          const ext = ct.includes("mp4") || ct.includes("m4a") ? ".m4a" : ct.includes("webm") ? ".webm" : ct.includes("opus") ? ".opus" : ".mp3";
+          const file = `${tmpPrefix}${ext}`;
+          const full = path.join(os.tmpdir(), file);
+          fs.writeFileSync(full, buf);
+          return {
+            file,
+            full,
+            size: buf.length,
+            ext,
+            oversized: buf.length > MAX_AUDIO_BYTES,
+          };
+        }
+      }
+    } catch (err) {
+      console.log("PLAY ERROR:", "[fallback]", err);
     }
-
-    const reqTimeout = Math.max(10000, Math.min(35000, remainingMs));
-    const useGet = String(process.env.AUDIO_API_METHOD || "POST").toUpperCase() === "GET";
-    const apiRes = useGet
-      ? await axios.get(apiUrl, {
-        params: { url: info.url, title: info.title, author: info.author, format: "mp3" },
-        timeout: reqTimeout,
-        headers,
-      })
-      : await axios.post(
-        apiUrl,
-        { url: info.url, title: info.title, author: info.author, format: "mp3", bitrate: 128 },
-        { timeout: reqTimeout, headers },
-      );
-
-    const data = apiRes.data || {};
-    const mediaUrl = data.url || data.downloadUrl || data.link || data.audio || data.data?.url || "";
-    if (!mediaUrl) {
-      console.log("PLAY ERROR:", "[fallback]", "Authorized AUDIO_API_URL returned no media URL");
-      return null;
-    }
-
-    const mediaRes = await axios.get(mediaUrl, {
-      responseType: "arraybuffer",
-      timeout: Math.max(10000, Math.min(45000, remainingMs)),
-    });
-    const buf = Buffer.from(mediaRes.data || []);
-    if (buf.length < MIN_AUDIO_BYTES) {
-      console.log("PLAY ERROR:", "[fallback]", `Authorized API audio too small (${buf.length} bytes)`);
-      return null;
-    }
-
-    const ct = String(mediaRes.headers?.["content-type"] || "").toLowerCase();
-    const ext = ct.includes("mp4") || ct.includes("m4a") ? ".m4a" : ct.includes("webm") ? ".webm" : ct.includes("opus") ? ".opus" : ".mp3";
-    const file = `${tmpPrefix}${ext}`;
-    const full = path.join(os.tmpdir(), file);
-    fs.writeFileSync(full, buf);
-    return {
-      file,
-      full,
-      size: buf.length,
-      ext,
-      oversized: buf.length > MAX_AUDIO_BYTES,
-    };
-  } catch (err) {
-    console.log("PLAY ERROR:", "[fallback]", err);
-    return null;
+  } else {
+    console.log("PLAY ERROR:", "[fallback]", "AUDIO_API_URL not configured — trying 3rd fallback");
   }
+
+  // 3rd fallback (works without AUDIO_API_URL):
+  // Re-resolve via official YouTube Data API v3 if YOUTUBE_API_KEY exists,
+  // then run yt-dlp with bestaudio[ext=webm]/bestaudio/best and an alternate User-Agent.
+  let targetUrl = info.url;
+  const ytApiKey = process.env.YOUTUBE_API_KEY;
+  if (ytApiKey && info.title) {
+    try {
+      const apiRes = await axios.get("https://www.googleapis.com/youtube/v3/search", {
+        params: {
+          part: "snippet",
+          type: "video",
+          maxResults: 1,
+          q: `${info.title} ${info.author || ""}`.trim(),
+          key: ytApiKey,
+        },
+        timeout: 15000,
+      });
+      const item = apiRes.data && Array.isArray(apiRes.data.items) ? apiRes.data.items[0] : null;
+      const videoId = item && item.id ? item.id.videoId : "";
+      if (videoId) {
+        targetUrl = `https://www.youtube.com/watch?v=${videoId}`;
+      } else {
+        console.log("PLAY ERROR:", "[fallback]", `YouTube Data API returned no video for "${info.title}"`);
+      }
+    } catch (err) {
+      console.log("PLAY ERROR:", "[fallback]", err);
+    }
+  }
+
+  cleanupPrefix(os.tmpdir(), tmpPrefix);
+  const outTmpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
+  const altUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  const webmRes = await runCmdCapture(
+    "yt-dlp",
+    [
+      "--no-playlist",
+      "--no-warnings",
+      "--newline",
+      "--user-agent", altUserAgent,
+      "-f", "bestaudio[ext=webm]/bestaudio/best",
+      "-o", outTmpl,
+      "--", targetUrl,
+    ],
+    Math.max(15000, remainingMs),
+  );
+  const audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
+  if (audio) return audio;
+  console.log("PLAY ERROR:", "[fallback]", webmRes.stderr || `yt-dlp webm fallback exit ${webmRes.code}`);
+  return null;
 }
 
 async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar }) {
