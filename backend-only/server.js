@@ -177,6 +177,7 @@ function getOrCreateEntry(botKey, cleanNumber) {
       commandsCount: 0,
       connectedAt: null,
       deviceName: "",
+      welcomeSent: false,
     };
     sessions.set(key, entry);
   }
@@ -229,23 +230,57 @@ function getWelcomeSessionKey(entry, sock) {
   return { cleanNum, sessionKey: cleanNum ? `${entry.botKey}:${cleanNum}` : "" };
 }
 
+function getWelcomeFlagPath(entry) {
+  return path.join(entry.sessionDir, "welcome_sent.flag");
+}
+
+function hasWelcomeBeenSent(entry, sessionKey) {
+  if (entry?.welcomeSent) return true;
+  if (sessionKey && dejaBienvenueSession.has(sessionKey)) return true;
+  try {
+    return Boolean(entry?.sessionDir && fs.existsSync(getWelcomeFlagPath(entry)));
+  } catch {
+    return false;
+  }
+}
+
+function markWelcomeSent(entry, sessionKey) {
+  if (entry) entry.welcomeSent = true;
+  if (sessionKey) dejaBienvenueSession.add(sessionKey);
+  try {
+    fs.mkdirSync(entry.sessionDir, { recursive: true });
+    fs.writeFileSync(getWelcomeFlagPath(entry), String(Date.now()), "utf8");
+  } catch (err) {
+    logger.warn({ err, session: entry.key }, "Failed writing welcome_sent.flag");
+  }
+}
+
 function clearWelcomeSession(entry, sock) {
   const { cleanNum, sessionKey } = getWelcomeSessionKey(entry, sock);
+  if (entry) entry.welcomeSent = false;
   if (!sessionKey) return;
   const removed = dejaBienvenueSession.delete(sessionKey);
   inFlightWelcomes.delete(sessionKey);
+  try {
+    const flagPath = getWelcomeFlagPath(entry);
+    if (fs.existsSync(flagPath)) fs.unlinkSync(flagPath);
+  } catch {}
   if (removed) {
     console.log(`[WELCOME-PAIRING] Sesyon fèmen pou ${cleanNum} (${entry.botKey}) -> retire nan dejaBienvenueSession`);
   }
 }
 
-function buildWelcomeMessage(botDisplayName) {
+function getWelcomeMessage(botName) {
+  const BOT_NAME = String(botName || "BOT").trim().toUpperCase();
   return [
-    `𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${botDisplayName} !`,
-    "",
-    "𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘.",
-    "",
-    "𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472",
+    "▰▰▰▰▰▰▰▰▰▰▰▰",
+    `      ✧ [ ${BOT_NAME} ] ✧`,
+    "▰▰▰▰▰▰▰▰▰▰▰▰",
+    ` ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${BOT_NAME}`,
+    " ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727",
+    "   +18092508472",
+    " ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘",
+    "▱▱▱▱▱▱▱▱▱▱▱▱",
   ].join("\n");
 }
 
@@ -255,19 +290,20 @@ async function maybeSendWelcomeOnce(sock, entry) {
     console.log(`[WELCOME-PAIRING] Pa gen nimewo / sock.user.id disponib pou ${entry.key}`);
     return;
   }
-  if (inFlightWelcomes.has(sessionKey) || dejaBienvenueSession.has(sessionKey)) return;
+  if (inFlightWelcomes.has(sessionKey) || hasWelcomeBeenSent(entry, sessionKey)) return;
 
   inFlightWelcomes.add(sessionKey);
   console.log(`[WELCOME-PAIRING] Koneksyon open pou ${cleanNum}`);
 
   const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
-  const welcomeText = buildWelcomeMessage(botDisplayName);
+  const welcomeText = getWelcomeMessage(botDisplayName);
   const retryDelays = [5000, 15000, 30000];
 
   try {
     for (let attempt = 0; attempt < retryDelays.length; attempt++) {
       await delay(retryDelays[attempt]);
       if (!entry.connected || entry.sock !== sock) return;
+      if (hasWelcomeBeenSent(entry, sessionKey)) return;
 
       const normalizedJid = `${cleanNum}@s.whatsapp.net`;
       const targetJid = attempt === 0 ? (sock.user?.id || normalizedJid) : normalizedJid;
@@ -275,7 +311,7 @@ async function maybeSendWelcomeOnce(sock, entry) {
 
       try {
         await sock.sendMessage(targetJid, { text: welcomeText });
-        dejaBienvenueSession.add(sessionKey);
+        markWelcomeSent(entry, sessionKey);
         console.log(`[WELCOME-PAIRING] Bienvenue voye OK`);
         logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to connected device");
         return;
@@ -351,13 +387,14 @@ async function startSocket(entry) {
 
     if (connection === "close") {
       entry.connected = false;
-      clearWelcomeSession(entry, sock);
+      inFlightWelcomes.delete(getWelcomeSessionKey(entry, sock).sessionKey);
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const isLoggedOut = statusCode === DisconnectReason.loggedOut;
 
       logger.info({ session: entry.key, statusCode, isLoggedOut }, "WhatsApp session closed");
 
       if (isLoggedOut) {
+        clearWelcomeSession(entry, sock);
         entry.registered = false;
         entry.code = null;
         entry.codeExpiresAt = 0;
