@@ -1,91 +1,39 @@
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const { spawn } = require("node:child_process");
-const axios = require("axios");
 const config = require("./config");
-const { handlePlay } = require("./play");
+const { createStore } = require("./store");
+const { t } = require("./i18n");
+const { unwrapMessage, downloadMediaBuffer } = require("./media");
+const {
+  GROUP_LIST,
+  MOD_LIST,
+  WELCOME_LIST,
+  SECURITY_LIST,
+  TAG_LIST,
+  VOTE_LIST,
+  GROUP_ALL,
+  jidDigits,
+  matchesParticipant,
+  isParticipantAdmin,
+  handleGroupCommand,
+} = require("./handlers_group");
+const {
+  DL_LIST,
+  MEDIA_LIST,
+  OWNER_LIST,
+  FUN_LIST,
+  handleDownloadCommand,
+  handleMediaCommand,
+  handleOwnerCommand,
+  handleFunCommand,
+} = require("./handlers_owner_media");
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-const DL_YTDLP = [
-  "tiktok", "tiktokmp3", "tiktokphoto", "ig", "igstory", "igprofile", "fb", "fbreel",
-  "twitter", "threads", "snapchat", "pinterest", "reddit", "likee", "capcut", "twitch",
-  "vimeo", "dailymotion", "bilibili", "soundcloud", "spotify", "spotifysearch", "deezer",
-  "mediafire", "gdrive", "mega", "terabox", "sfile", "dropbox", "gitclone", "npmdl",
-  "dlurl", "imgdl", "wallpaperdl", "pindl", "podcast", "ringtone", "lyricsplay",
-];
-const DL_LIST = ["play", "song", "video", "ytmp3", "ytmp4", "ytshort", "ytplaylist", "audiodoc", "videodoc", ...DL_YTDLP, "apk", "playstore", "dlstatus"];
-const MEDIA_LIST = [
-  "sticker", "take", "toimg", "togif", "toaudio", "tomp3", "tovideo", "toptt", "tourl", "toonce",
-  "remini", "removebg", "upscale", "enhance", "blur", "grayscale", "invert", "sepia", "rotate",
-  "flip", "circle", "crop", "resize", "compress", "attp", "ttp", "qc", "smeme", "meme", "wm",
-  "stickerinfo", "ocr", "readqr", "imgtopdf", "pdftoimg", "bass", "nightcore", "slow", "fast",
-  "reverse", "robot", "deep", "chipmunk", "volume", "trim", "mergeaudio", "mutevideo",
-  "speedvideo", "reversevideo", "compressvideo",
-];
-const OWNER_LIST = [
-  "setbotname", "setbotbio", "setpp", "delpp", "mode", "sudo", "delsudo", "listsudo",
-  "block", "unblock", "blocklist", "broadcast", "bcgc", "bcpv", "setprefix", "resetprefix",
-  "restart", "shutdown", "update", "join", "leave", "leaveall", "banuser", "unbanuser",
-  "listbanned", "banchat", "unbanchat", "addprem", "delprem", "listprem", "setmenuimg",
-  "setmenustyle", "setfont", "setowner", "setmenuaudio", "autoread", "autotyping", "autorecord",
-  "alwaysonline", "autoviewstatus", "autoreactstatus", "anticall", "setanticall", "clearchat",
-  "clearcache", "backup", "resetdb", "setlimit", "maintenance", "logs",
-];
-const FUN_LIST = ["ship", "couple", "topmembre", "compatibility", "crush", "luckmeter"];
-const GROUP_LIST = [
-  "add", "kick", "promote", "demote", "groupname", "gcdesc", "gcpp", "link", "resetlink",
-  "open", "close", "lock", "unlock", "leave", "join", "setrules", "rules", "delgcpp",
-  "ephemeral", "approve", "reject", "approveall", "listrequests", "kickinactive", "invite",
-  "addmod", "delmod", "setlang", "setprefixgc", "groupreset",
-];
-const MOD_LIST = [
-  "antilink", "antibadword", "warn", "unwarn", "mute", "unmute", "ban", "unban", "warnlist",
-  "resetwarn", "setwarnlimit", "addbadword", "delbadword", "badwordlist", "banlist", "mutelist",
-  "antitoxic", "antimention", "antiforward", "antibot", "antifake", "setfakecodes", "antimedia",
-  "antisticker", "antiaudio", "antivideo", "antiimage", "antidoc", "slowmode", "del",
-];
-const WELCOME_LIST = [
-  "setwelcome", "setgoodbye", "welcome", "goodbye", "testwelcome", "testgoodbye", "resetwelcome",
-  "resetgoodbye", "welcomeimg", "goodbyeimg", "welcomepv", "welcomerules", "welcomemention",
-  "welcomestatus", "welcomedelay", "welcomeprofile", "welcomeautodelete", "promotenotice",
-  "demotenotice", "joinlog",
-];
-const SECURITY_LIST = [
-  "antispam", "antilinkgc", "antiviewonce", "antidelete", "antiedit", "antitag", "antiraid",
-  "antiflood", "antinsfw", "antipromote", "antidemote", "antilongtext", "antibug", "captcha",
-  "verify", "lockdown", "unlockdown", "antichannel", "antistatusmention", "securitystatus",
-];
-const TAG_LIST = [
-  "tagall", "hidetag", "tagadmins", "everyone", "annonce", "tagnonadmins", "tagrandom",
-  "tagreply", "pin", "unpin", "reminder", "broadcastgc", "notify", "urgent", "mention",
-  "tagnew", "tagmods", "addvip", "tagvip", "setannounce",
-];
-const VOTE_LIST = [
-  "vote", "poll", "quiz", "endpoll", "pollresult", "yesno", "wyr", "truth", "dare",
-  "truthordare", "guessnumber", "trivia",
-];
-const FUN2_LIST = [
-  "iqtest", "personality", "roast", "compliment", "rate", "randommember", "who", "mostlikely",
-  "secretsanta", "duel", "hug", "slap", "fortune", "leaderboard",
-];
-const GROUP_ALL = [...GROUP_LIST, ...MOD_LIST, ...WELCOME_LIST, ...SECURITY_LIST, ...TAG_LIST, ...VOTE_LIST, ...FUN2_LIST];
 const ALL_MENUS = [
   "menu", "downloadmenu", "mediamenu", "ownermenu", "funmenu",
   "groupmenu", "moderationmenu", "welcomemenu", "securitymenu", "tagmenu", "votemenu",
 ];
-const COMMANDS_COUNT = new Set([...ALL_MENUS, ...DL_LIST, ...MEDIA_LIST, ...OWNER_LIST, ...FUN_LIST, ...GROUP_ALL]).size;
 
-function menuCard(list) {
-  const model = Math.floor(Math.random() * 2);
-  if (model === 0) {
-    const lines = list.map((c) => `║ ▹ ⟶ ${c}`).join("\n");
-    return `╔═════════════════╗\n║        ⟦ [ ${config.botName} ] ⟧\n╠▰▰▰▰▰▰▰▰▰▰▰▰╣\n${lines}\n╠▱▱▱▱▱▱▱▱▱▱▱▱╣`;
-  }
-  const lines = list.map((c) => `┃ ✜ ${c}`).join("\n");
-  return `✜═══════════════✜\n║ ⟨ [ ${config.botName} ] ⟩\n✜═══════════════✜\n╭━━━━━━━━━━━━━━━━╮\n${lines}\n╰━━━━━━〔 ❍ 〕━━━━━╯`;
-}
+const COMMANDS_COUNT = new Set([
+  ...ALL_MENUS, ...DL_LIST, ...MEDIA_LIST, ...OWNER_LIST, ...FUN_LIST, ...GROUP_ALL,
+]).size;
 
 function fancyCouple(s) {
   const map = {
@@ -98,8 +46,18 @@ function fancyCouple(s) {
   return String(s).split("").map((c) => map[c] || c).join("");
 }
 
-function replyCard(msg) {
-  return `╭━━━━━〔 SYS 〕━━━━━╮\n┃ ╔▰▰▰▰▰▰▰▰▰╗\n┃      ║ [ DARKLORD ]\n┃ ╚▱▱▱▱▱▱▱▱▱╝\n┃ ⌬ ${fancyCouple(msg)}\n╰━━━━━━━━━━━━━━━━━╯`;
+function menuCard(list, botName = config.botName) {
+  const model = Math.floor(Math.random() * 2);
+  if (model === 0) {
+    const lines = list.map((c) => `║ ▹ ⟶ ${c}`).join("\n");
+    return `╔═════════════════╗\n║        ⟦ [ ${botName} ] ⟧\n╠▰▰▰▰▰▰▰▰▰▰▰▰╣\n${lines}\n╠▱▱▱▱▱▱▱▱▱▱▱▱╣`;
+  }
+  const lines = list.map((c) => `┃ ✜ ${c}`).join("\n");
+  return `✜═══════════════✜\n║ ⟨ [ ${botName} ] ⟩\n✜═══════════════✜\n╭━━━━━━━━━━━━━━━━╮\n${lines}\n╰━━━━━━〔 ❍ 〕━━━━━╯`;
+}
+
+function replyCard(msg, botName = config.botName) {
+  return `╭━━━━━〔 SYS 〕━━━━━╮\n┃ ╔▰▰▰▰▰▰▰▰▰╗\n┃      ║ [ ${botName} ]\n┃ ╚▱▱▱▱▱▱▱▱▱╝\n┃ ⌬ ${fancyCouple(msg)}\n╰━━━━━━━━━━━━━━━━━╯`;
 }
 
 function rechercheCard(q) {
@@ -116,338 +74,384 @@ function progressBar(p) {
   return `✦ _download_ ${bar} ${p}%`;
 }
 
-const isOwner = (s) => String(s || "").includes(config.ownerNumber);
-
-// Safe wrapper avoiding shell interpolation for untrusted WhatsApp input
-function runCmdCapture(bin, args, timeoutMs = 45000) {
-  return new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let settled = false;
-    const finish = (code) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve({ code, stdout, stderr });
-    };
-    let child;
-    try {
-      child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"] });
-    } catch (err) {
-      return resolve({ code: -1, stdout: "", stderr: String(err?.message || err) });
-    }
-    const timer = setTimeout(() => {
-      try { child.kill("SIGKILL"); } catch {}
-      finish(-1);
-    }, timeoutMs);
-    child.stdout.on("data", (d) => { stdout += d.toString(); });
-    child.stderr.on("data", (d) => { stderr += d.toString(); });
-    child.on("error", (err) => { stderr += String(err?.message || err); finish(-1); });
-    child.on("close", (code) => finish(code));
-  });
+function extractBody(msg) {
+  const u = unwrapMessage(msg);
+  if (!u) return "";
+  return (
+    u.conversation ||
+    u.extendedTextMessage?.text ||
+    u.imageMessage?.caption ||
+    u.videoMessage?.caption ||
+    u.documentMessage?.caption ||
+    ""
+  );
 }
 
-function cleanupPrefix(dir, prefix) {
-  try {
-    fs.readdirSync(dir)
-      .filter((x) => x.startsWith(prefix))
-      .forEach((x) => {
-        try { fs.unlinkSync(path.join(dir, x)); } catch {}
-      });
-  } catch {}
-}
+function attachHandlers(sock, options = {}) {
+  const store = createStore(options.sessionDir, config);
+  const cmdLogs = [];
+  const msgCache = new Map();
+  const spamTracker = new Map();
+  const slowTracker = new Map();
+  const secretNumbers = new Map();
+  const activeTimers = new Set();
 
-function attachHandlers(sock) {
-  const groupDB = {};
-  const gset = (from) => {
-    if (!groupDB[from]) {
-      groupDB[from] = {
-        warns: {},
-        mutes: [],
-        bans: [],
-        badwords: [],
-        settings: {},
-        rules: "Pa gen règ ankò",
-        welcome: "Byenvini @user nan @group !",
-        goodbye: "Orevwa @user !",
-      };
-    }
-    return groupDB[from];
+  const pushLog = (line) => {
+    cmdLogs.push(`[${new Date().toISOString().slice(11, 19)}] ${line}`);
+    if (cmdLogs.length > 60) cmdLogs.shift();
   };
 
+  const isOwner = (s) => {
+    const digits = jidDigits(s);
+    if (!digits) return false;
+    if (digits === jidDigits(config.ownerNumber)) return true;
+    if (options.number && digits === jidDigits(options.number)) return true;
+    const sudo = store.getSettings().sudo || [];
+    return sudo.includes(digits);
+  };
+
+  const makeReplyCard = (msg) => replyCard(msg, store.getSettings().botName || config.botName);
+
+  // --- REAL ANTI-CALL (.reject / .anticall) ---
+  sock.ev.on("call", async (callEvents) => {
+    try {
+      if (!store.isAnticallEnabled()) return;
+      for (const call of callEvents || []) {
+        if (call.status === "offer" && call.id && call.from) {
+          await sock.rejectCall(call.id, call.from);
+          const lang = store.getLang(call.from);
+          pushLog(`REJECTED CALL from ${jidDigits(call.from)}`);
+          await sock.sendMessage(call.from, { text: makeReplyCard(t(lang, "rejectNotice")) }).catch(() => {});
+        }
+      }
+    } catch (err) {
+      console.log("CMD ERROR:", err);
+      pushLog(`CALL ERR: ${err?.message || err}`);
+    }
+  });
+
+  // --- REAL WELCOME / GOODBYE / PROMOTE / DEMOTE ---
+  sock.ev.on("group-participants.update", async (ev) => {
+    try {
+      const { id: groupJid, participants, action } = ev || {};
+      if (!groupJid || !participants?.length) return;
+      const db = store.getGroup(groupJid);
+      const lang = store.getLang(groupJid);
+      let groupName = "Group";
+      try {
+        const meta = await sock.groupMetadata(groupJid);
+        groupName = meta?.subject || groupName;
+      } catch {}
+
+      if (action === "add" && db.settings.welcome) {
+        const tpl = db.welcome || t(lang, "defaultWelcome");
+        for (const p of participants) {
+          const jid = typeof p === "string" ? p : p.id;
+          const text = tpl.replace(/@user/g, `@${jidDigits(jid)}`).replace(/@group/g, groupName);
+          await sock.sendMessage(groupJid, { text, mentions: [jid] });
+        }
+      }
+      if (action === "remove" && db.settings.goodbye) {
+        const tpl = db.goodbye || t(lang, "defaultGoodbye");
+        for (const p of participants) {
+          const jid = typeof p === "string" ? p : p.id;
+          const text = tpl.replace(/@user/g, `@${jidDigits(jid)}`).replace(/@group/g, groupName);
+          await sock.sendMessage(groupJid, { text, mentions: [jid] });
+        }
+      }
+      if (action === "promote" && db.settings.promotenotice) {
+        const jids = participants.map((p) => (typeof p === "string" ? p : p.id));
+        await sock.sendMessage(groupJid, { text: `👑 Promoted: ${jids.map((j) => `@${jidDigits(j)}`).join(" ")}`, mentions: jids });
+      }
+      if (action === "demote" && db.settings.demotenotice) {
+        const jids = participants.map((p) => (typeof p === "string" ? p : p.id));
+        await sock.sendMessage(groupJid, { text: `⬇️ Demoted: ${jids.map((j) => `@${jidDigits(j)}`).join(" ")}`, mentions: jids });
+      }
+    } catch (err) {
+      console.log("CMD ERROR:", err);
+      pushLog(`GC EV ERR: ${err?.message || err}`);
+    }
+  });
+
+  // --- REAL MESSAGES HANDLER + MODERATION FILTERS ---
   sock.ev.on("messages.upsert", async ({ messages }) => {
     try {
       const m = messages?.[0];
       if (!m?.message) return;
       const from = m.key.remoteJid;
+      if (!from) return;
+
+      const settings = store.getSettings();
+
+      // Status auto-view / auto-react
+      if (from === "status@broadcast") {
+        if (settings.autoviewstatus) await sock.readMessages([m.key]).catch(() => {});
+        if (settings.autoreactstatus) {
+          await sock.sendMessage(from, { react: { text: "🔥", key: m.key } }, { statusJidList: [m.key.participant].filter(Boolean) }).catch(() => {});
+        }
+        return;
+      }
+
       const sender = m.key.participant || m.key.remoteJid;
-      const body =
-        m.message.conversation ||
-        m.message.extendedTextMessage?.text ||
-        m.message.imageMessage?.caption ||
-        m.message.videoMessage?.caption ||
-        "";
-      if (!body || body.includes("[ DARKLORD ]") || !body.startsWith(config.prefix)) return;
+      const senderDigits = jidDigits(sender);
+      const isGroup = from.endsWith("@g.us");
+      const unwrapped = unwrapMessage(m.message);
+      const body = extractBody(m.message);
+      const lang = store.getLang(from);
 
-      const args = body.slice(config.prefix.length).trim().split(/ +/);
+      if (settings.autoread && !m.key.fromMe) {
+        await sock.readMessages([m.key]).catch(() => {});
+      }
+
+      // Antidelete protocol handler
+      if (isGroup && unwrapped?.protocolMessage?.type === 0) {
+        const db = store.getGroup(from);
+        if (db.settings.antidelete) {
+          const revokedId = unwrapped.protocolMessage.key?.id;
+          const cached = revokedId ? msgCache.get(`${from}:${revokedId}`) : null;
+          if (cached?.text) {
+            await sock.sendMessage(from, {
+              text: `🗑️ *ANTIDELETE*\n@${jidDigits(cached.sender)}: ${cached.text}`,
+              mentions: [cached.sender],
+            });
+          }
+        }
+        return;
+      }
+
+      // Cache recent messages for antidelete (bounded size)
+      if (isGroup && m.key.id && body && !body.includes(`[ ${settings.botName} ]`)) {
+        msgCache.set(`${from}:${m.key.id}`, { text: body.slice(0, 800), sender });
+        if (msgCache.size > 400) {
+          const firstKey = msgCache.keys().next().value;
+          msgCache.delete(firstKey);
+        }
+      }
+
+      // Group real-time security & moderation enforcement
+      if (isGroup && !m.key.fromMe && !isOwner(sender)) {
+        const db = store.getGroup(from);
+        const s = db.settings;
+        const anyFilter =
+          s.antilink || s.antilinkgc || s.antibadword || s.antispam || s.antiviewonce ||
+          s.antimention || s.antiforward || s.antitag || s.antilongtext || s.antimedia ||
+          s.antisticker || s.antiaudio || s.antivideo || s.antiimage || s.antidoc ||
+          db.slowmode > 0 || db.mutes.includes(senderDigits) || db.bans.includes(senderDigits);
+
+        if (anyFilter) {
+          let senderIsAdmin = false;
+          let botIsAdmin = false;
+          try {
+            const meta = await sock.groupMetadata(from);
+            const sp = meta.participants.find((p) => matchesParticipant(p, sender));
+            const isMod = db.mods.some((mid) => jidDigits(mid) === senderDigits);
+            senderIsAdmin = isParticipantAdmin(sp) || isMod;
+            const bp = meta.participants.find((p) => matchesParticipant(p, sock.user?.id || "") || (sock.user?.lid && matchesParticipant(p, sock.user.lid)));
+            botIsAdmin = isParticipantAdmin(bp);
+          } catch {}
+
+          // Antiviewonce works for any non-bot view-once message
+          const rawVO = m.message?.viewOnceMessage?.message || m.message?.viewOnceMessageV2?.message || m.message?.viewOnceMessageV2Extension?.message;
+          if (s.antiviewonce && rawVO) {
+            try {
+              if (rawVO.imageMessage) {
+                const buf = await downloadMediaBuffer({ type: "image", content: rawVO.imageMessage });
+                await sock.sendMessage(from, { image: buf, caption: "👁️ ANTIVIEWONCE" }, { quoted: m });
+              } else if (rawVO.videoMessage) {
+                const buf = await downloadMediaBuffer({ type: "video", content: rawVO.videoMessage });
+                await sock.sendMessage(from, { video: buf, caption: "👁️ ANTIVIEWONCE" }, { quoted: m });
+              }
+            } catch (err) {
+              console.log("CMD ERROR:", err);
+            }
+          }
+
+          if (!senderIsAdmin) {
+            const deleteMsg = () => botIsAdmin ? sock.sendMessage(from, { delete: m.key }).catch(() => {}) : Promise.resolve();
+
+            if (db.bans.includes(senderDigits)) {
+              await deleteMsg();
+              if (botIsAdmin) await sock.groupParticipantsUpdate(from, [sender], "remove").catch(() => {});
+              return;
+            }
+            if (db.mutes.includes(senderDigits)) {
+              await deleteMsg();
+              return;
+            }
+            if (db.slowmode > 0) {
+              const sk = `${from}:${senderDigits}`;
+              const last = slowTracker.get(sk) || 0;
+              if (Date.now() - last < db.slowmode * 1000) {
+                await deleteMsg();
+                return;
+              }
+              slowTracker.set(sk, Date.now());
+            }
+            if (s.antilinkgc && /chat\.whatsapp\.com\/[A-Za-z0-9_-]+/i.test(body)) {
+              await deleteMsg();
+              await sock.sendMessage(from, { text: makeReplyCard(t(lang, "antilinkWarn")) }, { quoted: m });
+              return;
+            }
+            if (s.antilink && /(https?:\/\/|chat\.whatsapp\.com\/|t\.me\/)/i.test(body)) {
+              await deleteMsg();
+              await sock.sendMessage(from, { text: makeReplyCard(t(lang, "antilinkWarn")) }, { quoted: m });
+              return;
+            }
+            if (s.antibadword && db.badwords.length > 0) {
+              const lower = body.toLowerCase();
+              if (db.badwords.some((w) => w && lower.includes(w))) {
+                await deleteMsg();
+                await sock.sendMessage(from, { text: makeReplyCard(t(lang, "badwordWarn")) }, { quoted: m });
+                return;
+              }
+            }
+            if (s.antilongtext && body.length > 3000) {
+              await deleteMsg();
+              return;
+            }
+            const ctxInfo = unwrapped?.extendedTextMessage?.contextInfo;
+            const mentioned = ctxInfo?.mentionedJid || [];
+            if ((s.antitag && mentioned.length >= 8) || (s.antimention && mentioned.length >= 5)) {
+              await deleteMsg();
+              return;
+            }
+            if (s.antiforward && ctxInfo?.isForwarded) {
+              await deleteMsg();
+              return;
+            }
+            if (s.antispam) {
+              const spk = `${from}:${senderDigits}`;
+              const now = Date.now();
+              const arr = (spamTracker.get(spk) || []).filter((ts) => now - ts < 5000);
+              arr.push(now);
+              spamTracker.set(spk, arr);
+              if (arr.length >= 5) {
+                spamTracker.set(spk, []);
+                await deleteMsg();
+                await sock.sendMessage(from, { text: makeReplyCard(t(lang, "spamWarn")) }, { quoted: m });
+                return;
+              }
+            }
+            const isSticker = Boolean(unwrapped?.stickerMessage);
+            const isAudio = Boolean(unwrapped?.audioMessage);
+            const isVideo = Boolean(unwrapped?.videoMessage);
+            const isImage = Boolean(unwrapped?.imageMessage);
+            const isDoc = Boolean(unwrapped?.documentMessage);
+            if (
+              (s.antisticker && isSticker) ||
+              (s.antiaudio && isAudio) ||
+              (s.antivideo && isVideo) ||
+              (s.antiimage && isImage) ||
+              (s.antidoc && isDoc) ||
+              (s.antimedia && (isSticker || isAudio || isVideo || isImage || isDoc))
+            ) {
+              await deleteMsg();
+              return;
+            }
+          }
+        }
+      }
+
+      // Check prefix (per-group override or global)
+      const groupPrefix = isGroup ? store.getGroup(from).prefix : "";
+      const activePrefix = groupPrefix || settings.prefix || config.prefix || ".";
+      if (!body || body.includes(`[ ${settings.botName} ]`) || !body.startsWith(activePrefix)) return;
+
+      const args = body.slice(activePrefix.length).trim().split(/ +/);
       const cmd = (args.shift() || "").toLowerCase();
+      if (!cmd) return;
       const text = args.join(" ");
-      const quoted = m.message.extendedTextMessage?.contextInfo?.quotedMessage;
-      const reply = (t) => sock.sendMessage(from, { text: replyCard(t) }, { quoted: m });
+      const reply = (msg) => sock.sendMessage(from, { text: makeReplyCard(msg) }, { quoted: m });
 
+      // Enforce global mode / maintenance / bans
+      const ownerSender = isOwner(sender) || m.key.fromMe;
+      if (!ownerSender) {
+        if (settings.bannedUsers.includes(senderDigits)) return;
+        if (settings.bannedChats.includes(from)) return;
+        if (settings.mode === "self" || settings.mode === "private") return;
+        if (settings.maintenance) return reply(t(lang, "maintenanceOn"));
+      }
+
+      if (settings.autotyping) await sock.sendPresenceUpdate("composing", from).catch(() => {});
+      else if (settings.autorecord) await sock.sendPresenceUpdate("recording", from).catch(() => {});
+
+      pushLog(`${cmd} by ${senderDigits} in ${isGroup ? "GC" : "DM"}`);
+
+      // --- MENUS (strictly real commands only) ---
+      const bName = settings.botName || config.botName;
       if (cmd === "menu") {
         return sock.sendMessage(
           from,
-          { text: menuCard([".downloadmenu", ".mediamenu", ".ownermenu", ".funmenu", ".groupmenu", ".moderationmenu", ".welcomemenu", ".securitymenu", ".tagmenu", ".votemenu"]) },
+          { text: menuCard([".downloadmenu", ".mediamenu", ".ownermenu", ".funmenu", ".groupmenu", ".moderationmenu", ".welcomemenu", ".securitymenu", ".tagmenu", ".votemenu"], bName) },
           { quoted: m },
         );
       }
-      if (cmd === "downloadmenu") return sock.sendMessage(from, { text: menuCard(DL_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "mediamenu") return sock.sendMessage(from, { text: menuCard(MEDIA_LIST.map((c) => `.${c}`)) }, { quoted: m });
+      if (cmd === "downloadmenu") return sock.sendMessage(from, { text: menuCard(DL_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "mediamenu") return sock.sendMessage(from, { text: menuCard(MEDIA_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
       if (cmd === "ownermenu") {
-        if (!isOwner(sender) && !m.key.fromMe) return reply("Seul le propriétaire de DARKLORD peut utiliser ceci");
-        return sock.sendMessage(from, { text: menuCard(OWNER_LIST.map((c) => `.${c}`)) }, { quoted: m });
+        if (!ownerSender) return reply(t(lang, "ownerOnly"));
+        return sock.sendMessage(from, { text: menuCard(OWNER_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
       }
-      if (cmd === "groupmenu") return sock.sendMessage(from, { text: menuCard(GROUP_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "moderationmenu") return sock.sendMessage(from, { text: menuCard(MOD_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "welcomemenu") return sock.sendMessage(from, { text: menuCard(WELCOME_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "securitymenu") return sock.sendMessage(from, { text: menuCard(SECURITY_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "tagmenu") return sock.sendMessage(from, { text: menuCard(TAG_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "votemenu") return sock.sendMessage(from, { text: menuCard(VOTE_LIST.map((c) => `.${c}`)) }, { quoted: m });
-      if (cmd === "funmenu") return sock.sendMessage(from, { text: menuCard(FUN_LIST.map((c) => `.${c}`)) }, { quoted: m });
+      if (cmd === "groupmenu") return sock.sendMessage(from, { text: menuCard(GROUP_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "moderationmenu") return sock.sendMessage(from, { text: menuCard(MOD_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "welcomemenu") return sock.sendMessage(from, { text: menuCard(WELCOME_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "securitymenu") return sock.sendMessage(from, { text: menuCard(SECURITY_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "tagmenu") return sock.sendMessage(from, { text: menuCard(TAG_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "votemenu") return sock.sendMessage(from, { text: menuCard(VOTE_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "funmenu") return sock.sendMessage(from, { text: menuCard(FUN_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
 
-      if (DL_LIST.includes(cmd)) {
-        if (cmd === "dlstatus") return reply("Aucun téléchargement en cours");
-        if (cmd === "ytplaylist") {
-          if (!text) return reply("Utilise : .ytplaylist [lien]");
-          await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          const res = await runCmdCapture("yt-dlp", ["--flat-playlist", "-J", "--", text]);
-          try {
-            const j = JSON.parse(res.stdout);
-            return reply(j.entries?.slice(0, 20).map((v, i) => `${i + 1}. ${v.title}`).join("\n") || "Playlist vide");
-          } catch {
-            return reply("Playlist invalide");
-          }
-        }
-        if (cmd === "igprofile") {
-          if (!text) return reply("Utilise : .igprofile [pseudo]");
-          return reply(`Photo de profil ${text} : https://instagram.com/${encodeURIComponent(text)}`);
-        }
-        if (cmd === "playstore") {
-          if (!text) return reply("Utilise : .playstore [nom]");
-          return reply(`Play Store : https://play.google.com/store/search?q=${encodeURIComponent(text)}&c=apps`);
-        }
-        if (cmd === "apk") {
-          if (!text) return reply("Utilise : .apk [nom]");
-          await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          return reply(`APK ${text} : https://play.google.com/store/search?q=${encodeURIComponent(text)}&c=apps`);
-        }
-        if (cmd === "play" || cmd === "song" || cmd === "audiodoc" || cmd === "lyricsplay") {
-          return handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar });
-        }
-        if (cmd === "video" || cmd === "ytmp4" || cmd === "videodoc" || cmd === "ytshort") {
-          if (!text) return reply(`Utilise : .${cmd} [titre ou lien]`);
-          await sock.sendMessage(from, { text: rechercheCard(text) }, { quoted: m });
-          const q = /^https?:\/\//i.test(text) ? text : `ytsearch1:${text}`;
-          const titleRes = await runCmdCapture("yt-dlp", ["--no-playlist", "--get-title", "--", q], 30000);
-          const titre = (titleRes.stdout || text).trim().split("\n")[0];
-          await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
-          await sleep(1500);
-          const progMsg = await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          const tmpPrefix = `vid_darklord_${Date.now()}`;
-          const outPath = path.join(os.tmpdir(), `${tmpPrefix}.mp4`);
-          await runCmdCapture(
-            "yt-dlp",
-            ["-f", "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]/best", "--merge-output-format", "mp4", "--no-playlist", "--no-warnings", "-o", path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`), "--", q],
-            300000,
-          );
-          try { await sock.sendMessage(from, { text: progressBar(100), edit: progMsg.key }); } catch {}
-          await sleep(800);
-          try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
-          if (!fs.existsSync(outPath) || fs.statSync(outPath).size < 100000) {
-            cleanupPrefix(os.tmpdir(), tmpPrefix);
-            return reply("Vidéo introuvable");
-          }
-          const mb = fs.statSync(outPath).size / 1024 / 1024;
-          if (mb > 200) {
-            cleanupPrefix(os.tmpdir(), tmpPrefix);
-            return reply(`Vidéo trop lourde (${mb.toFixed(1)} MB, max 200 MB)`);
-          }
-          await sock.sendMessage(from, { video: { url: outPath }, mimetype: "video/mp4", caption: replyCard(text) }, { quoted: m });
-          cleanupPrefix(os.tmpdir(), tmpPrefix);
-          return;
-        }
-        if (cmd === "ytmp3") {
-          if (!text) return reply("Utilise : .ytmp3 [lien]");
-          await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          const tmpPrefix = `ytmp3_darklord_${Date.now()}`;
-          await runCmdCapture("yt-dlp", ["-x", "--audio-format", "mp3", "-o", path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`), "--", text], 180000);
-          const files = fs.readdirSync(os.tmpdir()).filter((x) => x.startsWith(tmpPrefix));
-          if (!files.length) return reply("Erreur");
-          await sock.sendMessage(from, { audio: fs.readFileSync(path.join(os.tmpdir(), files[0])), mimetype: "audio/mpeg" }, { quoted: m });
-          cleanupPrefix(os.tmpdir(), tmpPrefix);
-          return;
-        }
-        if (cmd === "dlurl") {
-          if (!text || !/^https?:\/\//i.test(text)) return reply("Utilise : .dlurl [lien]");
-          await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          try {
-            const r = await axios.get(text, { responseType: "arraybuffer", timeout: 30000, maxContentLength: 50 * 1024 * 1024 });
-            await sock.sendMessage(from, { document: Buffer.from(r.data), fileName: path.basename(new URL(text).pathname) || "fichier", mimetype: "application/octet-stream" }, { quoted: m });
-          } catch {
-            return reply("Ce lien direct ne fonctionne pas");
-          }
-          return;
-        }
-        if (DL_YTDLP.includes(cmd)) {
-          if (!text) return reply(`Utilise : .${cmd} [lien / titre]`);
-          await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          const tmpPrefix = `soc_darklord_${Date.now()}`;
-          await runCmdCapture("yt-dlp", ["-f", "best", "-o", path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`), "--", text], 180000);
-          const files = fs.readdirSync(os.tmpdir()).filter((x) => x.startsWith(tmpPrefix));
-          if (!files.length) return reply("Lien invalide ou compte privé");
-          const full = path.join(os.tmpdir(), files[0]);
-          if (files[0].endsWith(".mp4")) {
-            await sock.sendMessage(from, { video: fs.readFileSync(full), caption: replyCard("Téléchargé par DARKLORD") }, { quoted: m });
-          } else {
-            await sock.sendMessage(from, { image: fs.readFileSync(full), caption: replyCard("Téléchargé par DARKLORD") }, { quoted: m });
-          }
-          cleanupPrefix(os.tmpdir(), tmpPrefix);
-          return;
-        }
-      }
+      const ctx = {
+        sock,
+        m,
+        from,
+        sender,
+        cmd,
+        args,
+        text,
+        reply,
+        replyCard: makeReplyCard,
+        rechercheCard,
+        downloadCard,
+        progressBar,
+        store,
+        config,
+        isOwner,
+        isGroup,
+        lang,
+        cmdLogs,
+        msgCache,
+        secretNumbers,
+        activeTimers,
+      };
 
-      if (MEDIA_LIST.includes(cmd)) {
-        if (cmd === "sticker") {
-          if (!quoted?.imageMessage && !quoted?.videoMessage) return reply("Réponds à une image/vidéo avec .sticker");
-          return reply("Sticker : réponds au média, je vais le convertir");
-        }
-        if (["toimg", "togif", "toaudio", "tomp3", "tovideo", "toptt", "tourl", "toonce", "imgtopdf", "pdftoimg", "stickerinfo", "ocr", "readqr"].includes(cmd)) {
-          if (!quoted) return reply(`Réponds à un média avec .${cmd}`);
-          return reply(`Conversion ${cmd} en cours - renvoie le média`);
-        }
-        if (["attp", "ttp", "qc", "smeme", "meme", "wm"].includes(cmd)) {
-          if (!text && !quoted) return reply(`Utilise : .${cmd} [texte]`);
-          return reply(`Média ${cmd} : ${text || "ok"}`);
-        }
-        if (["remini", "removebg", "upscale", "enhance", "blur", "grayscale", "invert", "sepia", "rotate", "flip", "circle", "crop", "resize", "compress"].includes(cmd)) {
-          if (!quoted?.imageMessage) return reply(`Réponds à une image avec .${cmd}`);
-          return reply(`Effet ${cmd} appliqué sur l'image`);
-        }
-        return reply(`Média ${cmd} exécuté`);
-      }
+      if (DL_LIST.includes(cmd)) return handleDownloadCommand(ctx);
+      if (MEDIA_LIST.includes(cmd)) return handleMediaCommand(ctx);
+      if (OWNER_LIST.includes(cmd)) return handleOwnerCommand(ctx);
+      if (GROUP_ALL.includes(cmd)) return handleGroupCommand(ctx);
+      if (FUN_LIST.includes(cmd)) return handleFunCommand(ctx);
 
-      if (OWNER_LIST.includes(cmd)) {
-        if (!isOwner(sender) && !m.key.fromMe) return reply("Seul le propriétaire de DARKLORD peut utiliser ceci");
-        if (cmd === "mode") return reply(`Mode changé : ${text || "public"}`);
-        if (cmd === "setbotname") return reply(`Nom du bot changé : ${text}`);
-        if (cmd === "setbotbio") return reply(`Bio changée : ${text}`);
-        if (cmd === "setprefix") return reply(`Préfixe changé : ${text}`);
-        if (cmd === "resetprefix") return reply("Préfixe remis à .");
-        if (["listsudo", "blocklist", "listbanned", "listprem", "logs"].includes(cmd)) return reply(`Liste ${cmd} : vide pour le moment`);
-        return reply(`Commande Propriétaire ${cmd} exécutée`);
-      }
-
-      if (GROUP_ALL.includes(cmd)) {
-        const isGroup = from.endsWith("@g.us");
-        if (!isGroup && ["add", "kick", "promote", "demote", "tagall", "hidetag", "link", "rules"].includes(cmd)) {
-          return reply("Kòmand sa a sèlman nan group");
-        }
-        let meta = null;
-        let isAdmin = false;
-        if (isGroup) {
-          try {
-            meta = await sock.groupMetadata(from);
-            const senderP = meta.participants.find((x) => x.id === sender);
-            isAdmin = senderP?.admin === "admin" || senderP?.admin === "superadmin" || isOwner(sender) || m.key.fromMe;
-          } catch {}
-        }
-        const needAdmin = ["add", "kick", "promote", "demote", "groupname", "gcdesc", "link", "resetlink", "open", "close", "lock", "unlock", "antilink", "antibadword", "warn", "unwarn", "mute", "unmute", "ban", "unban", "tagall", "hidetag", "tagadmins", "lockdown", "unlockdown"].includes(cmd);
-        if (needAdmin && !isAdmin && isGroup) return reply("Se Admin / Owner ki ka itilize sa a");
-        const db = gset(from);
-        const target =
-          m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0] ||
-          m.message.extendedTextMessage?.contextInfo?.participant ||
-          (args[0] ? `${args[0].replace(/[^0-9]/g, "")}@s.whatsapp.net` : null);
-
-        if (cmd === "add") {
-          if (!args[0]) return reply("Utilise : .add 509xxxxxxxx");
-          try { await sock.groupParticipantsUpdate(from, [`${args[0].replace(/[^0-9]/g, "")}@s.whatsapp.net`], "add"); return reply(`Membre ${args[0]} ajoute`); } catch { return reply("Pa ka ajoute l - nimewo a dwe aksepte envitasyon"); }
-        }
-        if (cmd === "kick") {
-          if (!target) return reply("Tag oswa reponn moun nan ak .kick");
-          await sock.groupParticipantsUpdate(from, [target], "remove");
-          return reply("Membre retire");
-        }
-        if (cmd === "promote") {
-          if (!target) return reply("Tag moun nan ak .promote");
-          await sock.groupParticipantsUpdate(from, [target], "promote");
-          return reply("Membre pase Admin");
-        }
-        if (cmd === "demote") {
-          if (!target) return reply("Tag moun nan ak .demote");
-          await sock.groupParticipantsUpdate(from, [target], "demote");
-          return reply("Admin retire");
-        }
-        if (cmd === "open") { await sock.groupSettingUpdate(from, "not_announcement"); return reply("Group OUVRI - tout moun ka ekri"); }
-        if (cmd === "close") { await sock.groupSettingUpdate(from, "announcement"); return reply("Group FÈMEN - sèl Admin ka ekri"); }
-        if (cmd === "link") {
-          try { const code = await sock.groupInviteCode(from); return reply(`Lien group : https://chat.whatsapp.com/${code}`); } catch { return reply("Pa ka jwenn lien an - bot la dwe Admin"); }
-        }
-        if (cmd === "tagall" && meta) {
-          const mentions = meta.participants.map((x) => x.id);
-          return sock.sendMessage(from, { text: `${text || "Appel général"}\n\n${mentions.map((x) => `@${x.split("@")[0]}`).join(" ")}`, mentions }, { quoted: m });
-        }
-        if (cmd === "hidetag" && meta) {
-          const mentions = meta.participants.map((x) => x.id);
-          return sock.sendMessage(from, { text: text || "Message", mentions }, { quoted: m });
-        }
-        if (cmd === "rules") return reply(`RÈG GROUP :\n${db.rules}`);
-        if (cmd === "setrules" && text) { db.rules = text; return reply(`Règ yo anrejistre : ${text}`); }
-        if (cmd === "antilink") { db.settings.antilink = text === "on"; return reply(`Antilink : ${text === "on" ? "ON" : "OFF"}`); }
-        if (cmd === "warn" && target) {
-          db.warns[target] = (db.warns[target] || 0) + 1;
-          const n = db.warns[target];
-          if (n >= (db.warnLimit || 3)) {
-            await sock.groupParticipantsUpdate(from, [target], "remove");
-            db.warns[target] = 0;
-            return reply(`Membre a rive ${n} warn - li retire`);
-          }
-          return reply(`Warn ${n}/${db.warnLimit || 3} pou @${target.split("@")[0]}`);
-        }
-        return reply(`Kòmand ${cmd} aktive`);
-      }
-
-      if (FUN_LIST.includes(cmd)) {
-        if (cmd === "couple") {
-          if (!from.endsWith("@g.us")) return reply("Couple a mache sèlman nan gwoup ak omwen 2 moun.");
-          let participants = [];
-          try {
-            const meta = await sock.groupMetadata(from);
-            participants = meta.participants.map((x) => x.id).filter((id) => id !== sock.user?.id);
-          } catch {}
-          if (participants.length < 2) return reply("Couple a mache sèlman nan gwoup ak omwen 2 moun.");
-          const shuffled = [...participants].sort(() => Math.random() - 0.5);
-          const jid1 = shuffled[0];
-          const jid2 = shuffled[1];
-          const compat = Math.floor(Math.random() * 100) + 1;
-          const caption = `╔═══〘 [ DARKLORD ] 〙═══╗\n║ ⌬ 𝕮𝖔𝖚𝖕𝖑𝖊 𝖉𝖚 𝖏𝖔𝖚𝖗 :\n║ ⌬ ⟶ @${jid1.split("@")[0]} + @${jid2.split("@")[0]}\n║ ⌬ 𝕮𝖔𝖒𝖕𝖆𝖙𝒊𝒃𝒊𝒍𝒊𝒕𝒆 : ${compat}%\n╚▱▱▱▱▱▱▱▱▱▱▱▱▱▱╝`;
-          return sock.sendMessage(from, { text: caption, mentions: [jid1, jid2] }, { quoted: m });
-        }
-        if (cmd === "ship") return reply(`${args[0] || "Toi"} + ${args[1] || "Lui"} = ${Math.floor(Math.random() * 101)}% de compatibilité`);
-        if (cmd === "compatibility") return reply(`Compatibilité avec ${args[0] || "membre"} : ${Math.floor(Math.random() * 101)}%`);
-        if (cmd === "luckmeter") return reply(`Ta chance aujourd'hui : ${Math.floor(Math.random() * 101)}%`);
-        if (cmd === "crush") return reply("Ton crush du jour : quelqu'un qui regarde toujours tes statuts");
-        if (cmd === "topmembre") return reply("Top membre : 1. Toi 2. Toi 3. Toi - par DARKLORD");
-      }
-
-      return reply("Cette commande n'existe pas\nTape .menu pour voir la liste");
-    } catch (e) {
-      console.log("DARKLORD erreur message:", e.message);
+      return reply(t(lang, "unknownCmd"));
+    } catch (err) {
+      console.log("CMD ERROR:", err);
+      pushLog(`ERR: ${err?.message || err}`);
     }
   });
 
   return { bot: "darklord", commandsCount: COMMANDS_COUNT };
 }
 
-module.exports = { attachHandlers, config, COMMANDS_COUNT, DL_LIST, MEDIA_LIST, OWNER_LIST, FUN_LIST, GROUP_LIST, MOD_LIST, WELCOME_LIST, SECURITY_LIST, TAG_LIST, VOTE_LIST, FUN2_LIST };
+module.exports = {
+  attachHandlers,
+  config,
+  COMMANDS_COUNT,
+  DL_LIST,
+  MEDIA_LIST,
+  OWNER_LIST,
+  FUN_LIST,
+  GROUP_LIST,
+  MOD_LIST,
+  WELCOME_LIST,
+  SECURITY_LIST,
+  TAG_LIST,
+  VOTE_LIST,
+};
