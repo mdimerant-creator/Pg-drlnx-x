@@ -4,6 +4,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const axios = require("axios");
 const config = require("./config");
+const { handlePlay } = require("./play");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -242,47 +243,7 @@ function attachHandlers(sock) {
           return reply(`APK ${text} : https://play.google.com/store/search?q=${encodeURIComponent(text)}&c=apps`);
         }
         if (cmd === "play" || cmd === "song" || cmd === "audiodoc" || cmd === "lyricsplay") {
-          if (!text) return reply(`Utilise : .${cmd} [titre]`);
-          await sock.sendMessage(from, { text: rechercheCard(text) }, { quoted: m });
-          const titleRes = await runCmdCapture("yt-dlp", ["--get-title", "--", `ytsearch1:${text}`], 30000);
-          const titre = (titleRes.stdout || text).trim().split("\n")[0];
-          await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
-          await sleep(1500);
-          let progMsg = await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-          let lastP = 0;
-          const updateProgress = async (p) => {
-            if (p === lastP) return;
-            lastP = p;
-            try {
-              await sock.sendMessage(from, { text: progressBar(p), edit: progMsg.key });
-            } catch {
-              try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
-              progMsg = await sock.sendMessage(from, { text: progressBar(p) }, { quoted: m });
-            }
-          };
-          const tmpPrefix = `dl_darklord_${Date.now()}`;
-          const outTmpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
-          const fakeTimer = setInterval(() => {
-            if (lastP < 95) updateProgress(Math.min(95, lastP + 6 + Math.floor(Math.random() * 5))).catch(() => {});
-          }, 1800);
-          const dlRes = await runCmdCapture(
-            "yt-dlp",
-            ["-x", "--audio-format", "mp3", "--no-playlist", "--newline", "-o", outTmpl, "--", `ytsearch1:${text}`],
-            180000,
-          );
-          clearInterval(fakeTimer);
-          await updateProgress(100);
-          await sleep(1000);
-          try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
-          const files = fs.readdirSync(os.tmpdir()).filter((x) => x.startsWith(tmpPrefix));
-          if (!files.length || dlRes.code !== 0) {
-            cleanupPrefix(os.tmpdir(), tmpPrefix);
-            return reply("Musique introuvable, réessaie");
-          }
-          const full = path.join(os.tmpdir(), files[0]);
-          await sock.sendMessage(from, { audio: fs.readFileSync(full), mimetype: "audio/mpeg", fileName: files[0] }, { quoted: m });
-          cleanupPrefix(os.tmpdir(), tmpPrefix);
-          return;
+          return handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar });
         }
         if (cmd === "video" || cmd === "ytmp4" || cmd === "videodoc" || cmd === "ytshort") {
           if (!text) return reply(`Utilise : .${cmd} [titre ou lien]`);
