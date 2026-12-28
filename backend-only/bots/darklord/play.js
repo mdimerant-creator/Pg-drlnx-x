@@ -2,7 +2,6 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
-const axios = require("axios");
 const yts = require("yt-search");
 
 const DOWNLOAD_TIMEOUT_MS = 90000;
@@ -50,7 +49,7 @@ function cleanupPrefix(dir, prefix) {
         try { fs.unlinkSync(path.join(dir, x)); } catch {}
       });
   } catch (err) {
-    console.log("PLAY ERROR:", "[cleanup]", err);
+    console.log("PLAY ERROR:", err);
   }
 }
 
@@ -78,7 +77,7 @@ function findDownloadedAudio(dir, prefix) {
       }
     }
   } catch (err) {
-    console.log("PLAY ERROR:", "[findAudio]", err);
+    console.log("PLAY ERROR:", err);
   }
   return null;
 }
@@ -103,9 +102,7 @@ function buildAudioFileName(title, author, ext = ".mp3") {
   const safeExt = ALLOWED_AUDIO_EXTS.has(ext.toLowerCase()) ? ext.toLowerCase() : ".mp3";
   const safeTitle = sanitizeFilePart(title, "Audio");
   const safeAuthor = sanitizeFilePart(author, "");
-  if (!safeAuthor) return `${safeTitle}${safeExt}`;
-  // Avoid duplicating artist when title already contains it (e.g. "Alan Walker - Faded")
-  if (safeTitle.toLowerCase().includes(safeAuthor.toLowerCase())) {
+  if (!safeAuthor || safeTitle.toLowerCase().includes(safeAuthor.toLowerCase())) {
     return `${safeTitle}${safeExt}`;
   }
   return `${safeTitle} - ${safeAuthor}${safeExt}`;
@@ -120,12 +117,12 @@ async function compressToMp3128k(audio, tmpPrefix, timeoutMs = DOWNLOAD_TIMEOUT_
     timeoutMs,
   );
   if (ffRes.code !== 0 || !fs.existsSync(outFull)) {
-    console.log("PLAY ERROR:", "[ffmpeg]", ffRes.stderr || `ffmpeg compress exit ${ffRes.code}`);
+    console.log("PLAY ERROR:", ffRes.stderr || `ffmpeg compress exit ${ffRes.code}`);
     return null;
   }
   const stat = fs.statSync(outFull);
   if (!stat.isFile() || stat.size < MIN_AUDIO_BYTES) {
-    console.log("PLAY ERROR:", "[ffmpeg]", `Compressed audio too small (${stat.size} bytes)`);
+    console.log("PLAY ERROR:", `Compressed audio too small (${stat.size} bytes)`);
     return null;
   }
   return {
@@ -137,11 +134,8 @@ async function compressToMp3128k(audio, tmpPrefix, timeoutMs = DOWNLOAD_TIMEOUT_
   };
 }
 
-// Primary search: yt-search
-// Authorized fallback 1: Official YouTube Data API v3 (if YOUTUBE_API_KEY env var is set)
-// Authorized fallback 2: yt-dlp official metadata JSON lookup
+// Search: yt-search only (no env vars required)
 async function searchTrack(query) {
-  // 1. yt-search
   try {
     const res = await yts(query);
     const first = res && Array.isArray(res.videos) ? res.videos[0] : null;
@@ -153,216 +147,52 @@ async function searchTrack(query) {
         duration: first.timestamp || "",
       };
     }
-    console.log("PLAY ERROR:", "[search]", `yt-search returned no URL for "${query}"`);
+    console.log("PLAY ERROR:", `yt-search returned no URL for "${query}"`);
   } catch (err) {
-    console.log("PLAY ERROR:", "[search]", err);
+    console.log("PLAY ERROR:", err);
   }
-
-  // 2. Official YouTube Data API v3 (authorized key via env)
-  const ytApiKey = process.env.YOUTUBE_API_KEY;
-  if (ytApiKey) {
-    try {
-      const apiRes = await axios.get("https://www.googleapis.com/youtube/v3/search", {
-        params: {
-          part: "snippet",
-          type: "video",
-          maxResults: 1,
-          q: query,
-          key: ytApiKey,
-        },
-        timeout: 15000,
-      });
-      const item = apiRes.data && Array.isArray(apiRes.data.items) ? apiRes.data.items[0] : null;
-      const videoId = item && item.id ? item.id.videoId : "";
-      if (videoId) {
-        return {
-          title: item.snippet?.title || query,
-          url: `https://www.youtube.com/watch?v=${videoId}`,
-          author: item.snippet?.channelTitle || "",
-          duration: "",
-        };
-      }
-      console.log("PLAY ERROR:", "[search]", `YouTube Data API returned no video for "${query}"`);
-    } catch (err) {
-      console.log("PLAY ERROR:", "[search]", err);
-    }
-  }
-
-  // 3. yt-dlp metadata search fallback (keeps info.url populated)
-  try {
-    const metaRes = await runCmdCapture(
-      "yt-dlp",
-      ["--dump-json", "--no-playlist", "--no-warnings", "--default-search", "ytsearch1", "--", query],
-      30000,
-    );
-    if (metaRes.code === 0 && metaRes.stdout.trim()) {
-      const info = JSON.parse(metaRes.stdout.trim().split("\n")[0]);
-      const resolvedUrl = info.webpage_url || info.original_url || (info.id ? `https://www.youtube.com/watch?v=${info.id}` : "");
-      if (resolvedUrl) {
-        return {
-          title: info.title || query,
-          url: resolvedUrl,
-          author: info.artist || info.uploader || info.channel || "",
-          duration: info.duration_string || "",
-        };
-      }
-    }
-    console.log("PLAY ERROR:", "[search]", metaRes.stderr || `yt-dlp metadata search exit ${metaRes.code}`);
-  } catch (err) {
-    console.log("PLAY ERROR:", "[search]", err);
-  }
-
   return null;
 }
 
+// Download: yt-dlp only (3 attempts, zero env vars required)
 async function downloadWithYtDlp(targetUrl, tmpPrefix, totalTimeoutMs = DOWNLOAD_TIMEOUT_MS) {
   const outTmpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
-  const common = [
-    "--no-playlist",
-    "--no-warnings",
-    "--newline",
-    "-o", outTmpl,
-  ];
+  const common = ["--no-playlist", "--no-warnings", "--newline", "-o", outTmpl];
   const startedAt = Date.now();
-  const attempt1Timeout = Math.max(15000, Math.min(45000, totalTimeoutMs));
+  const attemptTimeout = () => Math.max(15000, Math.min(40000, totalTimeoutMs - (Date.now() - startedAt)));
 
-  // Attempt 1: bestaudio[ext=m4a]/bestaudio/best directly (no forced ffmpeg mp3 conversion)
-  const rawRes = await runCmdCapture(
+  // Esè 1: mp3 128K
+  const res1 = await runCmdCapture(
     "yt-dlp",
-    [...common, "-f", "bestaudio[ext=m4a]/bestaudio/best", "--", targetUrl],
-    attempt1Timeout,
+    [...common, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "128K", "--", targetUrl],
+    attemptTimeout(),
   );
   let audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
   if (audio) return audio;
-  console.log("PLAY ERROR:", "[yt-dlp-1]", rawRes.stderr || `yt-dlp raw exit ${rawRes.code}`);
+  console.log("PLAY ERROR:", res1.stderr || `yt-dlp attempt 1 exit ${res1.code}`);
 
-  // Attempt 2: extract 128K MP3 via ffmpeg
+  // Esè 2: bestaudio[ext=m4a]/bestaudio/best (san ffmpeg)
   cleanupPrefix(os.tmpdir(), tmpPrefix);
-  const remaining = Math.max(15000, totalTimeoutMs - (Date.now() - startedAt));
-  const mp3Res = await runCmdCapture(
+  const res2 = await runCmdCapture(
     "yt-dlp",
-    [...common, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "128K", "--", targetUrl],
-    remaining,
+    [...common, "-f", "bestaudio[ext=m4a]/bestaudio/best", "--", targetUrl],
+    attemptTimeout(),
   );
   audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
   if (audio) return audio;
-  console.log("PLAY ERROR:", "[yt-dlp-2]", mp3Res.stderr || `yt-dlp mp3 exit ${mp3Res.code}`);
-  return null;
-}
+  console.log("PLAY ERROR:", res2.stderr || `yt-dlp attempt 2 exit ${res2.code}`);
 
-// Authorized external audio API fallback (AUDIO_API_URL / AUDIO_API_KEY)
-// If AUDIO_API_URL is not configured, tries a 3rd fallback using YouTube Data API (if YOUTUBE_API_KEY is set)
-// and yt-dlp with format "bestaudio[ext=webm]/bestaudio/best" + alternate User-Agent.
-async function downloadWithAuthorizedApiFallback(info, tmpPrefix, remainingMs) {
-  const apiUrl = process.env.AUDIO_API_URL;
-  if (!info || !info.url) {
-    console.log("PLAY ERROR:", "[fallback]", "Missing track info/URL for fallback");
-    return null;
-  }
-
-  if (apiUrl) {
-    try {
-      const headers = { Accept: "application/json, audio/*", "Content-Type": "application/json" };
-      if (process.env.AUDIO_API_KEY) {
-        headers.Authorization = `Bearer ${process.env.AUDIO_API_KEY}`;
-      }
-
-      const reqTimeout = Math.max(10000, Math.min(35000, remainingMs));
-      const useGet = String(process.env.AUDIO_API_METHOD || "POST").toUpperCase() === "GET";
-      const apiRes = useGet
-        ? await axios.get(apiUrl, {
-          params: { url: info.url, title: info.title, author: info.author, format: "mp3" },
-          timeout: reqTimeout,
-          headers,
-        })
-        : await axios.post(
-          apiUrl,
-          { url: info.url, title: info.title, author: info.author, format: "mp3", bitrate: 128 },
-          { timeout: reqTimeout, headers },
-        );
-
-      const data = apiRes.data || {};
-      const mediaUrl = data.url || data.downloadUrl || data.link || data.audio || data.data?.url || "";
-      if (!mediaUrl) {
-        console.log("PLAY ERROR:", "[fallback]", "Authorized AUDIO_API_URL returned no media URL");
-      } else {
-        const mediaRes = await axios.get(mediaUrl, {
-          responseType: "arraybuffer",
-          timeout: Math.max(10000, Math.min(45000, remainingMs)),
-        });
-        const buf = Buffer.from(mediaRes.data || []);
-        if (buf.length < MIN_AUDIO_BYTES) {
-          console.log("PLAY ERROR:", "[fallback]", `Authorized API audio too small (${buf.length} bytes)`);
-        } else {
-          const ct = String(mediaRes.headers?.["content-type"] || "").toLowerCase();
-          const ext = ct.includes("mp4") || ct.includes("m4a") ? ".m4a" : ct.includes("webm") ? ".webm" : ct.includes("opus") ? ".opus" : ".mp3";
-          const file = `${tmpPrefix}${ext}`;
-          const full = path.join(os.tmpdir(), file);
-          fs.writeFileSync(full, buf);
-          return {
-            file,
-            full,
-            size: buf.length,
-            ext,
-            oversized: buf.length > MAX_AUDIO_BYTES,
-          };
-        }
-      }
-    } catch (err) {
-      console.log("PLAY ERROR:", "[fallback]", err);
-    }
-  } else {
-    console.log("PLAY ERROR:", "[fallback]", "AUDIO_API_URL not configured — trying 3rd fallback");
-  }
-
-  // 3rd fallback (works without AUDIO_API_URL):
-  // Re-resolve via official YouTube Data API v3 if YOUTUBE_API_KEY exists,
-  // then run yt-dlp with bestaudio[ext=webm]/bestaudio/best and an alternate User-Agent.
-  let targetUrl = info.url;
-  const ytApiKey = process.env.YOUTUBE_API_KEY;
-  if (ytApiKey && info.title) {
-    try {
-      const apiRes = await axios.get("https://www.googleapis.com/youtube/v3/search", {
-        params: {
-          part: "snippet",
-          type: "video",
-          maxResults: 1,
-          q: `${info.title} ${info.author || ""}`.trim(),
-          key: ytApiKey,
-        },
-        timeout: 15000,
-      });
-      const item = apiRes.data && Array.isArray(apiRes.data.items) ? apiRes.data.items[0] : null;
-      const videoId = item && item.id ? item.id.videoId : "";
-      if (videoId) {
-        targetUrl = `https://www.youtube.com/watch?v=${videoId}`;
-      } else {
-        console.log("PLAY ERROR:", "[fallback]", `YouTube Data API returned no video for "${info.title}"`);
-      }
-    } catch (err) {
-      console.log("PLAY ERROR:", "[fallback]", err);
-    }
-  }
-
+  // Esè 3: bestaudio[ext=webm]/bestaudio/best
   cleanupPrefix(os.tmpdir(), tmpPrefix);
-  const outTmpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
-  const altUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-  const webmRes = await runCmdCapture(
+  const res3 = await runCmdCapture(
     "yt-dlp",
-    [
-      "--no-playlist",
-      "--no-warnings",
-      "--newline",
-      "--user-agent", altUserAgent,
-      "-f", "bestaudio[ext=webm]/bestaudio/best",
-      "-o", outTmpl,
-      "--", targetUrl,
-    ],
-    Math.max(15000, remainingMs),
+    [...common, "-f", "bestaudio[ext=webm]/bestaudio/best", "--", targetUrl],
+    Math.max(15000, totalTimeoutMs - (Date.now() - startedAt)),
   );
-  const audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
+  audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
   if (audio) return audio;
-  console.log("PLAY ERROR:", "[fallback]", webmRes.stderr || `yt-dlp webm fallback exit ${webmRes.code}`);
+  console.log("PLAY ERROR:", res3.stderr || `yt-dlp attempt 3 exit ${res3.code}`);
+
   return null;
 }
 
@@ -378,7 +208,7 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
 
     const info = await searchTrack(text);
     if (!info || !info.url) {
-      console.log("PLAY ERROR:", "[search]", `No authorized search result URL found for "${text}"`);
+      console.log("PLAY ERROR:", `No yt-search result URL found for "${text}"`);
       return reply("Musique introuvable, réessaie");
     }
 
@@ -408,20 +238,13 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     const startedAt = Date.now();
     let audio = await downloadWithYtDlp(info.url, tmpPrefix, DOWNLOAD_TIMEOUT_MS);
 
-    // If yt-dlp fails twice, call authorized fallback API immediately
-    if (!audio) {
-      const remainingMs = Math.max(20000, DOWNLOAD_TIMEOUT_MS - (Date.now() - startedAt));
-      audio = await downloadWithAuthorizedApiFallback(info, tmpPrefix, remainingMs);
-    }
-
-    // If downloaded file exceeds 50 MB, convert it to 128K MP3 instead of rejecting it
     if (audio && audio.oversized) {
       const remainingMs = Math.max(20000, DOWNLOAD_TIMEOUT_MS - (Date.now() - startedAt));
       const compressed = await compressToMp3128k(audio, tmpPrefix, remainingMs);
       if (compressed) {
         audio = compressed;
       } else {
-        console.log("PLAY ERROR:", "[ffmpeg]", `Oversized audio (${audio.size} bytes) failed 128K MP3 conversion`);
+        console.log("PLAY ERROR:", `Oversized audio (${audio.size} bytes) failed 128K MP3 conversion`);
         audio = null;
       }
     }
@@ -433,28 +256,23 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
 
     if (!audio) {
-      console.log("PLAY ERROR:", "[download]", `All download methods returned empty for "${titre}" (${info.url})`);
+      console.log("PLAY ERROR:", `All yt-dlp attempts returned empty for "${titre}" (${info.url})`);
       return reply("Musique introuvable, réessaie");
     }
 
     const sendFileName = buildAudioFileName(titre, artiste, audio.ext);
-    try {
-      const audioBuffer = fs.readFileSync(audio.full);
-      await sock.sendMessage(
-        from,
-        {
-          audio: audioBuffer,
-          mimetype: mimeForFile(sendFileName),
-          fileName: sendFileName,
-        },
-        { quoted: m },
-      );
-    } catch (sendErr) {
-      console.log("PLAY ERROR:", "[send]", sendErr);
-      return reply("Musique introuvable, réessaie");
-    }
+    const audioBuffer = fs.readFileSync(audio.full);
+    await sock.sendMessage(
+      from,
+      {
+        audio: audioBuffer,
+        mimetype: mimeForFile(sendFileName),
+        fileName: sendFileName,
+      },
+      { quoted: m },
+    );
   } catch (err) {
-    console.log("PLAY ERROR:", "[handler]", err);
+    console.log("PLAY ERROR:", err);
     if (progMsg && progMsg.key) {
       try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
     }
@@ -469,7 +287,6 @@ module.exports = {
   handlePlay,
   searchTrack,
   downloadWithYtDlp,
-  downloadWithAuthorizedApiFallback,
   findDownloadedAudio,
   compressToMp3128k,
   buildAudioFileName,
