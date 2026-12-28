@@ -93,10 +93,11 @@ function createStore(sessionDir, config) {
   const settingsFile = path.join(baseDir, "settings.json");
   const groupsFile = path.join(baseDir, "groups.json");
 
-  let langData = readJson(langFile, { global: "ht", chats: {} });
-  if (!langData.global) langData.global = "ht";
-  if (!langData.chats || typeof langData.chats !== "object") langData.chats = {};
-
+  let rawLangData = readJson(langFile, {});
+  // Migrate legacy { global, chats } format transparently while preserving per-chat entries
+  let langData = rawLangData.chats && typeof rawLangData.chats === "object"
+    ? { ...rawLangData.chats }
+    : { ...rawLangData };
   let anticallData = readJson(anticallFile, { enabled: false, notify: true });
   let settingsData = { ...DEFAULT_SETTINGS(config), ...readJson(settingsFile, {}) };
   let groupsData = readJson(groupsFile, {});
@@ -110,19 +111,16 @@ function createStore(sessionDir, config) {
   }
 
   function getLang(chatJid) {
-    if (chatJid && langData.chats[chatJid]) return langData.chats[chatJid];
-    return langData.global || "ht";
+    if (chatJid && typeof langData[chatJid] === "string") {
+      return normalizeLang(langData[chatJid]) || "ht";
+    }
+    return "ht";
   }
 
-  function setLang(code, chatJid, setGlobal = false) {
+  function setLang(code, chatJid) {
     const norm = normalizeLang(code);
-    if (!norm) return null;
-    if (setGlobal || !chatJid) {
-      langData.global = norm;
-    }
-    if (chatJid) {
-      langData.chats[chatJid] = norm;
-    }
+    if (!norm || !chatJid) return null;
+    langData[chatJid] = norm;
     writeJson(langFile, langData);
     return norm;
   }
@@ -183,7 +181,7 @@ function createStore(sessionDir, config) {
   }
 
   function resetAll() {
-    langData = { global: "ht", chats: {} };
+    langData = {};
     anticallData = { enabled: false, notify: true };
     settingsData = DEFAULT_SETTINGS(config);
     groupsData = {};

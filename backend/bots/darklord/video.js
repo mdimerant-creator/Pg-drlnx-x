@@ -287,8 +287,10 @@ async function downloadVideoWithYtDlp(targetUrl, tmpPrefix, timeoutMs = DOWNLOAD
   return null;
 }
 
-async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar }) {
-  if (!text) return reply(`Usage: .${cmd} [title or url]`);
+async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang = "ht" }) {
+  const { t } = require("./lang");
+  const notFoundMsg = t(lang, "videoNotFound") || "Video not found";
+  if (!text) return reply(t(lang, "usage", `.${cmd} [title or url]`));
 
   const tmpPrefix = `vid_darklord_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
   let fakeTimer = null;
@@ -300,7 +302,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     const info = await searchVideo(text);
     if (!info || !info.url) {
       console.log("VIDEO ERROR:", `No search result URL found for "${text}"`);
-      return reply("Video not found");
+      return reply(notFoundMsg);
     }
 
     const titre = String(info.title || text).trim().split("\n")[0];
@@ -358,7 +360,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
 
     if (!video) {
       console.log("VIDEO ERROR:", `All download methods returned empty for "${titre}" (${info.url})`);
-      return reply("Video not found");
+      return reply(notFoundMsg);
     }
 
     const sendFileName = buildVideoFileName(titre, artiste, video.ext);
@@ -391,7 +393,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     if (progMsg && progMsg.key) {
       try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
     }
-    return reply("Video not found");
+    return reply(notFoundMsg);
   } finally {
     if (fakeTimer) clearInterval(fakeTimer);
     cleanupPrefix(os.tmpdir(), tmpPrefix);

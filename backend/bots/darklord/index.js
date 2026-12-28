@@ -375,7 +375,8 @@ function attachHandlers(sock, options = {}) {
       if (settings.autotyping) await sock.sendPresenceUpdate("composing", from).catch(() => {});
       else if (settings.autorecord) await sock.sendPresenceUpdate("recording", from).catch(() => {});
 
-      pushLog(`${cmd} by ${senderDigits} in ${isGroup ? "GC" : "DM"}`);
+      console.log("LANG:", from, lang);
+      pushLog(`${cmd} by ${senderDigits} in ${isGroup ? "GC" : "DM"} [${lang}]`);
 
       // --- MENUS (strictly real commands only) ---
       const bName = settings.botName || config.botName;

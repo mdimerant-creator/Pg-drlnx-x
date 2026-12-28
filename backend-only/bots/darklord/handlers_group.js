@@ -1,5 +1,6 @@
 const { findMediaInMessage, downloadMediaBuffer, toProfileJpeg, getQuotedMessage, unwrapMessage } = require("./media");
-const { LANG_LABELS, t } = require("./i18n");
+const { LANG_LABELS, TRANSLATIONS, t } = require("./lang");
+const { handleSetLang } = require("./setlang");
 
 const GROUP_LIST = [
   "add", "kick", "promote", "demote", "groupname", "gcdesc", "gcpp", "delgcpp",
@@ -181,29 +182,21 @@ function pickRandom(arr) {
 async function handleGroupCommand(ctx) {
   const { sock, m, from, sender, cmd, args, text, reply, store, isOwner, isGroup, lang, secretNumbers, activeTimers } = ctx;
 
-  // .setlang works in BOTH DM and group — saves to lang.json and switches ALL next replies
+  // .setlang saves language strictly per group/chat in lang.json
   if (cmd === "setlang") {
-    const requested = args[0];
-    if (!requested) {
-      return reply(`${t(lang, "langUsage")}\nCurrent: ${LANG_LABELS[lang] || lang}`);
-    }
-    const isAdminOrOwner = !isGroup || isOwner(sender) || m.key.fromMe;
-    let canSet = isAdminOrOwner;
-    if (isGroup && !canSet) {
-      try {
-        const meta = await sock.groupMetadata(from);
-        const sp = meta.participants.find((p) => matchesParticipant(p, sender));
-        canSet = isParticipantAdmin(sp);
-      } catch (err) {
-        console.log("CMD ERROR:", err);
-      }
-    }
-    if (!canSet) return reply(t(lang, "adminOnly"));
-
-    const setGlobal = !isGroup || isOwner(sender) || m.key.fromMe;
-    const saved = store.setLang(requested, from, setGlobal);
-    if (!saved) return reply(t(lang, "langUsage"));
-    return reply(t(saved, "langChanged", LANG_LABELS[saved]));
+    return handleSetLang({
+      sock,
+      from,
+      sender,
+      m,
+      args,
+      reply,
+      store,
+      isOwner,
+      isGroup,
+      matchesParticipant,
+      isParticipantAdmin,
+    });
   }
 
   // .reject works BOTH as anti-call toggle (DM or group with on/off/status/no args)
@@ -232,13 +225,13 @@ async function handleGroupCommand(ctx) {
   if (cmd === "join") {
     if (!isOwner(sender) && !m.key.fromMe) return reply(t(lang, "ownerOnly"));
     const codeMatch = String(text || "").match(/(?:chat\.whatsapp\.com\/)?([A-Za-z0-9_-]{18,})/);
-    if (!codeMatch) return reply("Usage: .join https://chat.whatsapp.com/...");
+    if (!codeMatch) return reply(t(lang, "usage", ".join https://chat.whatsapp.com/..."));
     try {
       await sock.groupAcceptInvite(codeMatch[1]);
-      return reply("Joined group ✅");
+      return reply(t(lang, "joinedGroup"));
     } catch (err) {
       console.log("CMD ERROR:", err);
-      return reply(t(lang, "cmdFailed", err?.message || "Invalid invite link"));
+      return reply(t(lang, "cmdFailed", err?.message || t(lang, "invalidLink")));
     }
   }
 
@@ -354,13 +347,13 @@ async function handleGroupCommand(ctx) {
       return reply(t(lang, "linkReset", code));
     }
     if (cmd === "leave") {
-      await reply("Bye 👋");
+      await reply(t(lang, "byeGroup"));
       return sock.groupLeave(from);
     }
     if (cmd === "ephemeral") {
       const mode = (args[0] || "").toLowerCase();
       const map = { off: 0, "0": 0, "24h": 86400, "1d": 86400, "7d": 604800, "90d": 7776000 };
-      if (!(mode in map)) return reply("Usage: .ephemeral off | 24h | 7d | 90d");
+      if (!(mode in map)) return reply(t(lang, "usage", ".ephemeral off | 24h | 7d | 90d"));
       await sock.groupToggleEphemeral(from, map[mode]);
       return reply(t(lang, "ephemeralOk", mode));
     }
@@ -372,7 +365,7 @@ async function handleGroupCommand(ctx) {
     if (cmd === "approve") {
       if (!target) return reply(t(lang, "needTarget"));
       await sock.groupRequestParticipantsUpdate(from, [target], "approve");
-      return reply(`Approved @${jidDigits(target)} ✅`);
+      return reply(t(lang, "approvedUser", jidDigits(target)));
     }
     if (cmd === "reject") {
       if (!target) return reply(t(lang, "needTarget"));
@@ -387,18 +380,18 @@ async function handleGroupCommand(ctx) {
     }
     if (cmd === "invite") {
       const num = String(args[0] || "").replace(/\D/g, "");
-      if (num.length < 7) return reply("Usage: .invite 509xxxxxxxx");
+      if (num.length < 7) return reply(t(lang, "usage", ".invite 509xxxxxxxx"));
       const code = await sock.groupInviteCode(from);
       await sock.sendMessage(`${num}@s.whatsapp.net`, {
-        text: `Invitation to *${meta?.subject || "group"}*:\nhttps://chat.whatsapp.com/${code}`,
+        text: t(lang, "inviteMsg", meta?.subject || "group", code),
       });
-      return reply(`Invite sent to ${num} ✅`);
+      return reply(t(lang, "inviteSent", num));
     }
     if (cmd === "rules") {
       return reply(db.rules ? t(lang, "rulesTitle", db.rules) : t(lang, "rulesEmpty"));
     }
     if (cmd === "setrules") {
-      if (!text) return reply("Usage: .setrules [text]");
+      if (!text) return reply(t(lang, "usage", ".setrules [text]"));
       db.rules = text;
       store.saveGroups();
       return reply(t(lang, "rulesSaved"));
@@ -407,16 +400,16 @@ async function handleGroupCommand(ctx) {
       if (!target) return reply(t(lang, "needTarget"));
       if (!db.mods.includes(target)) db.mods.push(target);
       store.saveGroups();
-      return reply(`Mod added: @${jidDigits(target)} ✅`);
+      return reply(t(lang, "modAdded", jidDigits(target)));
     }
     if (cmd === "delmod") {
       if (!target) return reply(t(lang, "needTarget"));
       db.mods = db.mods.filter((x) => jidDigits(x) !== jidDigits(target));
       store.saveGroups();
-      return reply(`Mod removed: @${jidDigits(target)} ✅`);
+      return reply(t(lang, "modRemoved", jidDigits(target)));
     }
     if (cmd === "setprefixgc") {
-      if (!text || text.length > 3) return reply("Usage: .setprefixgc [symbol]");
+      if (!text || text.length > 3) return reply(t(lang, "usage", ".setprefixgc [symbol]"));
       db.prefix = text;
       store.saveGroups();
       return reply(t(lang, "prefixChanged", text));
@@ -463,10 +456,10 @@ async function handleGroupCommand(ctx) {
         return reply(t(lang, "toggleOk", "SLOWMODE", false));
       }
       const sec = Number.parseInt(args[0], 10);
-      if (!sec || sec < 1 || sec > 300) return reply("Usage: .slowmode [1-300] | .slowmode off");
+      if (!sec || sec < 1 || sec > 300) return reply(t(lang, "usage", ".slowmode [1-300] | .slowmode off"));
       db.slowmode = sec;
       store.saveGroups();
-      return reply(`SLOWMODE: ${sec}s ✅`);
+      return reply(t(lang, "slowmodeSet", sec));
     }
     if (cmd === "del") {
       const stanzaId = ctxInfo?.stanzaId;
@@ -534,7 +527,7 @@ async function handleGroupCommand(ctx) {
       return reply(t(lang, "unmuted", num));
     }
     if (cmd === "mutelist") {
-      return reply(db.mutes.length ? db.mutes.map((u) => `• @${u}`).join("\n") : "Empty");
+      return reply(db.mutes.length ? db.mutes.map((u) => `• @${u}`).join("\n") : t(lang, "empty"));
     }
     if (cmd === "ban") {
       if (!target) return reply(t(lang, "needTarget"));
@@ -552,7 +545,7 @@ async function handleGroupCommand(ctx) {
       return reply(t(lang, "unbanned", num));
     }
     if (cmd === "banlist") {
-      return reply(db.bans.length ? db.bans.map((u) => `• @${u}`).join("\n") : "Empty");
+      return reply(db.bans.length ? db.bans.map((u) => `• @${u}`).join("\n") : t(lang, "empty"));
     }
     if (cmd === "addbadword") {
       if (!text) return reply("Usage: .addbadword [word]");
@@ -625,14 +618,14 @@ async function handleGroupCommand(ctx) {
       db.settings.antilink = true;
       db.settings.antispam = true;
       store.saveGroups();
-      return reply("LOCKDOWN ON ✅ (group closed + antilink + antispam)");
+      return reply(t(lang, "lockdownOn"));
     }
     if (cmd === "unlockdown") {
       await sock.groupSettingUpdate(from, "not_announcement");
       db.settings.antilink = false;
       db.settings.antispam = false;
       store.saveGroups();
-      return reply("LOCKDOWN OFF ✅");
+      return reply(t(lang, "lockdownOff"));
     }
     if (cmd === "securitystatus") {
       const keys = ["antilink", "antilinkgc", "antibadword", "antispam", "antiviewonce", "antidelete", "antitag", "antilongtext", "antimention", "antiforward", "antimedia", "antisticker", "antiaudio", "antivideo", "antiimage", "antidoc"];
@@ -655,7 +648,7 @@ async function handleGroupCommand(ctx) {
     }
     if (cmd === "tagnonadmins") {
       const mentions = meta.participants.filter((p) => !isParticipantAdmin(p)).map((p) => p.id);
-      if (!mentions.length) return reply("No non-admins found");
+      if (!mentions.length) return reply(t(lang, "noNonAdmins"));
       return sock.sendMessage(from, { text: `${text || "Members"}\n\n${mentions.map((x) => `@${jidDigits(x)}`).join(" ")}`, mentions }, { quoted: m });
     }
     if (cmd === "tagrandom") {
@@ -663,30 +656,30 @@ async function handleGroupCommand(ctx) {
       return sock.sendMessage(from, { text: `${text || "🎲"} @${jidDigits(picked)}`, mentions: [picked] }, { quoted: m });
     }
     if (cmd === "tagmods") {
-      if (!db.mods.length) return reply("No mods added (.addmod @user)");
+      if (!db.mods.length) return reply(t(lang, "noMods"));
       return sock.sendMessage(from, { text: `${text || "Mods"}\n\n${db.mods.map((x) => `@${jidDigits(x)}`).join(" ")}`, mentions: db.mods }, { quoted: m });
     }
     if (cmd === "addvip") {
       if (!target) return reply(t(lang, "needTarget"));
       if (!db.vips.includes(target)) db.vips.push(target);
       store.saveGroups();
-      return reply(`VIP added: @${jidDigits(target)} ✅`);
+      return reply(t(lang, "vipAdded", jidDigits(target)));
     }
     if (cmd === "tagvip") {
-      if (!db.vips.length) return reply("No VIPs added (.addvip @user)");
+      if (!db.vips.length) return reply(t(lang, "noVips"));
       return sock.sendMessage(from, { text: `${text || "VIP"}\n\n${db.vips.map((x) => `@${jidDigits(x)}`).join(" ")}`, mentions: db.vips }, { quoted: m });
     }
     if (cmd === "setannounce") {
-      if (!text) return reply("Usage: .setannounce [message]");
+      if (!text) return reply(t(lang, "usage", ".setannounce [message]"));
       db.announceText = text;
       store.saveGroups();
-      return reply("Announcement saved ✅");
+      return reply(t(lang, "announceSaved"));
     }
     if (cmd === "annonce") {
       const body = text || db.announceText;
-      if (!body) return reply("Usage: .annonce [message]");
+      if (!body) return reply(t(lang, "usage", ".annonce [message]"));
       const mentions = meta.participants.map((p) => p.id);
-      return sock.sendMessage(from, { text: `📢 *ANNONCE*\n\n${body}`, mentions }, { quoted: m });
+      return sock.sendMessage(from, { text: `${t(lang, "announceHeader")}\n\n${body}`, mentions }, { quoted: m });
     }
     if (cmd === "pin" || cmd === "unpin") {
       const stanzaId = ctxInfo?.stanzaId;
@@ -696,12 +689,12 @@ async function handleGroupCommand(ctx) {
         type: cmd === "pin" ? 1 : 2,
         time: 604800,
       });
-      return reply(cmd === "pin" ? "Message pinned ✅" : "Message unpinned ✅");
+      return reply(cmd === "pin" ? t(lang, "pinned") : t(lang, "unpinned"));
     }
     if (cmd === "reminder") {
       const durMs = parseDurationMs(args[0]);
       const msgText = args.slice(1).join(" ");
-      if (!durMs || !msgText) return reply("Usage: .reminder 5m [message]");
+      if (!durMs || !msgText) return reply(t(lang, "usage", ".reminder 5m [message]"));
       const timer = setTimeout(() => {
         sock.sendMessage(from, { text: t(lang, "reminderFire", msgText), mentions: [sender] }).catch(() => {});
         activeTimers.delete(timer);
@@ -711,24 +704,25 @@ async function handleGroupCommand(ctx) {
     }
 
     // --- VOTE & GAMES ---
+    const tr = TRANSLATIONS[lang] || TRANSLATIONS.ht;
     if (cmd === "poll" || cmd === "vote") {
       const parts = text.split("|").map((s) => s.trim()).filter(Boolean);
-      if (parts.length < 3) return reply("Usage: .poll Question | Option 1 | Option 2");
+      if (parts.length < 3) return reply(t(lang, "usage", ".poll Question | Option 1 | Option 2"));
       return sock.sendMessage(from, {
         poll: { name: parts[0], values: parts.slice(1, 13), selectableCount: 1 },
       }, { quoted: m });
     }
     if (cmd === "yesno") {
-      if (!text) return reply("Usage: .yesno [question]");
+      if (!text) return reply(t(lang, "usage", ".yesno [question]"));
       return sock.sendMessage(from, {
-        poll: { name: text, values: ["Yes ✅", "No ❌"], selectableCount: 1 },
+        poll: { name: text, values: [t(lang, "yesLabel"), t(lang, "noLabel")], selectableCount: 1 },
       }, { quoted: m });
     }
-    if (cmd === "wyr") return reply(pickRandom(WYR_LIST));
-    if (cmd === "truth") return reply(pickRandom(TRUTHS[lang] || TRUTHS.ht));
-    if (cmd === "dare") return reply(pickRandom(DARES[lang] || DARES.ht));
+    if (cmd === "wyr") return reply(pickRandom(tr.wyrList || WYR_LIST));
+    if (cmd === "truth") return reply(pickRandom(tr.truths || TRUTHS[lang] || TRUTHS.ht));
+    if (cmd === "dare") return reply(pickRandom(tr.dares || DARES[lang] || DARES.ht));
     if (cmd === "truthordare") {
-      const pool = Math.random() < 0.5 ? (TRUTHS[lang] || TRUTHS.ht) : (DARES[lang] || DARES.ht);
+      const pool = Math.random() < 0.5 ? (tr.truths || TRUTHS.ht) : (tr.dares || DARES.ht);
       return reply(pickRandom(pool));
     }
     if (cmd === "quiz" || cmd === "trivia") {
@@ -742,13 +736,13 @@ async function handleGroupCommand(ctx) {
       if (!secretNumbers.has(from)) {
         secretNumbers.set(from, Math.floor(Math.random() * 10) + 1);
       }
-      if (!guess || guess < 1 || guess > 10) return reply("Usage: .guessnumber [1-10]");
+      if (!guess || guess < 1 || guess > 10) return reply(t(lang, "usage", ".guessnumber [1-10]"));
       const secret = secretNumbers.get(from);
       if (guess === secret) {
         secretNumbers.delete(from);
-        return reply(`🎉 Correct! (${secret}) ✅`);
+        return reply(t(lang, "guessCorrect", secret));
       }
-      return reply(guess < secret ? "⬆️ Higher!" : "⬇️ Lower!");
+      return reply(guess < secret ? t(lang, "guessHigher") : t(lang, "guessLower"));
     }
   } catch (err) {
     console.log("CMD ERROR:", err);

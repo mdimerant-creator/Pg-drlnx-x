@@ -5,6 +5,7 @@ const { spawn } = require("node:child_process");
 const axios = require("axios");
 const { handlePlay } = require("./play");
 const { handleVideo } = require("./video");
+const { handleCrush } = require("./crush");
 const {
   findMediaInMessage,
   downloadMediaBuffer,
@@ -18,7 +19,7 @@ const {
   processVideoWithFfmpeg,
 } = require("./media");
 const { jidDigits } = require("./handlers_group");
-const { t } = require("./i18n");
+const { t, TRANSLATIONS } = require("./lang");
 
 const DL_YTDLP = [
   "tiktok", "tiktokmp3", "ig", "fb", "fbreel", "twitter", "threads",
@@ -120,39 +121,40 @@ function formatUptime(sec) {
 }
 
 async function handleDownloadCommand(ctx) {
-  const { sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar, replyCard } = ctx;
+  const { sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar, replyCard, lang } = ctx;
   try {
     if (cmd === "play" || cmd === "song" || cmd === "audiodoc" || cmd === "lyricsplay") {
       return handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar });
     }
     if (cmd === "playstore") {
-      if (!text) return reply("Usage: .playstore [app name]");
-      return reply(`Play Store:\nhttps://play.google.com/store/search?q=${encodeURIComponent(text)}&c=apps`);
+      if (!text) return reply(t(lang, "usage", ".playstore [app name]"));
+      const url = `https://play.google.com/store/search?q=${encodeURIComponent(text)}&c=apps`;
+      return reply(t(lang, "playstoreLabel", url));
     }
     if (cmd === "ytplaylist") {
-      if (!text) return reply("Usage: .ytplaylist [url]");
+      if (!text) return reply(t(lang, "usage", ".ytplaylist [url]"));
       await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
       const res = await runCmdCapture("yt-dlp", ["--flat-playlist", "-J", "--", text]);
       const j = JSON.parse(res.stdout || "{}");
       const entries = j.entries?.slice(0, 20).map((v, i) => `${i + 1}. ${v.title}`).join("\n");
-      return reply(entries || "Playlist empty");
+      return reply(entries || t(lang, "playlistEmpty"));
     }
     if (cmd === "video" || cmd === "ytmp4" || cmd === "videodoc" || cmd === "ytshort") {
-      return handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar });
+      return handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang });
     }
     if (cmd === "ytmp3") {
-      if (!text) return reply("Usage: .ytmp3 [url]");
+      if (!text) return reply(t(lang, "usage", ".ytmp3 [url]"));
       await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
       const tmpPrefix = `ytmp3_darklord_${Date.now()}`;
       await runCmdCapture("yt-dlp", ["-x", "--audio-format", "mp3", "-o", path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`), "--", text], 120000);
       const files = fs.readdirSync(os.tmpdir()).filter((x) => x.startsWith(tmpPrefix) && /\.(mp3|m4a|opus|webm)$/i.test(x));
-      if (!files.length) return reply("Download failed");
+      if (!files.length) return reply(t(lang, "dlFailed"));
       await sock.sendMessage(from, { audio: fs.readFileSync(path.join(os.tmpdir(), files[0])), mimetype: "audio/mpeg" }, { quoted: m });
       cleanupPrefix(os.tmpdir(), tmpPrefix);
       return;
     }
     if (cmd === "dlurl") {
-      if (!text || !/^https?:\/\//i.test(text)) return reply("Usage: .dlurl [https://...]");
+      if (!text || !/^https?:\/\//i.test(text)) return reply(t(lang, "usage", ".dlurl [https://...]"));
       await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
       const r = await axios.get(text, { responseType: "arraybuffer", timeout: 30000, maxContentLength: 50 * 1024 * 1024 });
       const ct = String(r.headers["content-type"] || "application/octet-stream").split(";")[0];
@@ -161,7 +163,7 @@ async function handleDownloadCommand(ctx) {
       return;
     }
     if (DL_YTDLP.includes(cmd)) {
-      if (!text) return reply(`Usage: .${cmd} [url]`);
+      if (!text) return reply(t(lang, "usage", `.${cmd} [url]`));
       await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
       const tmpPrefix = `soc_darklord_${Date.now()}`;
       const audioOnly = cmd === "tiktokmp3" || cmd === "soundcloud";
@@ -170,22 +172,22 @@ async function handleDownloadCommand(ctx) {
         : ["-f", "best[ext=mp4]/best", "-o", path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`), "--", text];
       await runCmdCapture("yt-dlp", dlArgs, 120000);
       const files = fs.readdirSync(os.tmpdir()).filter((x) => x.startsWith(tmpPrefix) && !/\.(part|ytdl|json)$/i.test(x));
-      if (!files.length) return reply("Invalid link or private account");
+      if (!files.length) return reply(t(lang, "invalidLink"));
       const full = path.join(os.tmpdir(), files[0]);
       const buf = fs.readFileSync(full);
       if (audioOnly || /\.(mp3|m4a|opus)$/i.test(files[0])) {
         await sock.sendMessage(from, { audio: buf, mimetype: "audio/mpeg" }, { quoted: m });
       } else if (/\.(mp4|webm|mov)$/i.test(files[0])) {
-        await sock.sendMessage(from, { video: buf, caption: replyCard("Downloaded by DARKLORD") }, { quoted: m });
+        await sock.sendMessage(from, { video: buf, caption: replyCard(t(lang, "downloadedBy")) }, { quoted: m });
       } else {
-        await sock.sendMessage(from, { image: buf, caption: replyCard("Downloaded by DARKLORD") }, { quoted: m });
+        await sock.sendMessage(from, { image: buf, caption: replyCard(t(lang, "downloadedBy")) }, { quoted: m });
       }
       cleanupPrefix(os.tmpdir(), tmpPrefix);
       return;
     }
   } catch (err) {
     console.log("CMD ERROR:", err);
-    return reply(t(ctx.lang, "cmdFailed", err?.message || "Download failed"));
+    return reply(t(lang, "cmdFailed", err?.message || t(lang, "dlFailed")));
   }
 }
 
@@ -193,7 +195,7 @@ async function handleMediaCommand(ctx) {
   const { sock, from, m, cmd, text, reply, lang } = ctx;
   try {
     if (cmd === "ttp") {
-      if (!text) return reply("Usage: .ttp [text]");
+      if (!text) return reply(t(lang, "usage", ".ttp [text]"));
       const webp = await textToSticker(text);
       return sock.sendMessage(from, { sticker: webp }, { quoted: m });
     }
@@ -225,7 +227,7 @@ async function handleMediaCommand(ctx) {
       if (!media) return reply(t(lang, "needMedia", "sticker / image"));
       const buf = await downloadMediaBuffer(media);
       const info = await getImageInfo(buf);
-      return reply(`Format: ${info.format}\nSize: ${info.width}x${info.height}\nFile: ${info.sizeKB} KB\nPages: ${info.pages}\nAlpha: ${info.hasAlpha ? "Yes" : "No"}`);
+      return reply(t(lang, "stickerInfo", info));
     }
     if (MEDIA_IMAGE_FX.includes(cmd)) {
       const media = findMediaInMessage(m, ["image", "sticker"]);
@@ -274,18 +276,18 @@ async function handleOwnerCommand(ctx) {
     }
     if (cmd === "status") {
       const mem = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
-      return reply(`Bot: ${settings.botName}\nMode: ${settings.mode}\nPrefix: ${settings.prefix}\nLang: ${lang}\nAnticall: ${store.isAnticallEnabled() ? "ON" : "OFF"}\nUptime: ${formatUptime(process.uptime())}\nRAM: ${mem} MB`);
+      return reply(t(lang, "statusText", settings, lang, store.isAnticallEnabled(), formatUptime(process.uptime()), mem));
     }
     if (cmd === "owner") {
-      return reply(`Owner: ${config.ownerName}\nWhatsApp: +${config.ownerNumber}`);
+      return reply(t(lang, "ownerInfo", config.ownerName, config.ownerNumber));
     }
     if (cmd === "setbotname") {
-      if (!text) return reply("Usage: .setbotname [name]");
+      if (!text) return reply(t(lang, "usage", ".setbotname [name]"));
       store.updateSettings({ botName: text.slice(0, 40) });
       return reply(t(lang, "nameChanged", text.slice(0, 40)));
     }
     if (cmd === "setbotbio") {
-      if (!text) return reply("Usage: .setbotbio [bio]");
+      if (!text) return reply(t(lang, "usage", ".setbotbio [bio]"));
       await sock.updateProfileStatus(text);
       return reply(t(lang, "bioChanged"));
     }
@@ -303,12 +305,12 @@ async function handleOwnerCommand(ctx) {
     }
     if (cmd === "mode") {
       const mode = (args[0] || "").toLowerCase();
-      if (!["public", "self", "private"].includes(mode)) return reply("Usage: .mode public | self");
+      if (!["public", "self", "private"].includes(mode)) return reply(t(lang, "usage", ".mode public | self"));
       store.updateSettings({ mode });
       return reply(t(lang, "modeChanged", mode));
     }
     if (cmd === "setprefix") {
-      if (!text || text.length > 3) return reply("Usage: .setprefix [symbol]");
+      if (!text || text.length > 3) return reply(t(lang, "usage", ".setprefix [symbol]"));
       store.updateSettings({ prefix: text });
       return reply(t(lang, "prefixChanged", text));
     }
@@ -321,16 +323,16 @@ async function handleOwnerCommand(ctx) {
       const num = jidDigits(target);
       if (!settings.sudo.includes(num)) settings.sudo.push(num);
       store.saveSettings();
-      return reply(`Sudo added: ${num} ✅`);
+      return reply(t(lang, "sudoAdded", num));
     }
     if (cmd === "delsudo") {
       if (!target) return reply(t(lang, "needTarget"));
       const num = jidDigits(target);
       settings.sudo = settings.sudo.filter((x) => x !== num);
       store.saveSettings();
-      return reply(`Sudo removed: ${num} ✅`);
+      return reply(t(lang, "sudoRemoved", num));
     }
-    if (cmd === "listsudo") return reply(settings.sudo.length ? settings.sudo.join("\n") : "Empty");
+    if (cmd === "listsudo") return reply(settings.sudo.length ? settings.sudo.join("\n") : t(lang, "empty"));
     if (cmd === "block") {
       if (!target) return reply(t(lang, "needTarget"));
       await sock.updateBlockStatus(target, "block");
@@ -343,50 +345,50 @@ async function handleOwnerCommand(ctx) {
     }
     if (cmd === "blocklist") {
       const list = await sock.fetchBlocklist();
-      return reply(list?.length ? list.map((j) => `• ${jidDigits(j)}`).join("\n") : "Empty");
+      return reply(list?.length ? list.map((j) => `• ${jidDigits(j)}`).join("\n") : t(lang, "empty"));
     }
     if (cmd === "banuser") {
       if (!target) return reply(t(lang, "needTarget"));
       const num = jidDigits(target);
       if (!settings.bannedUsers.includes(num)) settings.bannedUsers.push(num);
       store.saveSettings();
-      return reply(`Banned user: ${num} ✅`);
+      return reply(t(lang, "bannedUser", num));
     }
     if (cmd === "unbanuser") {
       if (!target) return reply(t(lang, "needTarget"));
       const num = jidDigits(target);
       settings.bannedUsers = settings.bannedUsers.filter((x) => x !== num);
       store.saveSettings();
-      return reply(`Unbanned user: ${num} ✅`);
+      return reply(t(lang, "unbannedUser", num));
     }
-    if (cmd === "listbanned") return reply(settings.bannedUsers.length ? settings.bannedUsers.join("\n") : "Empty");
+    if (cmd === "listbanned") return reply(settings.bannedUsers.length ? settings.bannedUsers.join("\n") : t(lang, "empty"));
     if (cmd === "banchat") {
       if (!settings.bannedChats.includes(from)) settings.bannedChats.push(from);
       store.saveSettings();
-      return reply("Chat muted for bot ✅");
+      return reply(t(lang, "chatBanned"));
     }
     if (cmd === "unbanchat") {
       settings.bannedChats = settings.bannedChats.filter((x) => x !== from);
       store.saveSettings();
-      return reply("Chat unmuted for bot ✅");
+      return reply(t(lang, "chatUnbanned"));
     }
     if (cmd === "addprem") {
       if (!target) return reply(t(lang, "needTarget"));
       const num = jidDigits(target);
       if (!settings.premium.includes(num)) settings.premium.push(num);
       store.saveSettings();
-      return reply(`Premium added: ${num} ✅`);
+      return reply(t(lang, "premAdded", num));
     }
     if (cmd === "delprem") {
       if (!target) return reply(t(lang, "needTarget"));
       const num = jidDigits(target);
       settings.premium = settings.premium.filter((x) => x !== num);
       store.saveSettings();
-      return reply(`Premium removed: ${num} ✅`);
+      return reply(t(lang, "premRemoved", num));
     }
-    if (cmd === "listprem") return reply(settings.premium.length ? settings.premium.join("\n") : "Empty");
+    if (cmd === "listprem") return reply(settings.premium.length ? settings.premium.join("\n") : t(lang, "empty"));
     if (cmd === "broadcast" || cmd === "bcgc") {
-      if (!text) return reply(`Usage: .${cmd} [message]`);
+      if (!text) return reply(t(lang, "usage", `.${cmd} [message]`));
       const groups = await sock.groupFetchAllParticipating();
       const jids = Object.keys(groups || {});
       let sent = 0;
@@ -398,7 +400,7 @@ async function handleOwnerCommand(ctx) {
           console.log("CMD ERROR:", err);
         }
       }
-      return reply(`Broadcast sent to ${sent}/${jids.length} groups ✅`);
+      return reply(t(lang, "broadcastSent", sent, jids.length));
     }
     if (cmd === "anticall" || cmd === "setanticall") {
       const a = (args[0] || "").toLowerCase();
@@ -433,7 +435,7 @@ async function handleOwnerCommand(ctx) {
       return reply(t(lang, "dbReset"));
     }
     if (cmd === "logs") {
-      return reply(cmdLogs.length ? cmdLogs.slice(-20).join("\n") : "No logs yet");
+      return reply(cmdLogs.length ? cmdLogs.slice(-20).join("\n") : t(lang, "noLogs"));
     }
   } catch (err) {
     console.log("CMD ERROR:", err);
@@ -446,8 +448,12 @@ async function handleFunCommand(ctx) {
   const target =
     m.message?.extendedTextMessage?.contextInfo?.mentionedJid?.[0] ||
     m.message?.extendedTextMessage?.contextInfo?.participant;
+  const tr = TRANSLATIONS[lang] || TRANSLATIONS.ht;
 
   try {
+    if (cmd === "crush") {
+      return handleCrush(ctx);
+    }
     if (cmd === "couple" || cmd === "topmembre" || cmd === "randommember" || cmd === "who") {
       if (!isGroup) return reply(t(lang, "coupleNeed2"));
       const meta = await sock.groupMetadata(from);
@@ -464,7 +470,7 @@ async function handleFunCommand(ctx) {
       if (cmd === "topmembre") {
         const top = [...members].sort(() => Math.random() - 0.5).slice(0, 5);
         return sock.sendMessage(from, {
-          text: `🏆 TOP:\n${top.map((j, i) => `${i + 1}. @${jidDigits(j)}`).join("\n")}`,
+          text: `🏆 ${t(lang, "topLabel")}:\n${top.map((j, i) => `${i + 1}. @${jidDigits(j)}`).join("\n")}`,
           mentions: top,
         }, { quoted: m });
       }
@@ -472,19 +478,18 @@ async function handleFunCommand(ctx) {
       return sock.sendMessage(from, { text: `🎲 @${jidDigits(picked)}`, mentions: [picked] }, { quoted: m });
     }
     if (cmd === "ship" || cmd === "compatibility") {
-      return reply(`${args[0] || "You"} + ${args[1] || "Them"} = ${Math.floor(Math.random() * 101)}%`);
+      return reply(t(lang, "shipText", args[0] || t(lang, "youWord"), args[1] || t(lang, "themWord"), Math.floor(Math.random() * 101)));
     }
-    if (cmd === "luckmeter") return reply(`🍀 ${Math.floor(Math.random() * 101)}%`);
-    if (cmd === "iqtest") return reply(`🧠 IQ: ${Math.floor(Math.random() * 90) + 70}`);
-    if (cmd === "rate") return reply(`${args.join(" ") || "This"}: ${Math.floor(Math.random() * 11)}/10 ⭐`);
-    if (cmd === "roast") return reply(pick(ROASTS));
-    if (cmd === "compliment") return reply(pick(COMPLIMENTS));
-    if (cmd === "fortune") return reply(pick(FORTUNES));
-    if (cmd === "crush") return reply("Someone who always views your status 👀");
-    if (cmd === "hug" && target) return sock.sendMessage(from, { text: `🤗 @${jidDigits(ctx.sender)} hugged @${jidDigits(target)}`, mentions: [ctx.sender, target] }, { quoted: m });
-    if (cmd === "slap" && target) return sock.sendMessage(from, { text: `👋 @${jidDigits(ctx.sender)} slapped @${jidDigits(target)}`, mentions: [ctx.sender, target] }, { quoted: m });
-    if (cmd === "hug") return reply("🤗 *hugs*");
-    if (cmd === "slap") return reply("👋 *slap!*");
+    if (cmd === "luckmeter") return reply(t(lang, "luckText", Math.floor(Math.random() * 101)));
+    if (cmd === "iqtest") return reply(t(lang, "iqText", Math.floor(Math.random() * 90) + 70));
+    if (cmd === "rate") return reply(t(lang, "rateText", args.join(" ") || t(lang, "thisWord"), Math.floor(Math.random() * 11)));
+    if (cmd === "roast") return reply(pick(tr.roasts || ROASTS));
+    if (cmd === "compliment") return reply(pick(tr.compliments || COMPLIMENTS));
+    if (cmd === "fortune") return reply(pick(tr.fortunes || FORTUNES));
+    if (cmd === "hug" && target) return sock.sendMessage(from, { text: t(lang, "hugPair", jidDigits(ctx.sender), jidDigits(target)), mentions: [ctx.sender, target] }, { quoted: m });
+    if (cmd === "slap" && target) return sock.sendMessage(from, { text: t(lang, "slapPair", jidDigits(ctx.sender), jidDigits(target)), mentions: [ctx.sender, target] }, { quoted: m });
+    if (cmd === "hug") return reply(t(lang, "hugSolo"));
+    if (cmd === "slap") return reply(t(lang, "slapSolo"));
   } catch (err) {
     console.log("CMD ERROR:", err);
     return reply(t(lang, "cmdFailed", err?.message || "Fun command error"));
