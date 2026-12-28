@@ -4,6 +4,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const axios = require("axios");
 const { handlePlay } = require("./play");
+const { handleVideo } = require("./video");
 const {
   findMediaInMessage,
   downloadMediaBuffer,
@@ -137,40 +138,7 @@ async function handleDownloadCommand(ctx) {
       return reply(entries || "Playlist empty");
     }
     if (cmd === "video" || cmd === "ytmp4" || cmd === "videodoc" || cmd === "ytshort") {
-      if (!text) return reply(`Usage: .${cmd} [title or url]`);
-      await sock.sendMessage(from, { text: rechercheCard(text) }, { quoted: m });
-      const q = /^https?:\/\//i.test(text) ? text : `ytsearch1:${text}`;
-      const titleRes = await runCmdCapture("yt-dlp", ["--no-playlist", "--get-title", "--", q], 30000);
-      const titre = (titleRes.stdout || text).trim().split("\n")[0];
-      await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
-      await sleep(1000);
-      const progMsg = await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
-      const tmpPrefix = `vid_darklord_${Date.now()}`;
-      const outPath = path.join(os.tmpdir(), `${tmpPrefix}.mp4`);
-      await runCmdCapture(
-        "yt-dlp",
-        ["-f", "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]/best", "--merge-output-format", "mp4", "--no-playlist", "--no-warnings", "-o", path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`), "--", q],
-        180000,
-      );
-      try { await sock.sendMessage(from, { text: progressBar(100), edit: progMsg.key }); } catch {}
-      await sleep(500);
-      try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
-      if (!fs.existsSync(outPath) || fs.statSync(outPath).size < 100000) {
-        cleanupPrefix(os.tmpdir(), tmpPrefix);
-        return reply("Video not found");
-      }
-      const mb = fs.statSync(outPath).size / 1024 / 1024;
-      if (mb > 100) {
-        cleanupPrefix(os.tmpdir(), tmpPrefix);
-        return reply(`Video too large (${mb.toFixed(1)} MB)`);
-      }
-      if (cmd === "videodoc") {
-        await sock.sendMessage(from, { document: fs.readFileSync(outPath), fileName: `${titre.slice(0, 60)}.mp4`, mimetype: "video/mp4" }, { quoted: m });
-      } else {
-        await sock.sendMessage(from, { video: fs.readFileSync(outPath), mimetype: "video/mp4", caption: replyCard(titre) }, { quoted: m });
-      }
-      cleanupPrefix(os.tmpdir(), tmpPrefix);
-      return;
+      return handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar });
     }
     if (cmd === "ytmp3") {
       if (!text) return reply("Usage: .ytmp3 [url]");
