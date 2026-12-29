@@ -246,45 +246,161 @@ async function searchVideo(query) {
   return null;
 }
 
-async function downloadVideoWithYtDlp(targetUrl, tmpPrefix, timeoutMs = DOWNLOAD_TIMEOUT_MS) {
-  const outTmpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
-  const common = [
-    "--no-playlist",
-    "--no-warnings",
-    "--newline",
-    "-o", outTmpl,
-  ];
+const YELLOW = "\x1b[33m";
+const GREEN = "\x1b[32m";
+const RESET = "\x1b[0m";
 
-  // Attempt 1: mp4 max 720p merged cleanly via ffmpeg
-  const mp4Res = await runCmdCapture(
-    "yt-dlp",
-    [
-      ...common,
-      "-f", "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best[height<=720]/best",
-      "--merge-output-format", "mp4",
-      "--", targetUrl,
-    ],
-    timeoutMs,
-  );
-  let video = findDownloadedVideo(os.tmpdir(), tmpPrefix);
-  if (video) return video;
-  console.log("VIDEO ERROR:", mp4Res.stderr || `yt-dlp mp4 720p exit ${mp4Res.code}`);
+function runYtDlpWithProgress(args, label, onProgress = null, timeoutMs = DOWNLOAD_TIMEOUT_MS) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn("yt-dlp", args);
+    let stderrText = "";
+    let lastPercent = "";
+    let settled = false;
 
-  // Attempt 2: fallback accepting .mp4, .mkv, .webm (still capped at 720p max first)
-  cleanupPrefix(os.tmpdir(), tmpPrefix);
-  const rawRes = await runCmdCapture(
-    "yt-dlp",
-    [
-      ...common,
-      "-f", "bestvideo[height<=720]+bestaudio/best[height<=720]/best[ext=mp4]/best[ext=webm]/best",
-      "--", targetUrl,
-    ],
-    timeoutMs,
-  );
-  video = findDownloadedVideo(os.tmpdir(), tmpPrefix);
-  if (video) return video;
-  console.log("VIDEO ERROR:", rawRes.stderr || `yt-dlp fallback exit ${rawRes.code}`);
-  return null;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { proc.kill("SIGKILL"); } catch {}
+      reject(new Error(`yt-dlp timeout (${Math.round(timeoutMs / 1000)}s)`));
+    }, timeoutMs);
+
+    const handleChunk = (chunk) => {
+      const text = chunk.toString();
+      const match = text.match(/\[download\]\s+(\d+(?:\.\d+)?)%/);
+      if (match) {
+        const pct = `${match[1]}%`;
+        if (pct !== lastPercent) {
+          lastPercent = pct;
+          process.stdout.write(
+            `\r${YELLOW}[DRLNX PLAY - ${label}]${RESET} Telechajman: ${GREEN}${pct}${RESET}   `
+          );
+          if (typeof onProgress === "function") {
+            const num = Math.min(99, Math.max(0, Math.round(parseFloat(match[1]))));
+            if (Number.isFinite(num)) onProgress(num);
+          }
+        }
+      }
+    };
+
+    proc.stdout.on("data", handleChunk);
+    proc.stderr.on("data", (chunk) => {
+      const s = chunk.toString();
+      stderrText += s;
+      handleChunk(chunk);
+    });
+
+    proc.on("close", (code) => {
+      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      if (lastPercent) {
+        process.stdout.write("\n");
+      }
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(stderrText.trim() || `yt-dlp soti ak kòd ${code}`));
+      }
+    });
+
+    proc.on("error", (err) => {
+      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
+  });
+}
+
+function removeIfExists(filePath) {
+  try {
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch (_) {}
+}
+
+async function downloadVideoWithYtDlp(targetUrl, tmpPrefix, timeoutMs = DOWNLOAD_TIMEOUT_MS, onProgress = null) {
+  const tmpDir = path.join(__dirname, "temp");
+  if (!fs.existsSync(tmpDir)) {
+    fs.mkdirSync(tmpDir, { recursive: true });
+  }
+
+  const mp4Path = path.join(tmpDir, `${tmpPrefix}.mp4`);
+  const outTmpl = path.join(tmpDir, `${tmpPrefix}.%(ext)s`);
+  let finalFile = null;
+
+  try {
+    await runYtDlpWithProgress(
+      [
+        "--newline",
+        "-f",
+        "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+        "--merge-output-format",
+        "mp4",
+        "--no-playlist",
+        "-o",
+        outTmpl,
+        "--",
+        targetUrl,
+      ],
+      "VIDEO",
+      onProgress,
+      timeoutMs,
+    );
+
+    if (fs.existsSync(mp4Path)) {
+      finalFile = mp4Path;
+    }
+  } catch (err1) {
+    console.log("VIDEO ERROR:", err1?.message || err1);
+    cleanupPrefix(tmpDir, tmpPrefix);
+    try {
+      await runYtDlpWithProgress(
+        [
+          "--newline",
+          "-f",
+          "best",
+          "--no-playlist",
+          "-o",
+          outTmpl,
+          "--",
+          targetUrl,
+        ],
+        "VIDEO-2",
+        onProgress,
+        timeoutMs,
+      );
+
+      for (const ext of [".mp4", ".webm", ".mkv"]) {
+        const candidate = path.join(tmpDir, `${tmpPrefix}${ext}`);
+        if (fs.existsSync(candidate)) {
+          finalFile = candidate;
+          break;
+        }
+      }
+    } catch (err2) {
+      console.log("VIDEO ERROR:", err2?.message || err2);
+    }
+  }
+
+  if (!finalFile || !fs.existsSync(finalFile)) {
+    return null;
+  }
+
+  const stat = fs.statSync(finalFile);
+  if (!stat.isFile() || stat.size < MIN_VIDEO_BYTES) {
+    console.log("VIDEO ERROR:", `Downloaded video too small (${stat.size} bytes)`);
+    return null;
+  }
+
+  return {
+    file: path.basename(finalFile),
+    full: finalFile,
+    size: stat.size,
+    ext: path.extname(finalFile).toLowerCase() || ".mp4",
+    oversized: stat.size > MAX_VIDEO_BYTES,
+  };
 }
 
 async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang = "ht" }) {
@@ -292,7 +408,13 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
   const notFoundMsg = t(lang, "videoNotFound") || "Video not found";
   if (!text) return reply(t(lang, "usage", `.${cmd} [title or url]`));
 
-  const tmpPrefix = `vid_darklord_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const tmpDir = path.join(__dirname, "temp");
+  if (!fs.existsSync(tmpDir)) {
+    fs.mkdirSync(tmpDir, { recursive: true });
+  }
+  const tmpPrefix = `video_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const mp4Path = path.join(tmpDir, `${tmpPrefix}.mp4`);
+  const fallbackPath = path.join(tmpDir, `${tmpPrefix}.mkv`);
   let fakeTimer = null;
   let progMsg = null;
 
@@ -329,7 +451,9 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     }, 1800);
 
     const startedAt = Date.now();
-    let video = await downloadVideoWithYtDlp(info.url, tmpPrefix, DOWNLOAD_TIMEOUT_MS);
+    let video = await downloadVideoWithYtDlp(info.url, tmpPrefix, DOWNLOAD_TIMEOUT_MS, (pct) => {
+      if (pct > lastP) updateProgress(pct).catch(() => {});
+    });
 
     // If downloaded file exceeds 50 MB, convert with ffmpeg (720p first, then 480p) instead of rejecting it
     if (video && video.oversized) {
@@ -396,12 +520,19 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     return reply(notFoundMsg);
   } finally {
     if (fakeTimer) clearInterval(fakeTimer);
+    removeIfExists(mp4Path);
+    removeIfExists(fallbackPath);
+    for (const ext of [".webm", ".mkv"]) {
+      removeIfExists(path.join(tmpDir, `${tmpPrefix}${ext}`));
+    }
+    cleanupPrefix(tmpDir, tmpPrefix);
     cleanupPrefix(os.tmpdir(), tmpPrefix);
   }
 }
 
 module.exports = {
   handleVideo,
+  runYtDlpWithProgress,
   searchVideo,
   downloadVideoWithYtDlp,
   findDownloadedVideo,
