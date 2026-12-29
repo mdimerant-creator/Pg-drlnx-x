@@ -1,140 +1,68 @@
 const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const yts = require("yt-search");
 
-const DOWNLOAD_TIMEOUT_MS = 90000;
-const MIN_AUDIO_BYTES = 10 * 1024;
-const MAX_AUDIO_BYTES = 50 * 1024 * 1024; // 50 MB
-
-const ALLOWED_AUDIO_EXTS = new Set([".mp3", ".m4a", ".webm", ".opus"]);
-const IGNORED_EXTS = new Set([".part", ".ytdl", ".webp", ".jpg", ".jpeg", ".png", ".json"]);
+const YELLOW = "\x1b[33m";
+const GREEN = "\x1b[32m";
+const BLUE = "\x1b[34m";
+const RESET = "\x1b[0m";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function runCmdCapture(bin, args, timeoutMs = DOWNLOAD_TIMEOUT_MS) {
-  return new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let settled = false;
-    const finish = (code) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve({ code, stdout, stderr });
+function runYtDlpWithProgress(args, label) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn("yt-dlp", args);
+    let stderrText = "";
+    let lastPercent = "";
+
+    const handleChunk = (chunk) => {
+      const text = chunk.toString();
+      const match = text.match(/\[download\]\s+(\d+(?:\.\d+)?)%/);
+      if (match) {
+        const pct = `${match[1]}%`;
+        if (pct !== lastPercent) {
+          lastPercent = pct;
+          process.stdout.write(
+            `\r${YELLOW}[DRLNX PLAY - ${label}]${RESET} Telechajman: ${GREEN}${pct}${RESET}   `
+          );
+        }
+      }
     };
-    let child;
-    try {
-      child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"] });
-    } catch (err) {
-      return resolve({ code: -1, stdout: "", stderr: String(err?.message || err) });
-    }
-    const timer = setTimeout(() => {
-      try { child.kill("SIGKILL"); } catch {}
-      finish(-1);
-    }, timeoutMs);
-    child.stdout.on("data", (d) => { stdout += d.toString(); });
-    child.stderr.on("data", (d) => { stderr += d.toString(); });
-    child.on("error", (err) => { stderr += String(err?.message || err); finish(-1); });
-    child.on("close", (code) => finish(code));
+
+    proc.stdout.on("data", handleChunk);
+    proc.stderr.on("data", (chunk) => {
+      const s = chunk.toString();
+      stderrText += s;
+      handleChunk(chunk);
+    });
+
+    proc.on("close", (code) => {
+      if (lastPercent) {
+        process.stdout.write("\n");
+      }
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(stderrText.trim() || `yt-dlp soti ak kòd ${code}`));
+      }
+    });
+
+    proc.on("error", (err) => {
+      reject(err);
+    });
   });
 }
 
-function cleanupPrefix(dir, prefix) {
+function removeIfExists(filePath) {
   try {
-    fs.readdirSync(dir)
-      .filter((x) => x.startsWith(prefix))
-      .forEach((x) => {
-        try { fs.unlinkSync(path.join(dir, x)); } catch {}
-      });
-  } catch (err) {
-    console.log("PLAY ERROR:", err);
-  }
-}
-
-function findDownloadedAudio(dir, prefix) {
-  try {
-    const candidates = fs.readdirSync(dir).filter((x) => {
-      if (!x.startsWith(prefix)) return false;
-      const lower = x.toLowerCase();
-      if (lower.endsWith(".part") || lower.endsWith(".ytdl")) return false;
-      const ext = path.extname(lower);
-      if (IGNORED_EXTS.has(ext)) return false;
-      return ALLOWED_AUDIO_EXTS.has(ext);
-    });
-    for (const file of candidates) {
-      const full = path.join(dir, file);
-      const stat = fs.statSync(full);
-      if (stat.isFile() && stat.size >= MIN_AUDIO_BYTES) {
-        return {
-          file,
-          full,
-          size: stat.size,
-          ext: path.extname(file).toLowerCase(),
-          oversized: stat.size > MAX_AUDIO_BYTES,
-        };
-      }
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
     }
-  } catch (err) {
-    console.log("PLAY ERROR:", err);
-  }
-  return null;
+  } catch (_) {}
 }
 
-function mimeForFile(fileName) {
-  const ext = path.extname(String(fileName || "")).toLowerCase();
-  if (ext === ".m4a") return "audio/mp4";
-  if (ext === ".opus") return "audio/ogg; codecs=opus";
-  if (ext === ".webm") return "audio/webm";
-  return "audio/mpeg";
-}
-
-function sanitizeFilePart(str, fallback = "") {
-  const cleaned = String(str || "")
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return (cleaned || fallback).slice(0, 80);
-}
-
-function buildAudioFileName(title, author, ext = ".mp3") {
-  const safeExt = ALLOWED_AUDIO_EXTS.has(ext.toLowerCase()) ? ext.toLowerCase() : ".mp3";
-  const safeTitle = sanitizeFilePart(title, "Audio");
-  const safeAuthor = sanitizeFilePart(author, "");
-  if (!safeAuthor || safeTitle.toLowerCase().includes(safeAuthor.toLowerCase())) {
-    return `${safeTitle}${safeExt}`;
-  }
-  return `${safeTitle} - ${safeAuthor}${safeExt}`;
-}
-
-async function compressToMp3128k(audio, tmpPrefix, timeoutMs = DOWNLOAD_TIMEOUT_MS) {
-  const outFile = `${tmpPrefix}_128k.mp3`;
-  const outFull = path.join(os.tmpdir(), outFile);
-  const ffRes = await runCmdCapture(
-    "ffmpeg",
-    ["-y", "-i", audio.full, "-vn", "-ar", "44100", "-ac", "2", "-b:a", "128k", outFull],
-    timeoutMs,
-  );
-  if (ffRes.code !== 0 || !fs.existsSync(outFull)) {
-    console.log("PLAY ERROR:", ffRes.stderr || `ffmpeg compress exit ${ffRes.code}`);
-    return null;
-  }
-  const stat = fs.statSync(outFull);
-  if (!stat.isFile() || stat.size < MIN_AUDIO_BYTES) {
-    console.log("PLAY ERROR:", `Compressed audio too small (${stat.size} bytes)`);
-    return null;
-  }
-  return {
-    file: outFile,
-    full: outFull,
-    size: stat.size,
-    ext: ".mp3",
-    oversized: stat.size > MAX_AUDIO_BYTES,
-  };
-}
-
-// Search: yt-search only (no env vars required)
+// Search: yt-search only (unchanged)
 async function searchTrack(query) {
   try {
     const res = await yts(query);
@@ -154,52 +82,17 @@ async function searchTrack(query) {
   return null;
 }
 
-// Download: yt-dlp only (3 attempts, zero env vars required)
-async function downloadWithYtDlp(targetUrl, tmpPrefix, totalTimeoutMs = DOWNLOAD_TIMEOUT_MS) {
-  const outTmpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
-  const common = ["--no-playlist", "--no-warnings", "--newline", "-o", outTmpl];
-  const startedAt = Date.now();
-  const attemptTimeout = () => Math.max(15000, Math.min(40000, totalTimeoutMs - (Date.now() - startedAt)));
-
-  // Esè 1: mp3 128K
-  const res1 = await runCmdCapture(
-    "yt-dlp",
-    [...common, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "128K", "--", targetUrl],
-    attemptTimeout(),
-  );
-  let audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
-  if (audio) return audio;
-  console.log("PLAY ERROR:", res1.stderr || `yt-dlp attempt 1 exit ${res1.code}`);
-
-  // Esè 2: bestaudio[ext=m4a]/bestaudio/best (san ffmpeg)
-  cleanupPrefix(os.tmpdir(), tmpPrefix);
-  const res2 = await runCmdCapture(
-    "yt-dlp",
-    [...common, "-f", "bestaudio[ext=m4a]/bestaudio/best", "--", targetUrl],
-    attemptTimeout(),
-  );
-  audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
-  if (audio) return audio;
-  console.log("PLAY ERROR:", res2.stderr || `yt-dlp attempt 2 exit ${res2.code}`);
-
-  // Esè 3: bestaudio[ext=webm]/bestaudio/best
-  cleanupPrefix(os.tmpdir(), tmpPrefix);
-  const res3 = await runCmdCapture(
-    "yt-dlp",
-    [...common, "-f", "bestaudio[ext=webm]/bestaudio/best", "--", targetUrl],
-    Math.max(15000, totalTimeoutMs - (Date.now() - startedAt)),
-  );
-  audio = findDownloadedAudio(os.tmpdir(), tmpPrefix);
-  if (audio) return audio;
-  console.log("PLAY ERROR:", res3.stderr || `yt-dlp attempt 3 exit ${res3.code}`);
-
-  return null;
-}
-
 async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, downloadCard, progressBar }) {
   if (!text) return reply(`Utilise : .${cmd} [titre]`);
 
-  const tmpPrefix = `dl_darklord_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const tmpDir = path.join(__dirname, "temp");
+  if (!fs.existsSync(tmpDir)) {
+    fs.mkdirSync(tmpDir, { recursive: true });
+  }
+
+  const baseName = `song_${Date.now()}`;
+  const mp3Path = path.join(tmpDir, `${baseName}.mp3`);
+  const m4aPath = path.join(tmpDir, `${baseName}.m4a`);
   let fakeTimer = null;
   let progMsg = null;
 
@@ -213,7 +106,6 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     }
 
     const titre = String(info.title || text).trim().split("\n")[0];
-    const artiste = String(info.author || "").trim().split("\n")[0];
 
     await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
     await sleep(1500);
@@ -235,17 +127,49 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
       if (lastP < 95) updateProgress(Math.min(95, lastP + 6 + Math.floor(Math.random() * 5))).catch(() => {});
     }, 1800);
 
-    const startedAt = Date.now();
-    let audio = await downloadWithYtDlp(info.url, tmpPrefix, DOWNLOAD_TIMEOUT_MS);
+    let finalFile = null;
+    let mimetype = "audio/mpeg";
 
-    if (audio && audio.oversized) {
-      const remainingMs = Math.max(20000, DOWNLOAD_TIMEOUT_MS - (Date.now() - startedAt));
-      const compressed = await compressToMp3128k(audio, tmpPrefix, remainingMs);
-      if (compressed) {
-        audio = compressed;
-      } else {
-        console.log("PLAY ERROR:", `Oversized audio (${audio.size} bytes) failed 128K MP3 conversion`);
-        audio = null;
+    try {
+      await runYtDlpWithProgress(
+        [
+          "--newline",
+          "-x",
+          "--audio-format",
+          "mp3",
+          "--no-playlist",
+          "-o",
+          path.join(tmpDir, `${baseName}.%(ext)s`),
+          info.url,
+        ],
+        "MP3"
+      );
+
+      if (fs.existsSync(mp3Path)) {
+        finalFile = mp3Path;
+        mimetype = "audio/mpeg";
+      }
+    } catch (err1) {
+      console.log("PLAY ERROR:", err1?.message || err1);
+      await runYtDlpWithProgress(
+        [
+          "--newline",
+          "-f",
+          "bestaudio[ext=m4a]/bestaudio",
+          "--extract-audio",
+          "--audio-format",
+          "m4a",
+          "--no-playlist",
+          "-o",
+          path.join(tmpDir, `${baseName}.%(ext)s`),
+          info.url,
+        ],
+        "M4A"
+      );
+
+      if (fs.existsSync(m4aPath)) {
+        finalFile = m4aPath;
+        mimetype = "audio/mp4";
       }
     }
 
@@ -255,23 +179,26 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     await sleep(1000);
     try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
 
-    if (!audio) {
-      console.log("PLAY ERROR:", `All yt-dlp attempts returned empty for "${titre}" (${info.url})`);
-      return reply("Musique introuvable, réessaie");
+    if (!finalFile) {
+      throw new Error("Fichye audio a pa jwenn apre telechajman.");
     }
 
-    const sendFileName = buildAudioFileName(titre, artiste, audio.ext);
-    const audioBuffer = fs.readFileSync(audio.full);
+    console.log(`${BLUE}[DRLNX PLAY]${RESET} Ap voye audio sou WhatsApp...`);
+    const audioBuffer = fs.readFileSync(finalFile);
+
     await sock.sendMessage(
       from,
       {
         audio: audioBuffer,
-        mimetype: mimeForFile(sendFileName),
-        fileName: sendFileName,
+        mimetype,
+        ptt: false,
       },
-      { quoted: m },
+      { quoted: m }
     );
+
+    console.log(`${GREEN}[DRLNX PLAY]${RESET} Audio voye sou WhatsApp!`);
   } catch (err) {
+    console.log(`${YELLOW}[DRLNX PLAY] Erè:${RESET} ${err.message}`);
     console.log("PLAY ERROR:", err);
     if (progMsg && progMsg.key) {
       try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
@@ -279,15 +206,14 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     return reply("Musique introuvable, réessaie");
   } finally {
     if (fakeTimer) clearInterval(fakeTimer);
-    cleanupPrefix(os.tmpdir(), tmpPrefix);
+    removeIfExists(mp3Path);
+    removeIfExists(m4aPath);
   }
 }
 
 module.exports = {
   handlePlay,
+  runYtDlpWithProgress,
+  removeIfExists,
   searchTrack,
-  downloadWithYtDlp,
-  findDownloadedAudio,
-  compressToMp3128k,
-  buildAudioFileName,
 };
