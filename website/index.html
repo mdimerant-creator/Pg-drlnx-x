@@ -5298,6 +5298,1349 @@
       </article>
     </section>
 
+    <!-- ===== DRLNX INTERACTIVE WHATSAPP DEMO SECTION (STANDALONE) ===== -->
+    <style id="drx-wa-demo-styles">
+      #drx-wa-demo-section {
+        position: relative;
+        width: 100%;
+        max-width: 960px;
+        margin: 28px auto 30px;
+        padding: 28px 18px 30px;
+        border-radius: 26px;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.14), transparent 40%),
+          radial-gradient(circle at 88% 12%, rgba(255, 200, 61, 0.12), transparent 42%),
+          radial-gradient(circle at 50% 96%, rgba(0, 168, 132, 0.15), transparent 46%),
+          rgba(6, 15, 27, 0.9);
+        border: 1px solid rgba(0, 229, 255, 0.28);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.55),
+          0 0 0 1px rgba(255, 210, 74, 0.08) inset,
+          0 0 38px rgba(0, 229, 255, 0.1);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-sizing: border-box;
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+        color: #eef7ff;
+        overflow: hidden;
+      }
+
+      #drx-wa-demo-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 24px;
+        right: 24px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00e5ff, #ffd24a, #00d084, transparent);
+        opacity: 0.9;
+        pointer-events: none;
+      }
+
+      #drx-wa-demo-section *,
+      #drx-wa-demo-section *::before,
+      #drx-wa-demo-section *::after {
+        box-sizing: border-box;
+      }
+
+      .drx-wa-head {
+        text-align: center;
+        margin-bottom: 18px;
+      }
+
+      .drx-wa-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        background: rgba(0, 168, 132, 0.14);
+        border: 1px solid rgba(0, 208, 132, 0.4);
+        color: #56f0b9;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .drx-wa-kicker-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #25d366;
+        box-shadow: 0 0 10px #25d366;
+        animation: drxWaPulse 1.8s ease-in-out infinite;
+      }
+
+      .drx-wa-title {
+        margin: 0;
+        font-size: clamp(19px, 4.4vw, 28px);
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        line-height: 1.2;
+        text-transform: uppercase;
+        background: linear-gradient(90deg, #ffffff 0%, #6cf0ff 48%, #ffd86b 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 24px rgba(0, 229, 255, 0.18);
+      }
+
+      .drx-wa-subtitle {
+        margin: 8px auto 0;
+        max-width: 540px;
+        color: rgba(214, 232, 248, 0.82);
+        font-size: 13.5px;
+        line-height: 1.45;
+      }
+
+      /* Bot Switcher (OUTSIDE phone) */
+      .drx-wa-switcher {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 18px auto 22px;
+        max-width: 680px;
+      }
+
+      .drx-wa-bot-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 8px 15px;
+        border-radius: 15px;
+        border: 1.5px solid rgba(114, 168, 204, 0.28);
+        background: rgba(11, 24, 41, 0.88);
+        color: #d8ecff;
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        text-align: left;
+      }
+
+      .drx-wa-bot-btn:hover {
+        transform: translateY(-1px);
+        border-color: rgba(0, 229, 255, 0.65);
+        background: rgba(14, 33, 56, 0.95);
+      }
+
+      .drx-wa-bot-btn.is-active {
+        border-color: #ffd24a;
+        background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(0, 168, 132, 0.2), rgba(255, 200, 61, 0.16));
+        box-shadow: 0 0 20px rgba(255, 200, 61, 0.25), 0 0 14px rgba(0, 229, 255, 0.22);
+        color: #ffffff;
+      }
+
+      .drx-wa-bot-thumb {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1.5px solid rgba(255, 255, 255, 0.45);
+        background: #10243a;
+        flex-shrink: 0;
+      }
+
+      .drx-wa-bot-thumb-fallback {
+        display: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #00a884, #00b8ff);
+        color: #06131f;
+        font-size: 12px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+
+      .drx-wa-bot-meta {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+
+      .drx-wa-bot-name {
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+      }
+
+      .drx-wa-bot-cmd {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #ffd86b;
+        opacity: 0.95;
+        margin-top: 2px;
+      }
+
+      /* iPhone Mockup Frame */
+      .drx-wa-phone-wrap {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+
+      .drx-wa-phone {
+        position: relative;
+        width: 100%;
+        max-width: 372px;
+        padding: 11px;
+        border-radius: 44px;
+        background: linear-gradient(155deg, #2a2f36 0%, #090b0f 38%, #151921 72%, #07090c 100%);
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        box-shadow:
+          0 28px 65px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(0, 0, 0, 0.85) inset,
+          0 0 36px rgba(0, 168, 132, 0.18),
+          0 0 42px rgba(0, 229, 255, 0.12);
+      }
+
+      .drx-wa-notch {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 110px;
+        height: 22px;
+        border-radius: 999px;
+        background: #050608;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 11px;
+        pointer-events: none;
+      }
+
+      .drx-wa-notch::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 4px;
+        border-radius: 99px;
+        background: #1a2029;
+      }
+
+      .drx-wa-notch::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #2b5073, #0b1320 65%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* 100% Authentic WhatsApp Screen INSIDE phone */
+      .drx-wa-screen {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 556px;
+        border-radius: 34px;
+        overflow: hidden;
+        background: #0b141a;
+      }
+
+      .drx-wa-topbar {
+        position: relative;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 34px 10px 10px 8px;
+        background: #1f2c34;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: #e9edef;
+        flex-shrink: 0;
+      }
+
+      .drx-wa-topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .drx-wa-back-ico {
+        width: 20px;
+        height: 20px;
+        color: #cfd8dc;
+        flex-shrink: 0;
+        opacity: 0.9;
+      }
+
+      .drx-wa-avatar-wrap {
+        position: relative;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+      }
+
+      .drx-wa-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #2a3942;
+        display: block;
+      }
+
+      .drx-wa-avatar-fallback {
+        display: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #00a884, #007d63);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 14px;
+      }
+
+      .drx-wa-user-info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .drx-wa-chat-name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #e9edef;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+      }
+
+      .drx-wa-chat-status {
+        font-size: 12px;
+        color: #8696a0;
+        line-height: 1.2;
+        margin-top: 2px;
+        transition: color 0.18s ease;
+      }
+
+      .drx-wa-chat-status.is-online {
+        color: #aebac1;
+      }
+
+      .drx-wa-chat-status.is-typing {
+        color: #25d366;
+        font-style: italic;
+        font-weight: 600;
+      }
+
+      .drx-wa-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-right: 4px;
+        color: #d1d7db;
+        flex-shrink: 0;
+      }
+
+      .drx-wa-topbar-actions svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+        opacity: 0.92;
+      }
+
+      /* WhatsApp Original Dark Green Doodle Wallpaper */
+      .drx-wa-messages {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 12px 10px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background-color: #0b141a;
+        background-image:
+          linear-gradient(rgba(10, 26, 22, 0.78), rgba(8, 22, 18, 0.82)),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%232e5948' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.52'%3E%3Cpath d='M22 30c0-6 5-10 11-10s11 4 11 10-5 10-11 10h-2l-7 5 2-6c-2-2-3-5-3-9z'/%3E%3Ccircle cx='96' cy='28' r='9'/%3E%3Cpath d='M93 26h.01M99 26h.01M92 31c2 2 6 2 8 0'/%3E%3Cpath d='M160 22l4 8 9 1-6 6 2 9-9-4-8 4 2-9-7-6 9-1z'/%3E%3Cpath d='M36 92c-5-8-16-6-16 3 0 6 8 11 16 17 8-6 16-11 16-17 0-9-11-11-16-3z'/%3E%3Crect x='92' y='84' width='26' height='18' rx='4'/%3E%3Ccircle cx='105' cy='93' r='4'/%3E%3Cpath d='M164 102V82l16-4v20'/%3E%3Ccircle cx='160' cy='102' r='4'/%3E%3Ccircle cx='176' cy='98' r='4'/%3E%3Cpath d='M24 156h18v12a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6v-12zm18 3h4a4 4 0 0 1 0 8h-4'/%3E%3Cpath d='M92 162l12-10 12 10v14H92z'/%3E%3Cpath d='M168 152c-6 0-10 4-10 10s10 16 10 16 10-10 10-16-4-10-10-10z'/%3E%3Ccircle cx='168' cy='162' r='3'/%3E%3Cpath d='M52 200l14-14M66 186l-5 19-4-7-7-4z'/%3E%3Cpath d='M132 198c0-6 5-10 11-10s11 4 11 10-5 10-11 10'/%3E%3Cpath d='M196 130l6 6M202 130l-6 6M62 60l4 4M134 56l5 5M194 60h8M124 132h10'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 220px 220px;
+        scroll-behavior: smooth;
+      }
+
+      .drx-wa-messages::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .drx-wa-messages::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 99px;
+      }
+
+      .drx-wa-date-pill {
+        align-self: center;
+        margin: 2px 0 4px;
+        padding: 4px 11px;
+        border-radius: 8px;
+        background: #182229;
+        color: #8696a0;
+        font-size: 11px;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+
+      .drx-wa-row {
+        display: flex;
+        width: 100%;
+        animation: drxWaPop 0.18s ease-out;
+      }
+
+      .drx-wa-row.is-user {
+        justify-content: flex-end;
+      }
+
+      .drx-wa-row.is-bot {
+        justify-content: flex-start;
+      }
+
+      .drx-wa-bubble {
+        position: relative;
+        max-width: 88%;
+        padding: 7px 9px 6px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.38;
+        color: #111b21;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+
+      .drx-wa-row.is-user .drx-wa-bubble {
+        background: #d9fdd3;
+        border-top-right-radius: 2px;
+      }
+
+      .drx-wa-row.is-bot .drx-wa-bubble {
+        background: #ffffff;
+        border-top-left-radius: 2px;
+      }
+
+      .drx-wa-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .drx-wa-pre {
+        margin: 0;
+        font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 10.6px;
+        line-height: 1.36;
+        color: #111b21;
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #f4f7f6;
+        border-radius: 7px;
+        padding: 7px 8px;
+        border: 1px solid rgba(17, 27, 33, 0.08);
+      }
+
+      .drx-wa-dl-card {
+        background: #eef6f4;
+        border: 1px solid rgba(0, 168, 132, 0.35);
+        border-left: 3.5px solid #00a884;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 5px;
+      }
+
+      .drx-wa-dl-title {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        color: #007d63;
+        margin-bottom: 4px;
+      }
+
+      .drx-wa-dl-song {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #111b21;
+        margin-bottom: 6px;
+      }
+
+      .drx-wa-dl-bar {
+        width: 100%;
+        height: 6px;
+        border-radius: 99px;
+        background: #cde0dc;
+        overflow: hidden;
+        margin-bottom: 4px;
+      }
+
+      .drx-wa-dl-fill {
+        width: 100%;
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #00a884, #25d366);
+      }
+
+      .drx-wa-dl-meta {
+        font-size: 11px;
+        color: #3b4a54;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .drx-wa-meta {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 3px;
+        margin-top: 3px;
+        font-size: 10px;
+        color: #667781;
+        line-height: 1;
+      }
+
+      .drx-wa-checks {
+        width: 15px;
+        height: 11px;
+        color: #53bdeb;
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      /* Typing Indicator Bubble */
+      .drx-wa-typing-bubble {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 10px 13px;
+        border-radius: 10px;
+        border-top-left-radius: 2px;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+
+      .drx-wa-typing-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #667781;
+        animation: drxWaBounce 1.15s infinite ease-in-out;
+      }
+
+      .drx-wa-typing-dot:nth-child(2) {
+        animation-delay: 0.16s;
+      }
+
+      .drx-wa-typing-dot:nth-child(3) {
+        animation-delay: 0.32s;
+      }
+
+      /* WhatsApp Bottom Input Bar */
+      .drx-wa-composer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 9px 11px;
+        background: #1f2c34;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        flex-shrink: 0;
+      }
+
+      .drx-wa-input-pill {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: #2a3942;
+        border-radius: 999px;
+        padding: 2px 12px;
+        min-height: 44px;
+      }
+
+      .drx-wa-emoji-ico {
+        width: 20px;
+        height: 20px;
+        color: #8696a0;
+        flex-shrink: 0;
+      }
+
+      .drx-wa-input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: #e9edef;
+        font-size: 14px;
+        font-family: inherit;
+        padding: 9px 0;
+      }
+
+      .drx-wa-input::placeholder {
+        color: #8696a0;
+      }
+
+      .drx-wa-send-btn {
+        appearance: none;
+        border: 0;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #00a884;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(0, 168, 132, 0.42);
+        transition: transform 0.14s ease, background 0.18s ease;
+      }
+
+      .drx-wa-send-btn:hover {
+        background: #06be96;
+        transform: scale(1.04);
+      }
+
+      .drx-wa-send-btn:active {
+        transform: scale(0.95);
+      }
+
+      .drx-wa-send-btn svg {
+        width: 21px;
+        height: 21px;
+        transform: translateX(1px);
+      }
+
+      /* Quick Command Chips & CTA (OUTSIDE phone) */
+      .drx-wa-quick-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .drx-wa-quick-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        color: rgba(176, 214, 238, 0.78);
+      }
+
+      .drx-wa-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 9px;
+      }
+
+      .drx-wa-chip {
+        appearance: none;
+        min-height: 42px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 229, 255, 0.42);
+        background: rgba(9, 27, 45, 0.92);
+        color: #7df2ff;
+        font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      }
+
+      .drx-wa-chip:hover {
+        background: rgba(0, 229, 255, 0.16);
+        border-color: #ffd24a;
+        color: #ffffff;
+        box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+        transform: translateY(-1px);
+      }
+
+      .drx-wa-chip:active {
+        transform: scale(0.96);
+      }
+
+      .drx-wa-cta {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        max-width: 340px;
+        min-height: 52px;
+        margin: 18px auto 0;
+        padding: 13px 22px;
+        border: 0;
+        border-radius: 16px;
+        background: linear-gradient(95deg, #00c98a 0%, #00d4ff 52%, #ffd24a 100%);
+        color: #04131e;
+        font-size: 14.5px;
+        font-weight: 900;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 212, 255, 0.28), 0 0 18px rgba(0, 201, 138, 0.24);
+        transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      }
+
+      .drx-wa-cta:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.06);
+        box-shadow: 0 14px 34px rgba(0, 212, 255, 0.36), 0 0 24px rgba(255, 210, 74, 0.28);
+      }
+
+      .drx-wa-cta:active {
+        transform: scale(0.98);
+      }
+
+      @keyframes drxWaBounce {
+        0%, 60%, 100% {
+          transform: translateY(0);
+          opacity: 0.45;
+        }
+        30% {
+          transform: translateY(-4px);
+          opacity: 1;
+        }
+      }
+
+      @keyframes drxWaPop {
+        from {
+          opacity: 0;
+          transform: translateY(5px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes drxWaPulse {
+        0%, 100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.55;
+          transform: scale(0.86);
+        }
+      }
+
+      @media (max-width: 520px) {
+        #drx-wa-demo-section {
+          padding: 22px 10px 24px;
+          border-radius: 20px;
+        }
+
+        .drx-wa-switcher {
+          gap: 7px;
+        }
+
+        .drx-wa-bot-btn {
+          padding: 7px 11px;
+          gap: 8px;
+          flex: 1 1 auto;
+          justify-content: center;
+        }
+
+        .drx-wa-phone {
+          max-width: 100%;
+          padding: 8px;
+          border-radius: 34px;
+        }
+
+        .drx-wa-screen {
+          height: 500px;
+          border-radius: 26px;
+        }
+
+        .drx-wa-notch {
+          top: 13px;
+          width: 96px;
+          height: 19px;
+        }
+
+        .drx-wa-pre {
+          font-size: 9.8px;
+        }
+
+        .drx-wa-cta {
+          max-width: 100%;
+        }
+      }
+    </style>
+
+    <section id="drx-wa-demo-section" aria-labelledby="drx-wa-heading">
+      <div class="drx-wa-head">
+        <div class="drx-wa-kicker">
+          <span class="drx-wa-kicker-dot" aria-hidden="true"></span>
+          <span id="drx-wa-kicker-text">SIMILASYON WHATSAPP LIVE</span>
+        </div>
+        <h2 class="drx-wa-title" id="drx-wa-heading">ESEYE BOT YO - AVAN OU KONEKTE YO</h2>
+        <p class="drx-wa-subtitle" id="drx-wa-subtitle">
+          Chwazi yon bot epi teste kòmand yo dirèkteman nan chat WhatsApp la: .menu, .ping, .crush oswa .play Alan Walker faded.
+        </p>
+      </div>
+
+      <!-- Bot Switcher (OUTSIDE phone) -->
+      <div class="drx-wa-switcher" role="tablist" aria-label="Chwazi bot pou teste">
+        <button class="drx-wa-bot-btn is-active" type="button" role="tab" aria-selected="true" data-drx-wa-bot="aetherion">
+          <img class="drx-wa-bot-thumb" src="bot-aetherion.jpg?v=20261224" alt="AETHERION" />
+          <span class="drx-wa-bot-thumb-fallback" aria-hidden="true">AE</span>
+          <span class="drx-wa-bot-meta">
+            <span class="drx-wa-bot-name">AETHERION</span>
+            <span class="drx-wa-bot-cmd">300 CMD</span>
+          </span>
+        </button>
+
+        <button class="drx-wa-bot-btn" type="button" role="tab" aria-selected="false" data-drx-wa-bot="aurelion">
+          <img class="drx-wa-bot-thumb" src="bot-aurelion.jpg?v=20261224" alt="AURELION" />
+          <span class="drx-wa-bot-thumb-fallback" aria-hidden="true">AU</span>
+          <span class="drx-wa-bot-meta">
+            <span class="drx-wa-bot-name">AURELION</span>
+            <span class="drx-wa-bot-cmd">100 CMD</span>
+          </span>
+        </button>
+
+        <button class="drx-wa-bot-btn" type="button" role="tab" aria-selected="false" data-drx-wa-bot="darklord">
+          <img class="drx-wa-bot-thumb" src="assets/darklord.jpg?v=20261224v3" alt="DARKLORD" />
+          <span class="drx-wa-bot-thumb-fallback" aria-hidden="true">DL</span>
+          <span class="drx-wa-bot-meta">
+            <span class="drx-wa-bot-name">DARKLORD</span>
+            <span class="drx-wa-bot-cmd">224 CMD</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Rounded Black iPhone with 100% WhatsApp Chat ONLY inside -->
+      <div class="drx-wa-phone-wrap">
+        <div class="drx-wa-phone" aria-label="Similasyon chat WhatsApp">
+          <div class="drx-wa-notch" aria-hidden="true"></div>
+
+          <div class="drx-wa-screen">
+            <!-- Authentic WhatsApp Header -->
+            <div class="drx-wa-topbar">
+              <div class="drx-wa-topbar-left">
+                <svg class="drx-wa-back-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+                <div class="drx-wa-avatar-wrap">
+                  <img class="drx-wa-avatar" id="drx-wa-active-avatar" src="bot-aetherion.jpg?v=20261224" alt="Foto bot la" />
+                  <span class="drx-wa-avatar-fallback" id="drx-wa-active-fallback" aria-hidden="true">AE</span>
+                </div>
+                <div class="drx-wa-user-info">
+                  <div class="drx-wa-chat-name" id="drx-wa-active-name">AETHERION</div>
+                  <div class="drx-wa-chat-status is-online" id="drx-wa-active-status">online</div>
+                </div>
+              </div>
+              <div class="drx-wa-topbar-actions" aria-hidden="true">
+                <!-- Video Call Icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="14" height="12" rx="2.5"></rect>
+                  <path d="M16 10l6-3.5v11L16 14"></path>
+                </svg>
+                <!-- Voice Call Icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <!-- 3-Dot Menu Icon -->
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="5" r="2"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                  <circle cx="12" cy="19" r="2"></circle>
+                </svg>
+              </div>
+            </div>
+
+            <!-- WhatsApp Messages Area (ONLY chat bubbles) -->
+            <div class="drx-wa-messages" id="drx-wa-messages" aria-live="polite"></div>
+
+            <!-- WhatsApp Composer Bar -->
+            <form class="drx-wa-composer" id="drx-wa-form" autocomplete="off">
+              <div class="drx-wa-input-pill">
+                <svg class="drx-wa-emoji-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                  <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                  <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                </svg>
+                <input
+                  id="drx-wa-input"
+                  class="drx-wa-input"
+                  type="text"
+                  placeholder="Tape yon mesaj..."
+                  aria-label="Tape yon mesaj"
+                />
+              </div>
+              <button class="drx-wa-send-btn" id="drx-wa-send-btn" type="submit" aria-label="Voye mesaj">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Command Chips (OUTSIDE phone) -->
+      <div class="drx-wa-quick-wrap">
+        <span class="drx-wa-quick-label" id="drx-wa-quick-label">Kòmand rapid:</span>
+        <div class="drx-wa-chips">
+          <button class="drx-wa-chip" type="button" data-drx-wa-cmd=".menu">.menu</button>
+          <button class="drx-wa-chip" type="button" data-drx-wa-cmd=".ping">.ping</button>
+          <button class="drx-wa-chip" type="button" data-drx-wa-cmd=".crush">.crush</button>
+        </div>
+
+        <button class="drx-wa-cta" id="drx-wa-connect-cta" type="button">
+          KONEKTE BOT SA A →
+        </button>
+      </div>
+    </section>
+
+    <script id="drx-wa-demo-script">
+      (function () {
+        const BOTS = {
+          aetherion: {
+            id: "aetherion",
+            name: "AETHERION",
+            initials: "AE",
+            cmdCount: 300,
+            avatar: "bot-aetherion.jpg?v=20261224",
+            groups: [
+              "• IA / Chat & Vision",
+              "• Download (.play, .video, .tt)",
+              "• Anime / Sticker / Edit",
+              "• Groupe (.kick, .tagall, .antilink)",
+              "• Jeux & Économie"
+            ]
+          },
+          aurelion: {
+            id: "aurelion",
+            name: "AURELION",
+            initials: "AU",
+            cmdCount: 100,
+            avatar: "bot-aurelion.jpg?v=20261224",
+            groups: [
+              "• Free Fire & Gaming",
+              "• Download (.play, .video)",
+              "• Groupe (.kick, .promote, .mute)",
+              "• Sticker & Outils",
+              "• Fun (.crush, .ping)"
+            ]
+          },
+          darklord: {
+            id: "darklord",
+            name: "DARKLORD",
+            initials: "DL",
+            cmdCount: 224,
+            avatar: "assets/darklord.jpg?v=20261224v3",
+            groups: [
+              "• Sécurité (.antilink, .reject, .warn)",
+              "• Groupe (.gcpp, .tagall, .kick)",
+              "• Download (.play, .video, .ytmp3)",
+              "• Média (.sticker, .toimg, .blur)",
+              "• Fun & Langue (.crush, .setlang)"
+            ]
+          }
+        };
+
+        const UI_TEXT = {
+          ht: {
+            kicker: "SIMILASYON WHATSAPP LIVE",
+            title: "ESEYE BOT YO - AVAN OU KONEKTE YO",
+            subtitle: "Chwazi yon bot epi teste kòmand yo dirèkteman nan chat WhatsApp la: .menu, .ping, .crush oswa .play Alan Walker faded.",
+            quickLabel: "Kòmand rapid:",
+            placeholder: "Tape yon mesaj...",
+            today: "Jodi a",
+            cta: "KONEKTE BOT SA A →",
+            greeting: (bot) => `Bonjou! 👋 Byenvini sou ${bot.name} (${bot.cmdCount} CMD). Tape .menu pou wè tout kòmand yo oswa .play Alan Walker faded.`,
+            crush: "Yon moun ki toujou gade stati ou 👀",
+            audioSent: "Audio voye ✅ (Demo)",
+            unknown: "Commande introuvable, tape .menu"
+          },
+          fr: {
+            kicker: "SIMULATION WHATSAPP LIVE",
+            title: "ESSAYEZ LES BOTS - AVANT DE LES CONNECTER",
+            subtitle: "Choisissez un bot et testez les commandes directement dans le chat WhatsApp : .menu, .ping, .crush ou .play Alan Walker faded.",
+            quickLabel: "Commandes rapides :",
+            placeholder: "Écrire un message...",
+            today: "Aujourd'hui",
+            cta: "CONNECTER CE BOT →",
+            greeting: (bot) => `Bonjour ! 👋 Bienvenue sur ${bot.name} (${bot.cmdCount} CMD). Tape .menu pour voir toutes les commandes ou .play Alan Walker faded.`,
+            crush: "Quelqu'un qui regarde toujours ton statut 👀",
+            audioSent: "Audio envoyé ✅ (Demo)",
+            unknown: "Commande introuvable, tape .menu"
+          },
+          en: {
+            kicker: "LIVE WHATSAPP SIMULATION",
+            title: "TRY THE BOTS - BEFORE YOU CONNECT",
+            subtitle: "Pick a bot and test commands directly inside the WhatsApp chat: .menu, .ping, .crush or .play Alan Walker faded.",
+            quickLabel: "Quick commands:",
+            placeholder: "Type a message...",
+            today: "Today",
+            cta: "CONNECT THIS BOT →",
+            greeting: (bot) => `Hello! 👋 Welcome to ${bot.name} (${bot.cmdCount} CMD). Type .menu to view commands or .play Alan Walker faded.`,
+            crush: "Someone who always views your status 👀",
+            audioSent: "Audio sent ✅ (Demo)",
+            unknown: "Commande introuvable, tape .menu"
+          }
+        };
+
+        const messagesEl = document.getElementById("drx-wa-messages");
+        const formEl = document.getElementById("drx-wa-form");
+        const inputEl = document.getElementById("drx-wa-input");
+        const activeAvatarEl = document.getElementById("drx-wa-active-avatar");
+        const activeFallbackEl = document.getElementById("drx-wa-active-fallback");
+        const activeNameEl = document.getElementById("drx-wa-active-name");
+        const activeStatusEl = document.getElementById("drx-wa-active-status");
+        const ctaBtn = document.getElementById("drx-wa-connect-cta");
+        const botBtns = Array.from(document.querySelectorAll("[data-drx-wa-bot]"));
+        const chipBtns = Array.from(document.querySelectorAll("[data-drx-wa-cmd]"));
+
+        const kickerTextEl = document.getElementById("drx-wa-kicker-text");
+        const headingEl = document.getElementById("drx-wa-heading");
+        const subtitleEl = document.getElementById("drx-wa-subtitle");
+        const quickLabelEl = document.getElementById("drx-wa-quick-label");
+
+        if (!messagesEl || !formEl || !inputEl) return;
+
+        let activeBotId = "aetherion";
+        let typingTimer = null;
+        let typingBubbleRow = null;
+
+        function getActiveLang() {
+          try {
+            if (typeof currentLang === "string" && UI_TEXT[currentLang]) return currentLang;
+            const docLang = (document.documentElement.lang || "").toLowerCase().slice(0, 2);
+            if (UI_TEXT[docLang]) return docLang;
+            const stored = localStorage.getItem("site_lang");
+            if (stored && UI_TEXT[stored]) return stored;
+          } catch (_) {}
+          return "ht";
+        }
+
+        function getStrings() {
+          return UI_TEXT[getActiveLang()] || UI_TEXT.ht;
+        }
+
+        function formatTime() {
+          const now = new Date();
+          return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+        }
+
+        function bindImgFallback(imgEl, fallbackEl) {
+          if (!imgEl || !fallbackEl) return;
+          imgEl.addEventListener("error", () => {
+            imgEl.style.display = "none";
+            fallbackEl.style.display = "inline-flex";
+          });
+        }
+
+        bindImgFallback(activeAvatarEl, activeFallbackEl);
+        botBtns.forEach((btn) => {
+          bindImgFallback(
+            btn.querySelector(".drx-wa-bot-thumb"),
+            btn.querySelector(".drx-wa-bot-thumb-fallback")
+          );
+        });
+
+        function applySectionLanguage() {
+          const s = getStrings();
+          if (kickerTextEl) kickerTextEl.textContent = s.kicker;
+          if (headingEl) headingEl.textContent = s.title;
+          if (subtitleEl) subtitleEl.textContent = s.subtitle;
+          if (quickLabelEl) quickLabelEl.textContent = s.quickLabel;
+          if (inputEl) {
+            inputEl.placeholder = s.placeholder;
+            inputEl.setAttribute("aria-label", s.placeholder);
+          }
+          if (ctaBtn) ctaBtn.textContent = s.cta;
+          const datePill = messagesEl.querySelector(".drx-wa-date-pill");
+          if (datePill) datePill.textContent = s.today;
+        }
+
+        function scrollToBottom() {
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function createDoubleCheckSvg() {
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 18 11");
+          svg.setAttribute("class", "drx-wa-checks");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "1.7");
+          svg.setAttribute("stroke-linecap", "round");
+          svg.setAttribute("stroke-linejoin", "round");
+          svg.innerHTML = '<path d="M1 5.5l3.5 3.5L11 2"></path><path d="M6.5 5.5L10 9l7-7"></path>';
+          return svg;
+        }
+
+        function appendBubble({ sender, text, preText, downloadTitle, footerText }) {
+          const row = document.createElement("div");
+          row.className = `drx-wa-row ${sender === "user" ? "is-user" : "is-bot"}`;
+
+          const bubble = document.createElement("div");
+          bubble.className = "drx-wa-bubble";
+
+          if (downloadTitle) {
+            const card = document.createElement("div");
+            card.className = "drx-wa-dl-card";
+
+            const title = document.createElement("div");
+            title.className = "drx-wa-dl-title";
+            title.textContent = "DOWNLOAD • MP3";
+
+            const song = document.createElement("div");
+            song.className = "drx-wa-dl-song";
+            song.textContent = downloadTitle;
+
+            const bar = document.createElement("div");
+            bar.className = "drx-wa-dl-bar";
+            const fill = document.createElement("div");
+            fill.className = "drx-wa-dl-fill";
+            bar.appendChild(fill);
+
+            const metaRow = document.createElement("div");
+            metaRow.className = "drx-wa-dl-meta";
+            const left = document.createElement("span");
+            left.textContent = "100% • 128kbps";
+            const right = document.createElement("span");
+            right.textContent = `${BOTS[activeBotId].name}`;
+            metaRow.appendChild(left);
+            metaRow.appendChild(right);
+
+            card.appendChild(title);
+            card.appendChild(song);
+            card.appendChild(bar);
+            card.appendChild(metaRow);
+            bubble.appendChild(card);
+          }
+
+          if (preText) {
+            const pre = document.createElement("pre");
+            pre.className = "drx-wa-pre";
+            pre.textContent = preText;
+            bubble.appendChild(pre);
+          }
+
+          if (text) {
+            const body = document.createElement("div");
+            body.className = "drx-wa-text";
+            body.textContent = text;
+            bubble.appendChild(body);
+          }
+
+          if (footerText) {
+            const footer = document.createElement("div");
+            footer.className = "drx-wa-text";
+            footer.style.marginTop = "4px";
+            footer.style.fontWeight = "600";
+            footer.textContent = footerText;
+            bubble.appendChild(footer);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "drx-wa-meta";
+          const time = document.createElement("span");
+          time.textContent = formatTime();
+          meta.appendChild(time);
+          if (sender === "user") meta.appendChild(createDoubleCheckSvg());
+          bubble.appendChild(meta);
+
+          row.appendChild(bubble);
+          messagesEl.appendChild(row);
+          scrollToBottom();
+        }
+
+        function clearTypingState() {
+          if (typingTimer) {
+            clearTimeout(typingTimer);
+            typingTimer = null;
+          }
+          if (typingBubbleRow) {
+            typingBubbleRow.remove();
+            typingBubbleRow = null;
+          }
+          if (activeStatusEl) {
+            activeStatusEl.textContent = "online";
+            activeStatusEl.classList.remove("is-typing");
+            activeStatusEl.classList.add("is-online");
+          }
+        }
+
+        function showTypingIndicator() {
+          clearTypingState();
+          if (activeStatusEl) {
+            activeStatusEl.textContent = "typing...";
+            activeStatusEl.classList.remove("is-online");
+            activeStatusEl.classList.add("is-typing");
+          }
+          const row = document.createElement("div");
+          row.className = "drx-wa-row is-bot";
+          row.innerHTML =
+            '<div class="drx-wa-typing-bubble" aria-label="typing">' +
+            '<span class="drx-wa-typing-dot"></span>' +
+            '<span class="drx-wa-typing-dot"></span>' +
+            '<span class="drx-wa-typing-dot"></span>' +
+            "</div>";
+          typingBubbleRow = row;
+          messagesEl.appendChild(row);
+          scrollToBottom();
+        }
+
+        function buildMenuText(bot) {
+          return [
+            "┌───〔 SYS 〕───┐",
+            `╔═══[ ${bot.name} ]═══╗`,
+            `│ Total : ${bot.cmdCount} CMD`,
+            "├──────────────────",
+            ...bot.groups.map((g) => `│ ${g}`),
+            "├──────────────────",
+            "│ .ping  • .crush",
+            "│ .play  • .video",
+            "│ .setlang fr/en/ht",
+            "└──────────────────┘"
+          ].join("\n");
+        }
+
+        function getBotResponse(rawInput) {
+          const text = rawInput.trim();
+          const lower = text.toLowerCase();
+          const bot = BOTS[activeBotId] || BOTS.aetherion;
+          const s = getStrings();
+
+          if (lower === ".menu" || lower === "menu") {
+            return { sender: "bot", preText: buildMenuText(bot) };
+          }
+          if (lower === ".ping" || lower === "ping") {
+            return { sender: "bot", text: "Pong! ⚡ 45ms" };
+          }
+          if (lower === ".crush" || lower === "crush") {
+            return { sender: "bot", text: s.crush };
+          }
+          if (lower.startsWith(".play")) {
+            const query = text.slice(5).trim() || "Alan Walker - Faded";
+            return {
+              sender: "bot",
+              downloadTitle: query,
+              footerText: s.audioSent
+            };
+          }
+          if (/^(bonjour|bonjou|salut|salu|hi|hello|yo|hey)\b/i.test(lower)) {
+            return { sender: "bot", text: s.greeting(bot) };
+          }
+          return { sender: "bot", text: s.unknown };
+        }
+
+        function sendUserMessage(rawText) {
+          const msg = (rawText || "").trim();
+          if (!msg) return;
+
+          appendBubble({ sender: "user", text: msg });
+          inputEl.value = "";
+          showTypingIndicator();
+
+          const replyPayload = getBotResponse(msg);
+          typingTimer = setTimeout(() => {
+            clearTypingState();
+            appendBubble(replyPayload);
+          }, 1000);
+        }
+
+        function renderBotChat(botId) {
+          if (!BOTS[botId]) return;
+          clearTypingState();
+          activeBotId = botId;
+          const bot = BOTS[botId];
+          const s = getStrings();
+
+          botBtns.forEach((btn) => {
+            const active = btn.dataset.drxWaBot === botId;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-selected", String(active));
+          });
+
+          if (activeNameEl) activeNameEl.textContent = bot.name;
+          if (activeFallbackEl) {
+            activeFallbackEl.textContent = bot.initials;
+            activeFallbackEl.style.display = "none";
+          }
+          if (activeAvatarEl) {
+            activeAvatarEl.style.display = "block";
+            activeAvatarEl.src = bot.avatar;
+            activeAvatarEl.alt = `${bot.name} avatar`;
+          }
+
+          messagesEl.innerHTML = "";
+          const pill = document.createElement("div");
+          pill.className = "drx-wa-date-pill";
+          pill.textContent = s.today;
+          messagesEl.appendChild(pill);
+
+          appendBubble({ sender: "bot", text: s.greeting(bot) });
+        }
+
+        botBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            renderBotChat(btn.dataset.drxWaBot);
+          });
+        });
+
+        chipBtns.forEach((chip) => {
+          chip.addEventListener("click", () => {
+            sendUserMessage(chip.dataset.drxWaCmd || "");
+          });
+        });
+
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          sendUserMessage(inputEl.value);
+        });
+
+        if (ctaBtn) {
+          ctaBtn.addEventListener("click", () => {
+            const card = document.querySelector(`.bot-card[data-bot-id="${activeBotId}"]`);
+            if (card && typeof selectBotCard === "function") {
+              selectBotCard(card);
+            }
+            const target = document.getElementById("pairing-console") || card;
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+
+        // Sync live with existing site HT / FR / EN buttons without modifying setLang
+        document.querySelectorAll(".lang-btn[data-lang]").forEach((langBtn) => {
+          langBtn.addEventListener("click", () => {
+            setTimeout(applySectionLanguage, 0);
+          });
+        });
+
+        applySectionLanguage();
+        renderBotChat(activeBotId);
+      })();
+    </script>
+    <!-- ===== END DRLNX INTERACTIVE WHATSAPP DEMO SECTION ===== -->
+
     <!-- Pairing Console -->
     <section class="console-card" id="pairing-console">
       <div class="console-header">
