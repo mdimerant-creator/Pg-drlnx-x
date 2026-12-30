@@ -62,7 +62,6 @@ function removeIfExists(filePath) {
   } catch (_) {}
 }
 
-// Search: yt-search only (unchanged)
 async function searchTrack(query) {
   try {
     const res = await yts(query);
@@ -211,8 +210,154 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
   }
 }
 
+async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang = "ht" }) {
+  const { t } = require("./lang");
+  const notFoundMsg = t(lang, "videoNotFound") || "Video not found";
+  if (!text) return reply(t(lang, "usage", `.${cmd} [title or url]`));
+
+  const tmpDir = path.join(__dirname, "temp");
+  if (!fs.existsSync(tmpDir)) {
+    fs.mkdirSync(tmpDir, { recursive: true });
+  }
+
+  const baseName = `video_${Date.now()}`;
+  const mp4Path = path.join(tmpDir, `${baseName}.mp4`);
+  const fallbackPath = path.join(tmpDir, `${baseName}.mkv`);
+  let fakeTimer = null;
+  let progMsg = null;
+
+  try {
+    await sock.sendMessage(from, { text: rechercheCard(text) }, { quoted: m });
+
+    const info = await searchTrack(text);
+    if (!info || !info.url) {
+      console.log("VIDEO ERROR:", `No search result URL found for "${text}"`);
+      return reply(notFoundMsg);
+    }
+
+    const titre = String(info.title || text).trim().split("\n")[0];
+
+    await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
+    await sleep(1500);
+
+    progMsg = await sock.sendMessage(from, { text: progressBar(0) }, { quoted: m });
+    let lastP = 0;
+    const updateProgress = async (p) => {
+      if (p === lastP) return;
+      lastP = p;
+      try {
+        await sock.sendMessage(from, { text: progressBar(p), edit: progMsg.key });
+      } catch {
+        try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
+        progMsg = await sock.sendMessage(from, { text: progressBar(p) }, { quoted: m });
+      }
+    };
+
+    fakeTimer = setInterval(() => {
+      if (lastP < 95) updateProgress(Math.min(95, lastP + 6 + Math.floor(Math.random() * 5))).catch(() => {});
+    }, 1800);
+
+    let finalFile = null;
+
+    try {
+      await runYtDlpWithProgress(
+        [
+          "--newline",
+          "-f",
+          "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+          "--merge-output-format",
+          "mp4",
+          "--no-playlist",
+          "-o",
+          path.join(tmpDir, `${baseName}.%(ext)s`),
+          info.url,
+        ],
+        "VIDEO"
+      );
+
+      if (fs.existsSync(mp4Path)) {
+        finalFile = mp4Path;
+      }
+    } catch (err1) {
+      console.log("VIDEO ERROR:", err1?.message || err1);
+      await runYtDlpWithProgress(
+        [
+          "--newline",
+          "-f",
+          "best",
+          "--no-playlist",
+          "-o",
+          path.join(tmpDir, `${baseName}.%(ext)s`),
+          info.url,
+        ],
+        "VIDEO-2"
+      );
+
+      for (const ext of [".mp4", ".webm", ".mkv"]) {
+        const candidate = path.join(tmpDir, `${baseName}${ext}`);
+        if (fs.existsSync(candidate)) {
+          finalFile = candidate;
+          break;
+        }
+      }
+    }
+
+    clearInterval(fakeTimer);
+    fakeTimer = null;
+    await updateProgress(100);
+    await sleep(800);
+    try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
+
+    if (!finalFile) {
+      throw new Error("Fichye videyo a pa jwenn apre telechajman.");
+    }
+
+    console.log(`${BLUE}[DRLNX PLAY]${RESET} Ap voye videyo sou WhatsApp...`);
+    const videoBuffer = fs.readFileSync(finalFile);
+
+    if (cmd === "videodoc") {
+      await sock.sendMessage(
+        from,
+        {
+          document: videoBuffer,
+          fileName: `${titre.replace(/[<>:"/\\|?*\x00-\x1f]/g, "").slice(0, 80) || "video"}.mp4`,
+          mimetype: "video/mp4",
+        },
+        { quoted: m }
+      );
+    } else {
+      await sock.sendMessage(
+        from,
+        {
+          video: videoBuffer,
+          mimetype: "video/mp4",
+          caption: replyCard(titre),
+        },
+        { quoted: m }
+      );
+    }
+
+    console.log(`${GREEN}[DRLNX PLAY]${RESET} Videyo voye sou WhatsApp!`);
+  } catch (err) {
+    console.log(`${YELLOW}[DRLNX PLAY] Erè:${RESET} ${err.message}`);
+    console.log("VIDEO ERROR:", err);
+    if (progMsg && progMsg.key) {
+      try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
+    }
+    return reply(notFoundMsg);
+  } finally {
+    if (fakeTimer) clearInterval(fakeTimer);
+    removeIfExists(mp4Path);
+    removeIfExists(fallbackPath);
+    for (const ext of [".webm", ".mkv"]) {
+      removeIfExists(path.join(tmpDir, `${baseName}${ext}`));
+    }
+  }
+}
+
 module.exports = {
   handlePlay,
+  handleVideo,
   runYtDlpWithProgress,
   removeIfExists,
   searchTrack,
