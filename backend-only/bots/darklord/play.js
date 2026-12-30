@@ -10,6 +10,8 @@ const BLUE = "\x1b[34m";
 const RESET = "\x1b[0m";
 
 const MAX_RETRIES = 2;
+const VIDEO_MAX_RETRIES = 3;
+const VIDEO_TIMEOUT_MS = 120000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function uniqueBaseName(prefix) {
@@ -39,6 +41,18 @@ function findCachedAudio(cacheDir, cacheBase) {
   return null;
 }
 
+function findCachedVideo(cacheDir, cacheBase) {
+  for (const ext of [".mp4", ".webm", ".mkv"]) {
+    const full = path.join(cacheDir, `${cacheBase}${ext}`);
+    try {
+      if (fs.existsSync(full) && fs.statSync(full).size > 0) {
+        return { file: full, ext, mimetype: "video/mp4" };
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
 function saveToCacheAtomic(srcFile, cacheDir, cacheBase, ext) {
   try {
     if (!fs.existsSync(cacheDir)) {
@@ -53,11 +67,21 @@ function saveToCacheAtomic(srcFile, cacheDir, cacheBase, ext) {
   }
 }
 
-function runYtDlpWithProgress(args, label) {
+function runYtDlpWithProgress(args, label, timeoutMs = 0) {
   return new Promise((resolve, reject) => {
     const proc = spawn("yt-dlp", args);
     let stderrText = "";
     let lastPercent = "";
+    let settled = false;
+
+    const timer = timeoutMs > 0
+      ? setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          try { proc.kill("SIGKILL"); } catch (_) {}
+          reject(new Error(`yt-dlp timeout (${Math.round(timeoutMs / 1000)}s)`));
+        }, timeoutMs)
+      : null;
 
     const handleChunk = (chunk) => {
       const text = chunk.toString();
@@ -81,6 +105,9 @@ function runYtDlpWithProgress(args, label) {
     });
 
     proc.on("close", (code) => {
+      if (timer) clearTimeout(timer);
+      if (settled) return;
+      settled = true;
       if (lastPercent) {
         process.stdout.write("\n");
       }
@@ -92,6 +119,9 @@ function runYtDlpWithProgress(args, label) {
     });
 
     proc.on("error", (err) => {
+      if (timer) clearTimeout(timer);
+      if (settled) return;
+      settled = true;
       reject(err);
     });
   });
@@ -325,15 +355,15 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
   }
 }
 
-async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang = "ht" }) {
+async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang = "ht", searchFn = searchTrack }) {
   const { t } = require("./lang");
   const notFoundMsg = t(lang, "videoNotFound") || "Video not found";
   if (!text) return reply(t(lang, "usage", `.${cmd} [title or url]`));
 
   const tmpDir = path.join(__dirname, "temp");
-  if (!fs.existsSync(tmpDir)) {
-    fs.mkdirSync(tmpDir, { recursive: true });
-  }
+  const cacheDir = path.join(tmpDir, "cache");
+  if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
+  if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
 
   const baseName = uniqueBaseName("video");
   const mp4Path = path.join(tmpDir, `${baseName}.mp4`);
@@ -344,13 +374,43 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
   try {
     await sock.sendMessage(from, { text: rechercheCard(text) }, { quoted: m });
 
-    const info = await searchTrack(text);
+    const info = await searchFn(text);
     if (!info || !info.url) {
       console.log("VIDEO ERROR:", `No search result URL found for "${text}"`);
       return reply(notFoundMsg);
     }
 
     const titre = String(info.title || text).trim().split("\n")[0];
+    const cacheBase = `vid_${makeCacheBase(titre, info.url)}`;
+
+    // CACHE HIT: instant send without re-downloading
+    const cached = findCachedVideo(cacheDir, cacheBase);
+    if (cached) {
+      console.log(`${GREEN}[DRLNX PLAY - VIDEO CACHE]${RESET} Voye dirèkteman: ${path.basename(cached.file)}`);
+      const cachedBuffer = fs.readFileSync(cached.file);
+      if (cmd === "videodoc") {
+        await sock.sendMessage(
+          from,
+          {
+            document: cachedBuffer,
+            fileName: `${titre.replace(/[<>:"/\\|?*\x00-\x1f]/g, "").slice(0, 80) || "video"}.mp4`,
+            mimetype: "video/mp4",
+          },
+          { quoted: m }
+        );
+      } else {
+        await sock.sendMessage(
+          from,
+          {
+            video: cachedBuffer,
+            mimetype: "video/mp4",
+            caption: replyCard(titre),
+          },
+          { quoted: m }
+        );
+      }
+      return;
+    }
 
     await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
     await sleep(1500);
@@ -373,7 +433,9 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     }, 1800);
 
     let finalFile = null;
+    let finalExt = ".mp4";
 
+    // Start directly with 480p / 360p (no 720p), 120s timeout, 3 silent retries
     try {
       await runWithRetry(
         async () => {
@@ -381,7 +443,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
             [
               "--newline",
               "-f",
-              "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+              "bestvideo[ext=mp4][height<=480]+bestaudio[ext=m4a]/best[ext=mp4][height<=480]/best[height<=480]/best[height<=360]/best",
               "--merge-output-format",
               "mp4",
               "--no-playlist",
@@ -389,23 +451,34 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
               path.join(tmpDir, `${baseName}.%(ext)s`),
               info.url,
             ],
-            "VIDEO"
+            "VIDEO",
+            VIDEO_TIMEOUT_MS
           );
-          if (!fs.existsSync(mp4Path)) {
-            throw new Error("Fichye MP4 a pa jwenn.");
+          if (fs.existsSync(mp4Path)) {
+            finalFile = mp4Path;
+            finalExt = ".mp4";
+            return;
           }
+          for (const ext of [".mp4", ".webm", ".mkv"]) {
+            const candidate = path.join(tmpDir, `${baseName}${ext}`);
+            if (fs.existsSync(candidate)) {
+              finalFile = candidate;
+              finalExt = ext;
+              return;
+            }
+          }
+          throw new Error("Fichye 480p/360p a pa jwenn.");
         },
         "VIDEO",
         tmpDir,
         baseName,
-        MAX_RETRIES
+        VIDEO_MAX_RETRIES
       );
-
-      finalFile = mp4Path;
     } catch (err1) {
       console.log("VIDEO ERROR:", err1?.message || err1);
       cleanupBaseFiles(tmpDir, baseName);
 
+      // Fallback VIDEO-2 only if 480p/360p failed, 120s timeout, 3 silent retries
       await runWithRetry(
         async () => {
           await runYtDlpWithProgress(
@@ -418,13 +491,16 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
               path.join(tmpDir, `${baseName}.%(ext)s`),
               info.url,
             ],
-            "VIDEO-2"
+            "VIDEO-2",
+            VIDEO_TIMEOUT_MS
           );
           let found = null;
+          let foundExt = ".mp4";
           for (const ext of [".mp4", ".webm", ".mkv"]) {
             const candidate = path.join(tmpDir, `${baseName}${ext}`);
             if (fs.existsSync(candidate)) {
               found = candidate;
+              foundExt = ext;
               break;
             }
           }
@@ -432,11 +508,12 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
             throw new Error("Fichye videyo a pa jwenn.");
           }
           finalFile = found;
+          finalExt = foundExt;
         },
         "VIDEO-2",
         tmpDir,
         baseName,
-        MAX_RETRIES
+        VIDEO_MAX_RETRIES
       );
     }
 
@@ -449,6 +526,8 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     if (!finalFile || !fs.existsSync(finalFile)) {
       throw new Error("Fichye videyo a pa jwenn apre telechajman.");
     }
+
+    saveToCacheAtomic(finalFile, cacheDir, cacheBase, finalExt);
 
     console.log(`${BLUE}[DRLNX PLAY]${RESET} Ap voye videyo sou WhatsApp...`);
     const videoBuffer = fs.readFileSync(finalFile);
