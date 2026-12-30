@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
 const yts = require("yt-search");
 
@@ -8,7 +9,49 @@ const GREEN = "\x1b[32m";
 const BLUE = "\x1b[34m";
 const RESET = "\x1b[0m";
 
+const MAX_RETRIES = 2;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function uniqueBaseName(prefix) {
+  return `${prefix}_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+}
+
+function makeCacheBase(title, url) {
+  const slug = String(title || "audio")
+    .toLowerCase()
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 60) || "audio";
+  const hash = crypto.createHash("sha1").update(String(url || title)).digest("hex").slice(0, 8);
+  return `${slug}_${hash}`;
+}
+
+function findCachedAudio(cacheDir, cacheBase) {
+  for (const [ext, mimetype] of [[".mp3", "audio/mpeg"], [".m4a", "audio/mp4"]]) {
+    const full = path.join(cacheDir, `${cacheBase}${ext}`);
+    try {
+      if (fs.existsSync(full) && fs.statSync(full).size > 0) {
+        return { file: full, ext, mimetype };
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+function saveToCacheAtomic(srcFile, cacheDir, cacheBase, ext) {
+  try {
+    if (!fs.existsSync(cacheDir)) {
+      fs.mkdirSync(cacheDir, { recursive: true });
+    }
+    const target = path.join(cacheDir, `${cacheBase}${ext}`);
+    const tmpTarget = path.join(cacheDir, `.${cacheBase}_${process.pid}_${crypto.randomBytes(4).toString("hex")}.tmp`);
+    fs.copyFileSync(srcFile, tmpTarget);
+    fs.renameSync(tmpTarget, target);
+  } catch (err) {
+    console.log("PLAY CACHE ERROR:", err?.message || err);
+  }
+}
 
 function runYtDlpWithProgress(args, label) {
   return new Promise((resolve, reject) => {
@@ -62,6 +105,34 @@ function removeIfExists(filePath) {
   } catch (_) {}
 }
 
+function cleanupBaseFiles(dir, baseName) {
+  try {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir)) {
+      if (entry.startsWith(baseName)) {
+        removeIfExists(path.join(dir, entry));
+      }
+    }
+  } catch (_) {}
+}
+
+async function runWithRetry(taskFn, label, tmpDir, baseName, retries = MAX_RETRIES) {
+  let lastErr;
+  for (let attempt = 1; attempt <= retries + 1; attempt++) {
+    try {
+      return await taskFn(attempt);
+    } catch (err) {
+      lastErr = err;
+      console.log(`${YELLOW}[DRLNX PLAY - ${label}]${RESET} Eseye ${attempt}/${retries + 1} echwe: ${err?.message || err}`);
+      if (attempt <= retries) {
+        cleanupBaseFiles(tmpDir, baseName);
+        await sleep(500);
+      }
+    }
+  }
+  throw lastErr;
+}
+
 async function searchTrack(query) {
   try {
     const res = await yts(query);
@@ -85,11 +156,11 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
   if (!text) return reply(`Utilise : .${cmd} [titre]`);
 
   const tmpDir = path.join(__dirname, "temp");
-  if (!fs.existsSync(tmpDir)) {
-    fs.mkdirSync(tmpDir, { recursive: true });
-  }
+  const cacheDir = path.join(tmpDir, "cache");
+  if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
+  if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
 
-  const baseName = `song_${Date.now()}`;
+  const baseName = uniqueBaseName("song");
   const mp3Path = path.join(tmpDir, `${baseName}.mp3`);
   const m4aPath = path.join(tmpDir, `${baseName}.m4a`);
   let fakeTimer = null;
@@ -105,6 +176,24 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     }
 
     const titre = String(info.title || text).trim().split("\n")[0];
+    const cacheBase = makeCacheBase(titre, info.url);
+
+    // CACHE HIT: instant send without re-downloading
+    const cached = findCachedAudio(cacheDir, cacheBase);
+    if (cached) {
+      console.log(`${GREEN}[DRLNX PLAY - CACHE]${RESET} Voye dirèkteman: ${path.basename(cached.file)}`);
+      const cachedBuffer = fs.readFileSync(cached.file);
+      await sock.sendMessage(
+        from,
+        {
+          audio: cachedBuffer,
+          mimetype: cached.mimetype,
+          ptt: false,
+        },
+        { quoted: m }
+      );
+      return;
+    }
 
     await sock.sendMessage(from, { text: downloadCard(titre) }, { quoted: m });
     await sleep(1500);
@@ -127,49 +216,72 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     }, 1800);
 
     let finalFile = null;
+    let finalExt = ".mp3";
     let mimetype = "audio/mpeg";
 
     try {
-      await runYtDlpWithProgress(
-        [
-          "--newline",
-          "-x",
-          "--audio-format",
-          "mp3",
-          "--no-playlist",
-          "-o",
-          path.join(tmpDir, `${baseName}.%(ext)s`),
-          info.url,
-        ],
-        "MP3"
+      await runWithRetry(
+        async () => {
+          await runYtDlpWithProgress(
+            [
+              "--newline",
+              "-x",
+              "--audio-format",
+              "mp3",
+              "--no-playlist",
+              "-o",
+              path.join(tmpDir, `${baseName}.%(ext)s`),
+              info.url,
+            ],
+            "MP3"
+          );
+          if (!fs.existsSync(mp3Path)) {
+            throw new Error("Fichye MP3 a pa jwenn.");
+          }
+        },
+        "MP3",
+        tmpDir,
+        baseName,
+        MAX_RETRIES
       );
 
-      if (fs.existsSync(mp3Path)) {
-        finalFile = mp3Path;
-        mimetype = "audio/mpeg";
-      }
+      finalFile = mp3Path;
+      finalExt = ".mp3";
+      mimetype = "audio/mpeg";
     } catch (err1) {
       console.log("PLAY ERROR:", err1?.message || err1);
-      await runYtDlpWithProgress(
-        [
-          "--newline",
-          "-f",
-          "bestaudio[ext=m4a]/bestaudio",
-          "--extract-audio",
-          "--audio-format",
-          "m4a",
-          "--no-playlist",
-          "-o",
-          path.join(tmpDir, `${baseName}.%(ext)s`),
-          info.url,
-        ],
-        "M4A"
+      cleanupBaseFiles(tmpDir, baseName);
+
+      await runWithRetry(
+        async () => {
+          await runYtDlpWithProgress(
+            [
+              "--newline",
+              "-f",
+              "bestaudio[ext=m4a]/bestaudio",
+              "--extract-audio",
+              "--audio-format",
+              "m4a",
+              "--no-playlist",
+              "-o",
+              path.join(tmpDir, `${baseName}.%(ext)s`),
+              info.url,
+            ],
+            "M4A"
+          );
+          if (!fs.existsSync(m4aPath)) {
+            throw new Error("Fichye M4A a pa jwenn.");
+          }
+        },
+        "M4A",
+        tmpDir,
+        baseName,
+        MAX_RETRIES
       );
 
-      if (fs.existsSync(m4aPath)) {
-        finalFile = m4aPath;
-        mimetype = "audio/mp4";
-      }
+      finalFile = m4aPath;
+      finalExt = ".m4a";
+      mimetype = "audio/mp4";
     }
 
     clearInterval(fakeTimer);
@@ -178,9 +290,11 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     await sleep(1000);
     try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
 
-    if (!finalFile) {
+    if (!finalFile || !fs.existsSync(finalFile)) {
       throw new Error("Fichye audio a pa jwenn apre telechajman.");
     }
+
+    saveToCacheAtomic(finalFile, cacheDir, cacheBase, finalExt);
 
     console.log(`${BLUE}[DRLNX PLAY]${RESET} Ap voye audio sou WhatsApp...`);
     const audioBuffer = fs.readFileSync(finalFile);
@@ -207,6 +321,7 @@ async function handlePlay({ sock, from, m, cmd, text, reply, rechercheCard, down
     if (fakeTimer) clearInterval(fakeTimer);
     removeIfExists(mp3Path);
     removeIfExists(m4aPath);
+    cleanupBaseFiles(tmpDir, baseName);
   }
 }
 
@@ -220,7 +335,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     fs.mkdirSync(tmpDir, { recursive: true });
   }
 
-  const baseName = `video_${Date.now()}`;
+  const baseName = uniqueBaseName("video");
   const mp4Path = path.join(tmpDir, `${baseName}.mp4`);
   const fallbackPath = path.join(tmpDir, `${baseName}.mkv`);
   let fakeTimer = null;
@@ -260,46 +375,69 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     let finalFile = null;
 
     try {
-      await runYtDlpWithProgress(
-        [
-          "--newline",
-          "-f",
-          "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-          "--merge-output-format",
-          "mp4",
-          "--no-playlist",
-          "-o",
-          path.join(tmpDir, `${baseName}.%(ext)s`),
-          info.url,
-        ],
-        "VIDEO"
+      await runWithRetry(
+        async () => {
+          await runYtDlpWithProgress(
+            [
+              "--newline",
+              "-f",
+              "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+              "--merge-output-format",
+              "mp4",
+              "--no-playlist",
+              "-o",
+              path.join(tmpDir, `${baseName}.%(ext)s`),
+              info.url,
+            ],
+            "VIDEO"
+          );
+          if (!fs.existsSync(mp4Path)) {
+            throw new Error("Fichye MP4 a pa jwenn.");
+          }
+        },
+        "VIDEO",
+        tmpDir,
+        baseName,
+        MAX_RETRIES
       );
 
-      if (fs.existsSync(mp4Path)) {
-        finalFile = mp4Path;
-      }
+      finalFile = mp4Path;
     } catch (err1) {
       console.log("VIDEO ERROR:", err1?.message || err1);
-      await runYtDlpWithProgress(
-        [
-          "--newline",
-          "-f",
-          "best",
-          "--no-playlist",
-          "-o",
-          path.join(tmpDir, `${baseName}.%(ext)s`),
-          info.url,
-        ],
-        "VIDEO-2"
-      );
+      cleanupBaseFiles(tmpDir, baseName);
 
-      for (const ext of [".mp4", ".webm", ".mkv"]) {
-        const candidate = path.join(tmpDir, `${baseName}${ext}`);
-        if (fs.existsSync(candidate)) {
-          finalFile = candidate;
-          break;
-        }
-      }
+      await runWithRetry(
+        async () => {
+          await runYtDlpWithProgress(
+            [
+              "--newline",
+              "-f",
+              "best",
+              "--no-playlist",
+              "-o",
+              path.join(tmpDir, `${baseName}.%(ext)s`),
+              info.url,
+            ],
+            "VIDEO-2"
+          );
+          let found = null;
+          for (const ext of [".mp4", ".webm", ".mkv"]) {
+            const candidate = path.join(tmpDir, `${baseName}${ext}`);
+            if (fs.existsSync(candidate)) {
+              found = candidate;
+              break;
+            }
+          }
+          if (!found) {
+            throw new Error("Fichye videyo a pa jwenn.");
+          }
+          finalFile = found;
+        },
+        "VIDEO-2",
+        tmpDir,
+        baseName,
+        MAX_RETRIES
+      );
     }
 
     clearInterval(fakeTimer);
@@ -308,7 +446,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     await sleep(800);
     try { await sock.sendMessage(from, { delete: progMsg.key }); } catch {}
 
-    if (!finalFile) {
+    if (!finalFile || !fs.existsSync(finalFile)) {
       throw new Error("Fichye videyo a pa jwenn apre telechajman.");
     }
 
@@ -352,6 +490,7 @@ async function handleVideo({ sock, from, m, cmd, text, reply, replyCard, recherc
     for (const ext of [".webm", ".mkv"]) {
       removeIfExists(path.join(tmpDir, `${baseName}${ext}`));
     }
+    cleanupBaseFiles(tmpDir, baseName);
   }
 }
 
