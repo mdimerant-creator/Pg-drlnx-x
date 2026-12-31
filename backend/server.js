@@ -226,7 +226,7 @@ function cleanPhoneNumber(val) {
 }
 
 function getWelcomeSessionKey(entry, sock) {
-  const cleanNum = cleanPhoneNumber(sock?.user?.id || entry.number);
+  const cleanNum = cleanPhoneNumber(entry?.number || sock?.user?.id);
   return { cleanNum, sessionKey: cleanNum ? `${entry.botKey}:${cleanNum}` : "" };
 }
 
@@ -271,36 +271,33 @@ function clearWelcomeSession(entry, sock) {
 }
 
 function getWelcomeMessage(botName) {
-  const BOT_NAME = String(botName || "BOT").trim().toUpperCase();
+  const BOT_NAME = String(botName || "DARKLORD").trim().toUpperCase();
   return [
     "▰▰▰▰▰▰▰▰▰▰▰▰",
     `      ✧ [ ${BOT_NAME} ] ✧`,
     "▰▰▰▰▰▰▰▰▰▰▰▰",
     ` ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${BOT_NAME}`,
-    " ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727",
-    "   +18092508472",
+    " ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472",
     " ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘",
     "▱▱▱▱▱▱▱▱▱▱▱▱",
   ].join("\n");
 }
 
-const WELCOME_OWNER_NUMBERS = ["50958070727", "18092508472"];
-
 async function maybeSendWelcomeOnce(sock, entry) {
   const { cleanNum, sessionKey } = getWelcomeSessionKey(entry, sock);
   if (!cleanNum) {
-    console.log(`[WELCOME-PAIRING] Pa gen nimewo / sock.user.id disponib pou ${entry.key}`);
+    entry.welcomeError = "Pa gen nimewo ki konekte pou voye mesaj bienvenue.";
     return;
   }
   if (inFlightWelcomes.has(sessionKey) || hasWelcomeBeenSent(entry, sessionKey)) return;
 
   inFlightWelcomes.add(sessionKey);
-  console.log(`[WELCOME-PAIRING] Koneksyon open pou ${cleanNum}`);
+  entry.welcomeError = "";
 
   const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
   const welcomeText = getWelcomeMessage(botDisplayName);
-  console.log("\n" + welcomeText + "\n");
-  const retryDelays = [5000, 15000, 30000];
+  const targetJid = `${cleanNum}@s.whatsapp.net`;
+  const retryDelays = [1000, 2000, 4000];
 
   try {
     for (let attempt = 0; attempt < retryDelays.length; attempt++) {
@@ -308,21 +305,15 @@ async function maybeSendWelcomeOnce(sock, entry) {
       if (!entry.connected || entry.sock !== sock) return;
       if (hasWelcomeBeenSent(entry, sessionKey)) return;
 
-      for (const ownerNum of WELCOME_OWNER_NUMBERS) {
-        const digits = String(ownerNum).replace(/\D/g, "");
-        const targetJid = `${digits}@s.whatsapp.net`;
-        console.log(`[WELCOME-PAIRING] Ap voye Bienvenue bay OWNER ${targetJid} (esè ${attempt + 1}/${retryDelays.length})`);
-
-        try {
-          await sock.sendMessage(targetJid, { text: welcomeText });
-          markWelcomeSent(entry, sessionKey);
-          console.log(`✅ Pal bienvenue voye bay +${digits}`);
-          logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to owner");
-          return;
-        } catch (err) {
-          console.log(`[WELCOME-PAIRING] Bienvenue voye ECHWE pou +${digits}: ${err?.message || err}`);
-          logger.warn({ err, session: entry.key, attempt: attempt + 1, to: targetJid }, "Pairing welcome attempt failed");
-        }
+      try {
+        await sock.sendMessage(targetJid, { text: welcomeText });
+        markWelcomeSent(entry, sessionKey);
+        entry.welcomeError = "";
+        logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to connected WhatsApp number");
+        return;
+      } catch (err) {
+        entry.welcomeError = String(err?.message || err);
+        logger.warn({ err, session: entry.key, attempt: attempt + 1, to: targetJid }, "Pairing welcome attempt failed");
       }
     }
   } finally {
@@ -557,6 +548,8 @@ async function handlePairingRequest(req, res) {
   entry.pairingInFlight = true;
 
   try {
+    // Fresh pairing session: clear any previous welcome lock so welcome sends once connected
+    clearWelcomeSession(entry, entry.sock);
     // Open a dedicated Baileys socket wired to the real selected bot
     const sock = await startSocket(entry);
 
@@ -677,6 +670,8 @@ app.get("/api/status", (req, res) => {
     commandsCount: entry.commandsCount,
     connectedAt: entry.connectedAt || null,
     deviceName: entry.deviceName || "",
+    welcomeSent: Boolean(entry.welcomeSent),
+    welcomeError: entry.welcomeError || "",
   });
 });
 

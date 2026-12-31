@@ -4,6 +4,54 @@ const sharp = require("sharp");
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
+// Per-query memory so consecutive .wallpaper / .wallpaper4k calls never repeat recent photos
+const recentWallpaperUrls = new Map();
+const MAX_RECENT_PER_QUERY = 12;
+
+function normalizeQueryKey(query, is4k = false) {
+  return `${is4k ? "4k:" : "sd:"}${String(query || "").trim().toLowerCase().replace(/\s+/g, " ")}`;
+}
+
+function getRecentUrlList(key) {
+  const arr = recentWallpaperUrls.get(key);
+  return Array.isArray(arr) ? arr : [];
+}
+
+function rememberWallpaperUrl(key, url) {
+  const norm = String(url || "").trim();
+  if (!norm) return;
+  const current = getRecentUrlList(key).filter((u) => u !== norm);
+  current.push(norm);
+  while (current.length > MAX_RECENT_PER_QUERY) current.shift();
+  recentWallpaperUrls.set(key, current);
+  if (recentWallpaperUrls.size > 300) {
+    const firstKey = recentWallpaperUrls.keys().next().value;
+    recentWallpaperUrls.delete(firstKey);
+  }
+}
+
+function randomInt(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function shuffleArray(items) {
+  const arr = [...(items || [])];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function pickFreshCandidates(urls, recentSet, lastUrl) {
+  const unique = [...new Set(urls.filter(Boolean))];
+  const fresh = shuffleArray(unique.filter((u) => !recentSet.has(u)));
+  if (fresh.length > 0) return fresh;
+  const notLast = shuffleArray(unique.filter((u) => u !== lastUrl));
+  if (notLast.length > 0) return notLast;
+  return shuffleArray(unique);
+}
+
 function dlBannerCaption(label, lines = []) {
   const body = (lines || []).filter(Boolean).map((l) => ` ▹ ${l}`).join("\n");
   return [
@@ -72,81 +120,103 @@ async function downloadDirectMedia(url, options = {}) {
   }
 }
 
-async function tryWallhaven(query, is4k) {
+async function tryWallhaven(query, is4k, recentSet, lastUrl) {
   const resList = is4k ? ["3840x2160", "2560x1440", "1920x1080", ""] : ["1920x1080", ""];
+  const pagesToTry = shuffleArray([1, 2, 3, 4, 5]);
   for (const atleast of resList) {
+    for (const page of pagesToTry.slice(0, 2)) {
+      try {
+        const useRandomSort = Math.random() < 0.65;
+        const qs = new URLSearchParams({
+          q: query,
+          purity: "100",
+          sorting: useRandomSort ? "random" : "relevance",
+          order: "desc",
+          page: String(page),
+        });
+        if (useRandomSort) qs.set("seed", Math.random().toString(36).slice(2, 8));
+        if (atleast) qs.set("atleast", atleast);
+        const { data } = await axios.get(`https://wallhaven.cc/api/v1/search?${qs.toString()}`, {
+          timeout: 12000,
+          headers: { "User-Agent": UA },
+        });
+        const items = Array.isArray(data?.data) ? data.data : [];
+        if (!items.length) continue;
+        const itemMap = new Map();
+        for (const it of items) {
+          if (isDirectMediaUrl(it?.path)) itemMap.set(it.path, it);
+        }
+        const candidates = pickFreshCandidates([...itemMap.keys()], recentSet, lastUrl);
+        for (const directUrl of candidates.slice(0, 4)) {
+          if (recentSet.has(directUrl) && candidates.length > 1) continue;
+          const dl = await downloadDirectMedia(directUrl, { referer: "https://wallhaven.cc/" });
+          if (dl) {
+            return {
+              ...dl,
+              source: "Wallhaven",
+              resolution: itemMap.get(directUrl)?.resolution || "",
+            };
+          }
+        }
+      } catch {
+        // try next page / resolution / source
+      }
+    }
+  }
+  return null;
+}
+
+async function tryUnsplash(query, is4k, recentSet, lastUrl) {
+  const page = randomInt(1, 5);
+  for (const tryPage of [page, 1]) {
     try {
-      const qs = new URLSearchParams({
-        q: query,
-        purity: "100",
-        sorting: "relevance",
-        order: "desc",
-      });
-      if (atleast) qs.set("atleast", atleast);
-      const { data } = await axios.get(`https://wallhaven.cc/api/v1/search?${qs.toString()}`, {
+      const url = `https://unsplash.com/napi/search/photos?query=${encodeURIComponent(query)}&per_page=20&page=${tryPage}`;
+      const { data } = await axios.get(url, {
         timeout: 12000,
-        headers: { "User-Agent": UA },
+        headers: { "User-Agent": UA, Accept: "application/json" },
       });
-      const items = Array.isArray(data?.data) ? data.data : [];
-      for (const item of items.slice(0, 4)) {
-        const directUrl = item?.path;
-        if (!isDirectMediaUrl(directUrl)) continue;
-        const dl = await downloadDirectMedia(directUrl, { referer: "https://wallhaven.cc/" });
+      const results = Array.isArray(data?.results) ? data.results : [];
+      if (!results.length) continue;
+      const itemMap = new Map();
+      for (const item of results) {
+        const rawUrl = is4k
+          ? (item?.urls?.raw ? `${item.urls.raw}&w=3840&q=85&fm=jpg` : item?.urls?.full || item?.urls?.regular)
+          : (item?.urls?.regular || item?.urls?.full);
+        if (isDirectMediaUrl(rawUrl)) itemMap.set(rawUrl, item);
+      }
+      const candidates = pickFreshCandidates([...itemMap.keys()], recentSet, lastUrl);
+      for (const rawUrl of candidates.slice(0, 4)) {
+        const dl = await downloadDirectMedia(rawUrl, { referer: "https://unsplash.com/" });
         if (dl) {
+          const item = itemMap.get(rawUrl);
           return {
             ...dl,
-            source: "Wallhaven",
-            resolution: item?.resolution || "",
+            source: "Unsplash",
+            resolution: item?.width && item?.height ? `${item.width}x${item.height}` : "",
           };
         }
       }
     } catch {
-      // try next resolution / source
+      // fallback
     }
   }
   return null;
 }
 
-async function tryUnsplash(query, is4k) {
-  try {
-    const url = `https://unsplash.com/napi/search/photos?query=${encodeURIComponent(query)}&per_page=8`;
-    const { data } = await axios.get(url, {
-      timeout: 12000,
-      headers: { "User-Agent": UA, Accept: "application/json" },
-    });
-    const results = Array.isArray(data?.results) ? data.results : [];
-    for (const item of results.slice(0, 4)) {
-      const rawUrl = is4k
-        ? (item?.urls?.raw ? `${item.urls.raw}&w=3840&q=85&fm=jpg` : item?.urls?.full || item?.urls?.regular)
-        : (item?.urls?.regular || item?.urls?.full);
-      if (!isDirectMediaUrl(rawUrl)) continue;
-      const dl = await downloadDirectMedia(rawUrl, { referer: "https://unsplash.com/" });
-      if (dl) {
-        return {
-          ...dl,
-          source: "Unsplash",
-          resolution: item?.width && item?.height ? `${item.width}x${item.height}` : "",
-        };
-      }
-    }
-  } catch {
-    // fallback
-  }
-  return null;
-}
-
-async function tryWikimedia(query, wantGif = false) {
+async function tryWikimedia(query, wantGif = false, recentSet = new Set(), lastUrl = "") {
   try {
     const gsr = wantGif ? `${query} filetype:bitmap gif` : query;
+    const offset = randomInt(0, 3) * 10;
     const url =
       `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
-      `&gsrsearch=${encodeURIComponent(gsr)}&gsrnamespace=6&gsrlimit=10` +
+      `&gsrsearch=${encodeURIComponent(gsr)}&gsrnamespace=6&gsrlimit=20&gsroffset=${offset}` +
       `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1920&format=json`;
     const { data } = await axios.get(url, {
       timeout: 12000,
       headers: { "User-Agent": "DARKLORD-Bot/2.0 (media fetcher)" },
     });
     const pages = Object.values(data?.query?.pages || {});
+    const itemMap = new Map();
     for (const p of pages) {
       const info = p?.imageinfo?.[0];
       if (!info?.url) continue;
@@ -154,12 +224,17 @@ async function tryWikimedia(query, wantGif = false) {
       if (wantGif && mime !== "image/gif") continue;
       if (!wantGif && !/^image\/(jpeg|png|webp)$/i.test(mime)) continue;
       const directUrl = (!wantGif && info.thumburl) ? info.thumburl : info.url;
+      itemMap.set(directUrl, info);
+    }
+    const candidates = pickFreshCandidates([...itemMap.keys()], recentSet, lastUrl);
+    for (const directUrl of candidates.slice(0, 5)) {
       const dl = await downloadDirectMedia(directUrl, { referer: "https://commons.wikimedia.org/" });
       if (dl) {
+        const info = itemMap.get(directUrl);
         return {
           ...dl,
           source: "Wikimedia",
-          resolution: info.width && info.height ? `${info.width}x${info.height}` : "",
+          resolution: info?.width && info?.height ? `${info.width}x${info.height}` : "",
         };
       }
     }
@@ -169,46 +244,60 @@ async function tryWikimedia(query, wantGif = false) {
   return null;
 }
 
-async function tryOpenverse(query) {
-  try {
-    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=10`;
-    const { data } = await axios.get(url, {
-      timeout: 12000,
-      headers: { "User-Agent": UA, Accept: "application/json" },
-    });
-    const items = Array.isArray(data?.results) ? data.results : [];
-    for (const item of items.slice(0, 5)) {
-      const directUrl = item?.url;
-      if (!isDirectMediaUrl(directUrl)) continue;
-      const dl = await downloadDirectMedia(directUrl);
-      if (dl) {
-        return {
-          ...dl,
-          source: item?.source || "Openverse",
-          resolution: item?.width && item?.height ? `${item.width}x${item.height}` : "",
-        };
+async function tryOpenverse(query, recentSet = new Set(), lastUrl = "") {
+  const page = randomInt(1, 5);
+  for (const tryPage of [page, 1]) {
+    try {
+      const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=20&page=${tryPage}`;
+      const { data } = await axios.get(url, {
+        timeout: 12000,
+        headers: { "User-Agent": UA, Accept: "application/json" },
+      });
+      const items = Array.isArray(data?.results) ? data.results : [];
+      if (!items.length) continue;
+      const itemMap = new Map();
+      for (const item of items) {
+        if (isDirectMediaUrl(item?.url)) itemMap.set(item.url, item);
       }
+      const candidates = pickFreshCandidates([...itemMap.keys()], recentSet, lastUrl);
+      for (const directUrl of candidates.slice(0, 5)) {
+        const dl = await downloadDirectMedia(directUrl);
+        if (dl) {
+          const item = itemMap.get(directUrl);
+          return {
+            ...dl,
+            source: item?.source || "Openverse",
+            resolution: item?.width && item?.height ? `${item.width}x${item.height}` : "",
+          };
+        }
+      }
+    } catch {
+      // fallback
     }
-  } catch {
-    // fallback
   }
   return null;
 }
 
-async function tryRedditImages(query, wantGif = false) {
+async function tryRedditImages(query, wantGif = false, recentSet = new Set(), lastUrl = "") {
   try {
     const q = wantGif ? `${query} gif` : `${query} wallpaper`;
-    const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(q)}&type=link&limit=15&sort=relevance&include_over_18=false`;
+    const sortMode = shuffleArray(["relevance", "hot", "top", "new"])[0];
+    const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(q)}&type=link&limit=35&sort=${sortMode}&include_over_18=false`;
     const { data } = await axios.get(url, {
       timeout: 12000,
       headers: { "User-Agent": "DARKLORD-Bot/2.0 (media fetcher)" },
     });
     const children = Array.isArray(data?.data?.children) ? data.data.children : [];
+    const urls = [];
     for (const ch of children) {
       const u = String(ch?.data?.url_overridden_by_dest || ch?.data?.url || "").replace(/&amp;/g, "&");
       if (!isDirectMediaUrl(u)) continue;
       if (wantGif && !/\.(gif|mp4)(\?|$)/i.test(u)) continue;
       if (!wantGif && !/\.(jpe?g|png|webp)(\?|$)/i.test(u)) continue;
+      urls.push(u);
+    }
+    const candidates = pickFreshCandidates(urls, recentSet, lastUrl);
+    for (const u of candidates.slice(0, 6)) {
       const dl = await downloadDirectMedia(u, { allowVideo: wantGif });
       if (dl) {
         return {
@@ -224,15 +313,26 @@ async function tryRedditImages(query, wantGif = false) {
   return null;
 }
 
-async function tryYoutubeThumbFallback(query, is4k) {
+async function tryYoutubeThumbFallback(query, is4k, recentSet = new Set(), lastUrl = "") {
   try {
     const search = await yts(is4k ? `${query} 4k wallpaper` : `${query} wallpaper`);
-    const videos = Array.isArray(search?.videos) ? search.videos.slice(0, 3) : [];
-    for (const v of videos) {
+    const videos = Array.isArray(search?.videos) ? search.videos : [];
+    const urls = [];
+    const idMeta = new Map();
+    for (const v of videos.slice(0, 15)) {
       const id = v?.videoId;
       if (!id) continue;
+      const u = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+      urls.push(u);
+      idMeta.set(u, id);
+    }
+    const candidates = pickFreshCandidates(urls, recentSet, lastUrl);
+    for (const u of candidates.slice(0, 5)) {
+      const id = idMeta.get(u);
       for (const name of ["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"]) {
-        const dl = await downloadDirectMedia(`https://i.ytimg.com/vi/${id}/${name}`);
+        const directUrl = `https://i.ytimg.com/vi/${id}/${name}`;
+        if (recentSet.has(directUrl) && candidates.length > 1) continue;
+        const dl = await downloadDirectMedia(directUrl);
         if (dl) {
           return { ...dl, source: "YouTube HD", resolution: name.startsWith("maxres") ? "1280x720" : "480x360" };
         }
@@ -247,44 +347,74 @@ async function tryYoutubeThumbFallback(query, is4k) {
 async function fetchWallpaperImage(query, options = {}) {
   const is4k = Boolean(options.is4k);
   const preferred = String(options.preferred || "").toLowerCase();
+  const qKey = normalizeQueryKey(query, is4k);
+  const recentList = getRecentUrlList(qKey);
+  const recentSet = new Set(recentList);
+  const lastUrl = recentList[recentList.length - 1] || "";
+
+  const baseSources = [
+    () => tryWallhaven(query, is4k, recentSet, lastUrl),
+    () => tryRedditImages(query, false, recentSet, lastUrl),
+    () => tryUnsplash(query, is4k, recentSet, lastUrl),
+    () => tryOpenverse(query, recentSet, lastUrl),
+    () => tryWikimedia(query, false, recentSet, lastUrl),
+    () => tryYoutubeThumbFallback(query, is4k, recentSet, lastUrl),
+  ];
+
+  // Shuffle sources when repeating a query so variety comes from multiple providers too
   const sources = [];
-  if (preferred === "unsplash") sources.push(() => tryUnsplash(query, is4k));
-  if (preferred === "wikimedia") sources.push(() => tryWikimedia(query, false));
-  if (preferred === "imgur" || preferred === "pinsearch") sources.push(() => tryRedditImages(query, false));
+  if (preferred === "unsplash") sources.push(() => tryUnsplash(query, is4k, recentSet, lastUrl));
+  if (preferred === "wikimedia") sources.push(() => tryWikimedia(query, false, recentSet, lastUrl));
+  if (preferred === "imgur" || preferred === "pinsearch") sources.push(() => tryRedditImages(query, false, recentSet, lastUrl));
 
-  sources.push(
-    () => tryWallhaven(query, is4k),
-    () => tryRedditImages(query, false),
-    () => tryUnsplash(query, is4k),
-    () => tryOpenverse(query),
-    () => tryWikimedia(query, false),
-    () => tryYoutubeThumbFallback(query, is4k),
-  );
+  if (recentList.length > 0) {
+    sources.push(...shuffleArray(baseSources));
+  } else {
+    sources.push(...baseSources);
+  }
 
+  let fallbackCandidate = null;
   for (const fn of sources) {
     const got = await fn();
-    if (got && got.buffer) {
-      if (!got.resolution) {
-        try {
-          const meta = await sharp(got.buffer).metadata();
-          if (meta?.width && meta?.height) got.resolution = `${meta.width}x${meta.height}`;
-        } catch {}
-      }
+    if (!got || !got.buffer) continue;
+    if (!got.resolution) {
+      try {
+        const meta = await sharp(got.buffer).metadata();
+        if (meta?.width && meta?.height) got.resolution = `${meta.width}x${meta.height}`;
+      } catch {}
+    }
+    if (!recentSet.has(got.url)) {
+      rememberWallpaperUrl(qKey, got.url);
       return got;
     }
+    if (!fallbackCandidate || got.url !== lastUrl) {
+      fallbackCandidate = got;
+    }
+  }
+  if (fallbackCandidate) {
+    rememberWallpaperUrl(qKey, fallbackCandidate.url);
+    return fallbackCandidate;
   }
   return null;
 }
 
 async function fetchGifMedia(query) {
+  const qKey = `gif:${normalizeQueryKey(query, false)}`;
+  const recentList = getRecentUrlList(qKey);
+  const recentSet = new Set(recentList);
+  const lastUrl = recentList[recentList.length - 1] || "";
+
   const sources = [
-    () => tryRedditImages(query, true),
-    () => tryWikimedia(query, true),
+    () => tryRedditImages(query, true, recentSet, lastUrl),
+    () => tryWikimedia(query, true, recentSet, lastUrl),
     () => fetchWallpaperImage(`${query} gif`, { is4k: false }),
   ];
   for (const fn of sources) {
     const got = await fn();
-    if (got && got.buffer) return got;
+    if (got && got.buffer) {
+      rememberWallpaperUrl(qKey, got.url);
+      return got;
+    }
   }
   return null;
 }
@@ -500,4 +630,5 @@ module.exports = {
   fetchGifMedia,
   fetchYoutubeThumbByIdOrQuery,
   fetchEntityWithImage,
+  recentWallpaperUrls,
 };
