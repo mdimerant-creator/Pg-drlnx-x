@@ -11,14 +11,10 @@ const { replyCard } = require('./sysCard');
 
 const FIFTY_MB = 50 * 1024 * 1024;
 const TIMEOUT = 25000;
-
-// Sèlman 4 stil ofisyèl yo — pa gen 5èm stil
-const BAR_STYLES = [
-  { prefix: '◈ _𝗱𝗼𝘄𝗻𝗹𝗼𝗮𝗱_', empty: '▱', full: '▰' },
-  { prefix: '⌬ _𝖉𝖔𝖜𝖓𝖑𝖔𝖆𝖉_', empty: '◇', full: '◆' },
-  { prefix: '✣ _𝘥𝘰𝘸𝘯𝘭𝘰𝘢𝘥_', empty: '⬡', full: '⬢' },
-  { prefix: '✧ _𝙙𝙤𝙬𝙣𝙡𝙤𝙖𝗱_', empty: '▱', full: '▰' }
-];
+const YTDLP_TIMEOUT = 120000;
+const MIN_VIDEO_BYTES = 32 * 1024;
+const MIN_AUDIO_BYTES = 4 * 1024;
+const MAX_VIDEO_ATTEMPTS = 3;
 
 function formatBox(lines) {
   return [
@@ -27,6 +23,15 @@ function formatBox(lines) {
     '╠═══════════════════╣',
     ...lines.map((l) => `║ ⌬ ${style(l)}`),
     '╚═══════════════════╝'
+  ].join('\n');
+}
+
+function formatVideoSuccessCaption(title) {
+  return [
+    '┏ [ KRYPTIX-MD ] ┓',
+    `┃ ⌬ ${style('Téléchargement réussi ✓')}`,
+    `┃ ⌬ ${style(`Vidéo : ${title}`)}`,
+    '┗━━━━━━━━━━━━━━━━━┛'
   ].join('\n');
 }
 
@@ -39,23 +44,167 @@ function formatSeconds(seconds) {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-function buildBarText(barStyle, pct) {
-  const filled = Math.max(0, Math.min(4, Math.round(pct / 25)));
-  const bar = barStyle.full.repeat(filled) + barStyle.empty.repeat(4 - filled);
-  return `${barStyle.prefix} ${bar} ${pct}%`;
-}
-
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-function runExecFile(cmd, args) {
+function runExecFile(cmd, args, timeout = YTDLP_TIMEOUT) {
   return new Promise((resolve, reject) => {
-    execFile(cmd, args, { timeout: 120000, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
+    execFile(cmd, args, { timeout, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) return reject(new Error(stderr || err.message));
       resolve(stdout);
     });
   });
+}
+
+function isHtmlOrJsonPayload(buf, contentType = '') {
+  const ct = String(contentType || '').toLowerCase();
+  if (ct.includes('text/html') || ct.includes('application/json') || ct.includes('text/plain')) {
+    return true;
+  }
+  const head = buf.slice(0, 64).toString('utf8').trimStart().toLowerCase();
+  if (head.startsWith('<!doctype') || head.startsWith('<html') || head.startsWith('<xml') || head.startsWith('{') || head.startsWith('[')) {
+    return true;
+  }
+  return false;
+}
+
+function isValidMp4Buffer(buf, contentType = '') {
+  if (!Buffer.isBuffer(buf) || buf.length < MIN_VIDEO_BYTES) return false;
+  if (isHtmlOrJsonPayload(buf, contentType)) return false;
+
+  // Valid ISO BMFF (MP4 / M4V / MOV) starts with box size + 'ftyp' at bytes 4..8
+  const isFtyp = buf.length >= 12 && buf.slice(4, 8).toString('ascii') === 'ftyp';
+  if (!isFtyp) return false;
+
+  // Ensure file actually contains moov or mdat boxes (rejects truncated/header-only files)
+  const hasMdat = buf.indexOf(Buffer.from('mdat', 'ascii')) !== -1;
+  const hasMoov = buf.indexOf(Buffer.from('moov', 'ascii')) !== -1;
+  return hasMdat && hasMoov;
+}
+
+function isValidAudioBuffer(buf, contentType = '') {
+  if (!Buffer.isBuffer(buf) || buf.length < MIN_AUDIO_BYTES) return false;
+  if (isHtmlOrJsonPayload(buf, contentType)) return false;
+  const isId3 = buf.slice(0, 3).toString('ascii') === 'ID3';
+  const isMp3Frame = buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
+  const isM4a = buf.length >= 12 && buf.slice(4, 8).toString('ascii') === 'ftyp';
+  const isOgg = buf.slice(0, 4).toString('ascii') === 'OggS';
+  return isId3 || isMp3Frame || isM4a || isOgg || /^audio\//i.test(String(contentType || ''));
+}
+
+function isValidDocumentBuffer(buf, contentType = '') {
+  if (!Buffer.isBuffer(buf) || buf.length < 1024) return false;
+  return !isHtmlOrJsonPayload(buf, contentType);
+}
+
+function removeFileSafe(filePath) {
+  try {
+    if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch {}
+}
+
+function cleanupTempPrefix(dir, prefix) {
+  try {
+    for (const f of fs.readdirSync(dir)) {
+      if (f.startsWith(prefix)) removeFileSafe(path.join(dir, f));
+    }
+  } catch {}
+}
+
+function findCompletedTempFile(dir, prefix, expectedExt) {
+  try {
+    const files = fs.readdirSync(dir).filter((f) => {
+      if (!f.startsWith(prefix)) return false;
+      const lower = f.toLowerCase();
+      if (lower.endsWith('.part') || lower.endsWith('.ytdl') || lower.endsWith('.temp')) return false;
+      return expectedExt ? lower.endsWith(`.${expectedExt}`) : true;
+    });
+    for (const f of files) {
+      const full = path.join(dir, f);
+      const st = fs.statSync(full);
+      if (st.isFile() && st.size > 0) return full;
+    }
+  } catch {}
+  return null;
+}
+
+async function verifyVideoPlayableWithFfprobe(filePath) {
+  try {
+    const out = await runExecFile(
+      'ffprobe',
+      [
+        '-v', 'error',
+        '-select_streams', 'v:0',
+        '-show_entries', 'stream=codec_name,width,height',
+        '-show_entries', 'format=duration',
+        '-of', 'json',
+        filePath
+      ],
+      15000
+    );
+    const info = JSON.parse(String(out || '{}'));
+    const hasVideo = Array.isArray(info.streams) && info.streams.length > 0;
+    const duration = Number(info.format?.duration || 0);
+    return hasVideo && Number.isFinite(duration) && duration > 0;
+  } catch (err) {
+    // If ffprobe is not installed in the environment, fall back to binary MP4 validation
+    if (/ENOENT|not found/i.test(String(err?.message || ''))) return true;
+    return false;
+  }
+}
+
+async function transcodeToWhatsappMp4(inputPath, outPath, maxHeight = 480) {
+  try {
+    await runExecFile(
+      'ffmpeg',
+      [
+        '-y',
+        '-i', inputPath,
+        '-vf', `scale=-2:'min(${maxHeight},ih)'`,
+        '-c:v', 'libx264',
+        '-preset', 'veryfast',
+        '-crf', '28',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '96k',
+        '-movflags', '+faststart',
+        outPath
+      ],
+      YTDLP_TIMEOUT
+    );
+    if (!fs.existsSync(outPath)) return null;
+    const buf = fs.readFileSync(outPath);
+    return isValidMp4Buffer(buf, 'video/mp4') ? buf : null;
+  } catch {
+    return null;
+  }
+}
+
+async function ensurePlayableVideoBuffer(rawBuf, sourceExt = 'mp4', maxHeight = 480) {
+  if (!Buffer.isBuffer(rawBuf) || rawBuf.length < MIN_VIDEO_BYTES) return null;
+  if (isHtmlOrJsonPayload(rawBuf)) return null;
+
+  const tmpDir = os.tmpdir();
+  const stamp = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const inFile = path.join(tmpDir, `kryptix_val_${stamp}.${sourceExt}`);
+  const outFile = path.join(tmpDir, `kryptix_fix_${stamp}.mp4`);
+
+  try {
+    // Fast path: already a valid MP4 buffer with ftyp + moov + mdat
+    if (isValidMp4Buffer(rawBuf, 'video/mp4')) {
+      fs.writeFileSync(inFile, rawBuf);
+      const ok = await verifyVideoPlayableWithFfprobe(inFile);
+      if (ok && rawBuf.length <= FIFTY_MB) return rawBuf;
+      // If oversized or ffprobe reports issue, try re-encoding to compact WhatsApp MP4
+      const fixed = await transcodeToWhatsappMp4(inFile, outFile, maxHeight);
+      if (fixed) return fixed;
+      return ok ? rawBuf : null;
+    }
+
+    // Non-MP4 container (e.g. MKV/WebM): transcode to WhatsApp-playable H.264/AAC MP4
+    fs.writeFileSync(inFile, rawBuf);
+    return await transcodeToWhatsappMp4(inFile, outFile, maxHeight);
+  } finally {
+    removeFileSafe(inFile);
+    removeFileSafe(outFile);
+  }
 }
 
 async function searchYouTubeVideo(query) {
@@ -77,24 +226,64 @@ async function searchYouTubeVideo(query) {
   };
 }
 
-async function tryYtDlpBuffer(url, isAudio = false) {
-  const ext = isAudio ? 'mp3' : 'mp4';
-  const tmpFile = path.join(os.tmpdir(), `kryptix_${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`);
-  const args = isAudio
-    ? ['-x', '--audio-format', 'mp3', '--no-playlist', '-o', tmpFile, url]
-    : ['-f', 'mp4[height<=720]/best[ext=mp4]/best', '--no-playlist', '-o', tmpFile, url];
+async function tryYtDlpVideo(url, formatSelector, extraArgs = [], maxHeight = 480) {
+  const tmpDir = os.tmpdir();
+  const prefix = `kryptix_vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const outTpl = path.join(tmpDir, `${prefix}.%(ext)s`);
+  const args = [
+    '-f', formatSelector,
+    '--merge-output-format', 'mp4',
+    '--no-playlist',
+    '--no-part',
+    '--no-warnings',
+    ...extraArgs,
+    '-o', outTpl,
+    url
+  ];
 
   try {
-    await runExecFile('yt-dlp', args);
-    const actual = fs.existsSync(tmpFile) ? tmpFile : `${tmpFile}.${ext}`;
-    if (!fs.existsSync(actual)) return null;
-    const buf = fs.readFileSync(actual);
-    return buf.length > 0 ? buf : null;
+    await runExecFile('yt-dlp', args, YTDLP_TIMEOUT);
+    const completed =
+      findCompletedTempFile(tmpDir, prefix, 'mp4') ||
+      findCompletedTempFile(tmpDir, prefix, '');
+    if (!completed) return null;
+    const rawBuf = fs.readFileSync(completed);
+    const ext = path.extname(completed).replace(/^\./, '').toLowerCase() || 'mp4';
+    return await ensurePlayableVideoBuffer(rawBuf, ext, maxHeight);
   } catch {
     return null;
   } finally {
-    try { fs.unlinkSync(tmpFile); } catch {}
-    try { fs.unlinkSync(`${tmpFile}.${ext}`); } catch {}
+    cleanupTempPrefix(tmpDir, prefix);
+  }
+}
+
+async function tryYtDlpAudio(url) {
+  const tmpDir = os.tmpdir();
+  const prefix = `kryptix_aud_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const outTpl = path.join(tmpDir, `${prefix}.%(ext)s`);
+  const args = [
+    '-x',
+    '--audio-format', 'mp3',
+    '--audio-quality', '192K',
+    '--no-playlist',
+    '--no-part',
+    '--no-warnings',
+    '-o', outTpl,
+    url
+  ];
+
+  try {
+    await runExecFile('yt-dlp', args, YTDLP_TIMEOUT);
+    const completed =
+      findCompletedTempFile(tmpDir, prefix, 'mp3') ||
+      findCompletedTempFile(tmpDir, prefix, '');
+    if (!completed) return null;
+    const buf = fs.readFileSync(completed);
+    return isValidAudioBuffer(buf, 'audio/mpeg') ? buf : null;
+  } catch {
+    return null;
+  } finally {
+    cleanupTempPrefix(tmpDir, prefix);
   }
 }
 
@@ -112,6 +301,36 @@ function extractMediaUrl(data) {
   ];
   for (const u of candidates) {
     if (typeof u === 'string' && /^https?:\/\//i.test(u)) return u;
+  }
+  return null;
+}
+
+async function tryCobaltVideo(targetUrl, quality = '360') {
+  const endpoints = [
+    'https://api.cobalt.tools/',
+    'https://cobalt.api.timelessnesses.me/'
+  ];
+  for (const ep of endpoints) {
+    try {
+      const r = await axios.post(
+        ep,
+        { url: targetUrl, downloadMode: 'auto', videoQuality: quality },
+        { timeout: TIMEOUT, headers: { Accept: 'application/json', 'Content-Type': 'application/json' } }
+      );
+      const dlUrl = r.data?.url;
+      if (!dlUrl || !/^https?:\/\//i.test(dlUrl)) continue;
+      const bin = await axios.get(dlUrl, {
+        responseType: 'arraybuffer',
+        timeout: 60000,
+        maxRedirects: 5,
+        validateStatus: (s) => s >= 200 && s < 300
+      });
+      const ct = String(bin.headers?.['content-type'] || '');
+      const buf = Buffer.from(bin.data || []);
+      if (isHtmlOrJsonPayload(buf, ct)) continue;
+      const valid = await ensurePlayableVideoBuffer(buf, 'mp4', Number(quality) || 480);
+      if (valid) return valid;
+    } catch {}
   }
   return null;
 }
@@ -137,54 +356,128 @@ async function tryApiChain(targetUrl, kind = 'video') {
       const r = await axios.get(ep, { timeout: TIMEOUT });
       const dlUrl = extractMediaUrl(r.data);
       if (!dlUrl) continue;
-      const bin = await axios.get(dlUrl, { responseType: 'arraybuffer', timeout: 60000 });
-      const buf = Buffer.from(bin.data);
-      if (buf.length > 10000) return buf;
-    } catch {
-      // Eseye pwochen API a
+      const bin = await axios.get(dlUrl, {
+        responseType: 'arraybuffer',
+        timeout: 60000,
+        maxRedirects: 5,
+        validateStatus: (s) => s >= 200 && s < 300
+      });
+      const ct = String(bin.headers?.['content-type'] || '');
+      const buf = Buffer.from(bin.data || []);
+      if (kind === 'audio') {
+        if (isValidAudioBuffer(buf, ct)) return buf;
+      } else if (kind === 'video') {
+        if (isHtmlOrJsonPayload(buf, ct)) continue;
+        const valid = await ensurePlayableVideoBuffer(buf, 'mp4', 480);
+        if (valid) return valid;
+      } else if (isValidDocumentBuffer(buf, ct)) {
+        return buf;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function isDirectBinaryMediaUrl(url) {
+  return /\.(mp4|mov|m4v|webm|mkv|mp3|m4a|pdf|zip|apk)(\?.*)?$/i.test(String(url || '').trim());
+}
+
+async function downloadValidatedVideo(url) {
+  const attempts = [
+    // Attempt 1: 480p / 360p H.264 MP4 via yt-dlp (fast & WhatsApp compatible)
+    () => tryYtDlpVideo(
+      url,
+      'bestvideo[height<=480][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/best[height<=480][ext=mp4]/best[height<=480]',
+      [],
+      480
+    ),
+    // Attempt 2: 360p lighter fallback via yt-dlp alternate player client
+    () => tryYtDlpVideo(
+      url,
+      'best[height<=360][ext=mp4]/worst[ext=mp4]/best[ext=mp4]/best',
+      ['--extractor-args', 'youtube:player_client=android,ios,web'],
+      360
+    ),
+    // Attempt 3: External API chain (Cobalt + Vreden + Zenz) with full MP4 validation
+    async () => {
+      const apiBuf = await tryApiChain(url, 'video');
+      if (apiBuf) return apiBuf;
+      return await tryCobaltVideo(url, '360');
+    }
+  ];
+
+  // Never stop before trying all 3 attempts silently
+  for (let i = 0; i < MAX_VIDEO_ATTEMPTS; i++) {
+    const buf = await attempts[i]();
+    if (buf && isValidMp4Buffer(buf, 'video/mp4')) {
+      return buf;
     }
   }
+
+  // Only allow direct HTTP download for actual direct video file URLs (never YouTube HTML pages!)
+  if (isDirectBinaryMediaUrl(url)) {
+    try {
+      const res = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 60000,
+        maxRedirects: 5,
+        validateStatus: (s) => s >= 200 && s < 300
+      });
+      const ct = String(res.headers?.['content-type'] || '');
+      const buf = Buffer.from(res.data || []);
+      if (!isHtmlOrJsonPayload(buf, ct)) {
+        return await ensurePlayableVideoBuffer(buf, 'mp4', 480);
+      }
+    } catch {}
+  }
+
   return null;
 }
 
 async function downloadByUrl(url, kind = 'video') {
-  const localBuf = await tryYtDlpBuffer(url, kind === 'audio');
-  if (localBuf) return localBuf;
+  if (kind === 'video') {
+    return downloadValidatedVideo(url);
+  }
+
+  if (kind === 'audio') {
+    for (let i = 0; i < 2; i++) {
+      const localBuf = await tryYtDlpAudio(url);
+      if (localBuf) return localBuf;
+      const apiBuf = await tryApiChain(url, 'audio');
+      if (apiBuf) return apiBuf;
+    }
+    return null;
+  }
 
   const apiBuf = await tryApiChain(url, kind);
   if (apiBuf) return apiBuf;
 
-  if (/^https?:\/\//i.test(url)) {
+  if (isDirectBinaryMediaUrl(url)) {
     try {
-      const directRes = await axios.get(url, { responseType: 'arraybuffer', timeout: 60000 });
-      const buf = Buffer.from(directRes.data);
-      if (buf.length > 10000) return buf;
-    } catch {
-      return null;
-    }
+      const directRes = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 60000,
+        maxRedirects: 5,
+        validateStatus: (s) => s >= 200 && s < 300
+      });
+      const ct = String(directRes.headers?.['content-type'] || '');
+      const buf = Buffer.from(directRes.data || []);
+      if (isValidDocumentBuffer(buf, ct)) return buf;
+    } catch {}
   }
   return null;
 }
 
-async function runFourStepDownload(sock, jid, m, query, kind = 'video', ext = 'mp4') {
+async function runSingleResultDownload(sock, jid, m, query, kind = 'video', ext = 'mp4') {
   const isUrl = /^https?:\/\//i.test(query);
-
-  // MESAJ 1 - RECHERCHE (AVAN RECHÈCH LA, AK REQUÊTE)
-  await sock.sendMessage(
-    jid,
-    {
-      text: formatBox([
-        'Recherche en cours...',
-        `Requête : ${query}`,
-        'Veuillez patienter...'
-      ])
-    },
-    { quoted: m }
-  );
 
   let meta = null;
   if (!isUrl) {
-    meta = await searchYouTubeVideo(query);
+    try {
+      meta = await searchYouTubeVideo(query);
+    } catch {
+      meta = null;
+    }
   } else {
     meta = { title: query, duration: '0:00', channel: 'Lien direct', thumbnail: null, url: query };
   }
@@ -194,82 +487,58 @@ async function runFourStepDownload(sock, jid, m, query, kind = 'video', ext = 'm
     return;
   }
 
-  // MESAJ 2 - TROUVÉ (AVEC VRE INFOS YTS)
-  await sock.sendMessage(
-    jid,
-    {
-      text: formatBox([
-        'Vidéo trouvée ✓',
-        `Titre : ${meta.title}`,
-        `Durée : ${meta.duration}`,
-        `Chaîne : ${meta.channel}`
-      ])
-    },
-    { quoted: m }
-  );
+  // Wait for full download + validation (up to 3 silent attempts) BEFORE sending anything
+  const buffer = await downloadByUrl(meta.url, kind);
 
-  // MESAJ 3 - DOWNLOAD (SAN KAD, 1 NAN 4 STIL YO O AZA, EDIT 0 -> 100%, APRÈ SUPRIME)
-  const chosenStyle = BAR_STYLES[Math.floor(Math.random() * BAR_STYLES.length)];
-  const downloadMsg = await sock.sendMessage(jid, { text: buildBarText(chosenStyle, 0) });
-
-  const downloadPromise = downloadByUrl(meta.url, kind);
-
-  for (const pct of [25, 50, 75]) {
-    await sleep(350);
-    if (downloadMsg?.key) {
-      await sock.sendMessage(jid, {
-        text: buildBarText(chosenStyle, pct),
-        edit: downloadMsg.key
-      }).catch(() => {});
-    }
-  }
-
-  const buffer = await downloadPromise;
-
-  if (downloadMsg?.key) {
-    await sock.sendMessage(jid, {
-      text: buildBarText(chosenStyle, 100),
-      edit: downloadMsg.key
-    }).catch(() => {});
-    await sleep(250);
-    await sock.sendMessage(jid, { delete: downloadMsg.key }).catch(() => {});
-  }
-
-  if (!buffer) {
+  if (!buffer || buffer.length === 0 || (kind === 'video' && !isValidMp4Buffer(buffer, 'video/mp4'))) {
     await sock.sendMessage(
       jid,
-      { text: replyCard('Téléchargement impossible pour le moment, réessayez.') },
+      { text: replyCard('Impossible de télécharger la vidéo pour le moment.') },
       { quoted: m }
     );
     return;
   }
 
-  // MESAJ 4 - VRE VIDÉO / ODIYO / DOKIMAN
+  // Exactly ONE final message on success — playable media with KRYPTIX-MD banner, never followed by an error
   const safeTitle = String(meta.title || query).replace(/[\\/:*?"<>|]/g, '_').slice(0, 80);
-  const caption = formatBox([
-    'Téléchargement réussi ✓',
-    `Vidéo : ${meta.title}`
-  ]);
+  const caption = kind === 'video'
+    ? formatVideoSuccessCaption(meta.title)
+    : formatBox(['Téléchargement réussi ✓', `Titre : ${meta.title}`]);
 
-  if (buffer.length > FIFTY_MB) {
+  try {
+    if (ext === 'pdf' || ext === 'zip' || ext === 'apk' || buffer.length > FIFTY_MB) {
+      const mime =
+        ext === 'pdf' ? 'application/pdf'
+        : ext === 'zip' ? 'application/zip'
+        : ext === 'apk' ? 'application/vnd.android.package-archive'
+        : kind === 'audio' ? 'audio/mpeg'
+        : 'video/mp4';
+      await sock.sendMessage(
+        jid,
+        {
+          document: buffer,
+          mimetype: mime,
+          fileName: `${safeTitle}.${ext}`,
+          caption
+        },
+        { quoted: m }
+      );
+      return;
+    }
+
+    if (kind === 'audio') {
+      await sock.sendMessage(jid, { audio: buffer, mimetype: 'audio/mpeg' }, { quoted: m });
+      return;
+    }
+
+    await sock.sendMessage(jid, { video: buffer, mimetype: 'video/mp4', caption }, { quoted: m });
+  } catch {
+    // Only send error if nothing was delivered successfully
     await sock.sendMessage(
       jid,
-      {
-        document: buffer,
-        mimetype: kind === 'audio' ? 'audio/mpeg' : 'video/mp4',
-        fileName: `${safeTitle}.${ext}`,
-        caption
-      },
+      { text: replyCard('Impossible de télécharger la vidéo pour le moment.') },
       { quoted: m }
-    );
-    return;
-  }
-
-  if (kind === 'audio') {
-    await sock.sendMessage(jid, { audio: buffer, mimetype: 'audio/mpeg' }, { quoted: m });
-    await sock.sendMessage(jid, { text: caption }, { quoted: m });
-  } else {
-    await sock.sendMessage(jid, { video: buffer, mimetype: 'video/mp4', caption }, { quoted: m });
+    ).catch(() => {});
   }
 }
 
@@ -290,7 +559,7 @@ async function cmdVideo(sock, jid, m, argsText) {
     );
     return;
   }
-  await runFourStepDownload(sock, jid, m, query, 'video', 'mp4');
+  await runSingleResultDownload(sock, jid, m, query, 'video', 'mp4');
 }
 
 async function handleDlCommand(sock, jid, m, cmdName, argsText) {
@@ -305,7 +574,7 @@ async function handleDlCommand(sock, jid, m, cmdName, argsText) {
   }
 
   if (cmdName === 'mp3') {
-    await runFourStepDownload(sock, jid, m, query, 'audio', 'mp3');
+    await runSingleResultDownload(sock, jid, m, query, 'audio', 'mp3');
     return;
   }
 
@@ -315,8 +584,15 @@ async function handleDlCommand(sock, jid, m, cmdName, argsText) {
     : ['apk', 'apkcombo', 'apkpure', 'fdroid'].includes(cmdName) ? 'apk'
     : 'mp4';
 
-  await runFourStepDownload(sock, jid, m, query, 'video', ext);
+  const kind = ['pdfdl', 'zipdl', 'apk', 'apkcombo', 'apkpure', 'fdroid'].includes(cmdName) ? 'document' : 'video';
+  await runSingleResultDownload(sock, jid, m, query, kind, ext);
 }
 
-module.exports = { DL_COMMANDS, cmdVideo, handleDlCommand };
-
+module.exports = {
+  DL_COMMANDS,
+  cmdVideo,
+  handleDlCommand,
+  isValidMp4Buffer,
+  isValidAudioBuffer,
+  downloadValidatedVideo
+};
