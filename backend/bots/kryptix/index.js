@@ -222,7 +222,7 @@ function attachHandlers(sock, options = {}) {
         if (cmdName === 'picanime') { await cmdPicAnime(sock, jid, m, argsText); continue; }
         if (cmdName === 'dicton') { await cmdDicton(sock, jid, m); continue; }
 
-        if (['photoanime', 'personnage'].includes(cmdName)) {
+        if (['photo', 'wallpaper', 'wallpaper4k', 'image', 'img', 'photoanime', 'personnage'].includes(cmdName)) {
           await handleAnimeMediaCommand(sock, jid, m, cmdName, argsText);
           continue;
         }

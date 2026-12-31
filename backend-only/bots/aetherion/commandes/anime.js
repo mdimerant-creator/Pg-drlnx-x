@@ -37,12 +37,18 @@ async function fetchImage(tag) {
   return null;
 }
 
-async function envoyerPhotoOuErreur(sock, jid, imageUrl, caption) {
-  if (!imageUrl) {
+const { fetchRandomImageBuffer, fetchAnimeImageBuffer, downloadDirectMedia } = require('../../../lib/imageFetcher');
+
+async function envoyerPhotoOuErreur(sock, jid, imageUrl, caption, fallbackQuery = '') {
+  let dl = imageUrl ? await downloadDirectMedia(imageUrl) : null;
+  if (!dl && fallbackQuery) {
+    dl = await fetchAnimeImageBuffer(fallbackQuery, { botKey: 'aetherion' });
+  }
+  if (!dl || !dl.buffer) {
     return reply(sock, jid, 'API a pa disponib, eseye ankò nan 1 minit ❌');
   }
   return sock.sendMessage(jid, {
-    image: { url: imageUrl },
+    image: dl.buffer,
     caption: formatReply(caption + ' ✅')
   });
 }
@@ -50,39 +56,61 @@ async function envoyerPhotoOuErreur(sock, jid, imageUrl, caption) {
 async function reaction(sock, msg, tag) {
   const jid = msg.key.remoteJid;
   const url = await fetchImage(tag);
-  return envoyerPhotoOuErreur(sock, jid, url, tag);
+  return envoyerPhotoOuErreur(sock, jid, url, tag, `${tag} anime`);
 }
 
 const mod = {
+  photo: async (sock, msg, args) => {
+    const jid = msg.key.remoteJid;
+    const sujet = args.join(' ').trim() || 'wallpaper';
+    const got = await fetchRandomImageBuffer(sujet, { botKey: 'aetherion', is4k: false });
+    if (!got || !got.buffer) {
+      return reply(sock, jid, `Pa ka telechaje foto pou ${sujet} kounya ❌`);
+    }
+    return sock.sendMessage(jid, {
+      image: got.buffer,
+      caption: formatReply(`Photo : ${sujet} ✅`)
+    });
+  },
+
+  wallpaper: async (sock, msg, args) => {
+    const jid = msg.key.remoteJid;
+    const sujet = args.join(' ').trim() || 'wallpaper';
+    const got = await fetchRandomImageBuffer(sujet, { botKey: 'aetherion', is4k: false });
+    if (!got || !got.buffer) {
+      return reply(sock, jid, `Pa ka telechaje wallpaper pou ${sujet} kounya ❌`);
+    }
+    return sock.sendMessage(jid, {
+      image: got.buffer,
+      caption: formatReply(`Wallpaper : ${sujet} ✅`)
+    });
+  },
+
+  wallpaper4k: async (sock, msg, args) => {
+    const jid = msg.key.remoteJid;
+    const sujet = args.join(' ').trim() || 'anime dark 4k';
+    const got = await fetchRandomImageBuffer(sujet, { botKey: 'aetherion', is4k: true });
+    if (!got || !got.buffer) {
+      return reply(sock, jid, `Pa ka telechaje wallpaper 4K pou ${sujet} kounya ❌`);
+    }
+    return sock.sendMessage(jid, {
+      image: got.buffer,
+      caption: formatReply(`Wallpaper 4K : ${sujet} ✅`)
+    });
+  },
+
   picanime: async (sock, msg, args) => {
     const jid = msg.key.remoteJid;
-    const sujet = args.join(' ').trim();
-    let imageUrl = null;
-
-    // Chèche karaktè a via Jikan (Naruto, etc.)
-    if (sujet) {
-      try {
-        const j = await axios.get(`https://api.jikan.moe/v4/characters?q=${encodeURIComponent(sujet)}&limit=1`, { timeout: 5000 });
-        const c = j.data?.data?.[0];
-        if (c?.images?.jpg?.image_url) imageUrl = c.images.jpg.image_url;
-      } catch (e) {}
+    const sujet = args.join(' ').trim() || 'anime wallpaper';
+    const got = await fetchAnimeImageBuffer(sujet, { botKey: 'aetherion', kind: 'character' });
+    if (!got || !got.buffer) {
+      return reply(sock, jid, 'API a pa disponib, eseye ankò nan 1 minit ❌');
     }
-
-    if (!imageUrl) {
-      try {
-        const r = await axios.get('https://api.waifu.im/search?included_tags=maid', { timeout: 5000 });
-        imageUrl = r.data?.images?.[0]?.url || null;
-      } catch (e) {}
-    }
-    if (!imageUrl) {
-      try {
-        const r = await axios.get('https://nekos.best/api/v2/neko', { timeout: 5000 });
-        imageUrl = r.data?.results?.[0]?.url || null;
-      } catch (e) {}
-    }
-
-    const caption = sujet ? `Voici ton image : ${sujet}` : 'Voici ton image anime';
-    return envoyerPhotoOuErreur(sock, jid, imageUrl, caption);
+    const caption = args.length ? `Voici ton image : ${sujet}` : 'Voici ton image anime';
+    return sock.sendMessage(jid, {
+      image: got.buffer,
+      caption: formatReply(caption + ' ✅')
+    });
   },
 
   waifu: async (sock, msg) => reaction(sock, msg, 'waifu'),

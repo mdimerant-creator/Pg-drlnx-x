@@ -7,34 +7,15 @@ const axios = require('axios');
 const yts = require('yt-search');
 const config = require('../config');
 const { register } = require('../lib/registry');
+const { frame } = require('../lib/frame');
 const { pick, reply, makeTempPath, cleanupFiles } = require('../lib/i18n_cmd');
+const { fetchRandomImageBuffer, fetchAnimeImageBuffer } = require('../../../lib/imageFetcher');
 
 const execFileAsync = promisify(execFile);
 const MAX_WA_BYTES = 16 * 1024 * 1024; // 16 MB safe WhatsApp media limit
 
 function reg(name, desc, run) {
   register({ name, category: 'DOWNLOAD', desc, run });
-}
-
-async function fetchImageUrl(query, suffix = '') {
-  const q = `${query} ${suffix}`.trim();
-  const sources = [
-    async () => {
-      const r = await axios.get(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=8`, { timeout: 10000 });
-      return (r.data?.results || []).map((x) => x.url).filter(Boolean);
-    },
-    async () => {
-      const r = await axios.get(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrnamespace=6&prop=imageinfo&iiprop=url&format=json&gsrlimit=8`, { timeout: 10000 });
-      return Object.values(r.data?.query?.pages || {}).map((p) => p.imageinfo?.[0]?.url).filter((u) => u && /\.(jpg|jpeg|png|webp)/i.test(u));
-    }
-  ];
-  for (const fn of sources) {
-    try {
-      const list = await fn();
-      if (list.length > 0) return list[Math.floor(Math.random() * Math.min(5, list.length))];
-    } catch {}
-  }
-  return `https://loremflickr.com/720/720/${encodeURIComponent(query || 'wallpaper')}`;
 }
 
 function formatAudioCaption(v) {
@@ -159,31 +140,22 @@ async function searchYoutubeFirst(query) {
 reg('photo', 'Chèche epi voye yon foto', async (sock, jid, msg, args) => {
   const q = args.join(' ').trim();
   if (!q) return reply(sock, jid, msg, 'PHOTO', pick(jid, 'Itilize : .photo naruto', 'Usage : .photo naruto', 'Usage : .photo naruto'));
-  try {
-    const url = await fetchImageUrl(q);
-    const img = await axios.get(url, { responseType: 'arraybuffer', timeout: 12000, headers: { 'User-Agent': 'Mozilla/5.0' } });
-    await sock.sendMessage(jid, { image: Buffer.from(img.data), caption: `🖼️ ${q}` }, { quoted: msg });
-  } catch {
-    await reply(sock, jid, msg, 'PHOTO', pick(jid, `🔎 Lyen foto pou *${q}* : https://unsplash.com/s/photos/${encodeURIComponent(q)}`, `🔎 Résultat photo pour *${q}* : https://unsplash.com/s/photos/${encodeURIComponent(q)}`, `🔎 Photo results for *${q}* : https://unsplash.com/s/photos/${encodeURIComponent(q)}`));
+  const got = await fetchRandomImageBuffer(q, { botKey: 'nexus', is4k: false });
+  if (!got || !got.buffer) {
+    return reply(sock, jid, msg, 'PHOTO', pick(jid, `❌ Pa ka telechaje foto pou *${q}* kounya. Eseye ankò.`, `❌ Impossible de télécharger l'image pour *${q}*. Réessayez.`, `❌ Could not download image for *${q}*. Try again.`));
   }
+  const details = [`🖼️ ${q}`, got.source ? `Sous : ${got.source}` : '', got.resolution ? `Rez : ${got.resolution}` : ''].filter(Boolean).join('\n');
+  await sock.sendMessage(jid, { image: got.buffer, caption: frame('PHOTO', details) }, { quoted: msg });
 });
 
 reg('photoanime', 'Chèche epi voye yon foto anime', async (sock, jid, msg, args) => {
   const q = args.join(' ').trim() || 'anime wallpaper';
-  try {
-    let url = null;
-    if (!args.length) {
-      try {
-        const r = await axios.get('https://api.waifu.pics/sfw/waifu', { timeout: 8000 });
-        url = r.data?.url || null;
-      } catch {}
-    }
-    if (!url) url = await fetchImageUrl(q, 'anime');
-    const img = await axios.get(url, { responseType: 'arraybuffer', timeout: 12000, headers: { 'User-Agent': 'Mozilla/5.0' } });
-    await sock.sendMessage(jid, { image: Buffer.from(img.data), caption: `🌸 Anime : ${q}` }, { quoted: msg });
-  } catch {
-    await reply(sock, jid, msg, 'PHOTOANIME', pick(jid, `🔎 Chèche anime *${q}* : https://wallhaven.cc/search?q=${encodeURIComponent(q)}`, `🔎 Anime *${q}* : https://wallhaven.cc/search?q=${encodeURIComponent(q)}`, `🔎 Anime *${q}* : https://wallhaven.cc/search?q=${encodeURIComponent(q)}`));
+  const got = await fetchAnimeImageBuffer(q, { botKey: 'nexus', kind: 'anime' });
+  if (!got || !got.buffer) {
+    return reply(sock, jid, msg, 'PHOTOANIME', pick(jid, `❌ Pa ka telechaje foto anime pou *${q}* kounya. Eseye ankò.`, `❌ Impossible de télécharger l'image anime pour *${q}*. Réessayez.`, `❌ Could not download anime image for *${q}*. Try again.`));
   }
+  const details = [`🌸 Anime : ${q}`, got.source ? `Sous : ${got.source}` : '', got.resolution ? `Rez : ${got.resolution}` : ''].filter(Boolean).join('\n');
+  await sock.sendMessage(jid, { image: got.buffer, caption: frame('PHOTOANIME', details) }, { quoted: msg });
 });
 
 reg('play', 'Chèche mizik sou YouTube epi voye odyo MP3 + caption', async (sock, jid, msg, args) => {

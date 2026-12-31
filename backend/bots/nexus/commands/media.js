@@ -304,26 +304,37 @@ const avatarMediaFn = (cmd) => async (sock, jid, msg, args) => {
 reg('avatar2', 'Afiche foto profil (v2)', avatarMediaFn('avatar2'));
 reg('profile', 'Afiche foto profil itilizatè', avatarMediaFn('profile'));
 
+const { frame: nexusFrame } = require('../lib/frame');
+const { fetchRandomImageBuffer } = require('../../../lib/imageFetcher');
+
 reg('wallpaper', 'Chèche epi voye yon wallpaper HD', async (sock, jid, msg, args) => {
   const q = args.join(' ').trim() || 'cyberpunk dark blue';
-  try {
-    const r = await axios.get(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q + ' wallpaper')}&page_size=6`, { timeout: 10000 });
-    const url = r.data?.results?.[0]?.url || `https://loremflickr.com/1080/1920/${encodeURIComponent(q)}`;
-    const img = await axios.get(url, { responseType: 'arraybuffer', timeout: 12000 });
-    await sock.sendMessage(jid, { image: Buffer.from(img.data), caption: `🖼️ Wallpaper : ${q}` }, { quoted: msg });
-  } catch {
-    await reply(sock, jid, msg, 'WALLPAPER', `🔎 https://unsplash.com/s/photos/${encodeURIComponent(q)}`);
+  const got = await fetchRandomImageBuffer(q, { botKey: 'nexus', is4k: false });
+  if (!got || !got.buffer) {
+    return reply(sock, jid, msg, 'WALLPAPER', `❌ Pa ka telechaje wallpaper pou *${q}* kounya. Eseye ankò.`);
   }
+  const details = [`🖼️ Wallpaper : ${q}`, got.source ? `Sous : ${got.source}` : '', got.resolution ? `Rez : ${got.resolution}` : ''].filter(Boolean).join('\n');
+  await sock.sendMessage(jid, { image: got.buffer, caption: nexusFrame('WALLPAPER', details) }, { quoted: msg });
+});
+
+reg('wallpaper4k', 'Chèche epi voye yon wallpaper 4K', async (sock, jid, msg, args) => {
+  const q = args.join(' ').trim() || 'anime dark 4k';
+  const got = await fetchRandomImageBuffer(q, { botKey: 'nexus', is4k: true });
+  if (!got || !got.buffer) {
+    return reply(sock, jid, msg, 'WALLPAPER 4K', `❌ Pa ka telechaje wallpaper 4K pou *${q}* kounya. Eseye ankò.`);
+  }
+  const details = [`🖼️ Wallpaper 4K : ${q}`, got.source ? `Sous : ${got.source}` : '', got.resolution ? `Rez : ${got.resolution}` : ''].filter(Boolean).join('\n');
+  await sock.sendMessage(jid, { image: got.buffer, caption: nexusFrame('WALLPAPER 4K', details) }, { quoted: msg });
 });
 
 reg('sendimg', 'Chèche epi voye yon imaj', async (sock, jid, msg, args) => {
   const q = args.join(' ').trim() || 'galaxy';
-  try {
-    const img = await axios.get(`https://loremflickr.com/720/720/${encodeURIComponent(q)}`, { responseType: 'arraybuffer', timeout: 12000 });
-    await sock.sendMessage(jid, { image: Buffer.from(img.data), caption: `🖼️ ${q}` }, { quoted: msg });
-  } catch (e) {
-    await reply(sock, jid, msg, 'SENDIMG', `❌ ${e.message}`);
+  const got = await fetchRandomImageBuffer(q, { botKey: 'nexus', is4k: false });
+  if (!got || !got.buffer) {
+    return reply(sock, jid, msg, 'SENDIMG', `❌ Pa ka telechaje imaj pou *${q}* kounya. Eseye ankò.`);
   }
+  const details = [`🖼️ ${q}`, got.source ? `Sous : ${got.source}` : ''].filter(Boolean).join('\n');
+  await sock.sendMessage(jid, { image: got.buffer, caption: nexusFrame('SENDIMG', details) }, { quoted: msg });
 });
 
 reg('download', 'Telechaje medya depi yon lyen dirèk', async (sock, jid, msg, args) => {

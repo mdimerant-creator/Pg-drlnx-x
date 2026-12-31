@@ -1,6 +1,17 @@
 'use strict';
 
 const axios = require('axios');
+const { downloadDirectMedia, fetchAnimeImageBuffer } = require('../../../lib/imageFetcher');
+
+async function sendImageBufferOrFallback(sock, jid, m, imgUrl, caption, fallbackQuery) {
+  let dl = imgUrl ? await downloadDirectMedia(imgUrl) : null;
+  if (!dl && fallbackQuery) dl = await fetchAnimeImageBuffer(fallbackQuery, { botKey: 'kryptix' });
+  if (dl?.buffer) {
+    await sock.sendMessage(jid, { image: dl.buffer, caption }, { quoted: m });
+    return true;
+  }
+  return false;
+}
 
 const WAIFU_ENDPOINTS = {
   waifu: 'https://api.waifu.pics/sfw/waifu',
@@ -27,11 +38,8 @@ async function handleAnimeCommand({ name, argsText, jid, sock, m }) {
       if (!data?.url) {
         return 'Image indisponible, réessayez.';
       }
-      await sock.sendMessage(
-        jid,
-        { image: { url: data.url }, caption: `Animé (${name})` },
-        { quoted: m }
-      );
+      const ok = await sendImageBufferOrFallback(sock, jid, m, data.url, `Animé (${name})`, `${name} anime`);
+      if (!ok) return 'Image indisponible, réessayez.';
       return `Image ${name} envoyée.`;
     } catch {
       return 'Image indisponible, réessayez.';
@@ -60,9 +68,7 @@ async function handleAnimeCommand({ name, argsText, jid, sock, m }) {
       ].join('\n');
 
       const imgUrl = item.images?.jpg?.large_image_url || item.images?.jpg?.image_url;
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption }, { quoted: m });
-      }
+      await sendImageBufferOrFallback(sock, jid, m, imgUrl, caption, `${item.title} anime`);
       return caption;
     } catch {
       return 'Service anime indisponible, réessayez.';
@@ -89,9 +95,7 @@ async function handleAnimeCommand({ name, argsText, jid, sock, m }) {
       ].join('\n');
 
       const imgUrl = item.images?.jpg?.large_image_url || item.images?.jpg?.image_url;
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption }, { quoted: m });
-      }
+      await sendImageBufferOrFallback(sock, jid, m, imgUrl, caption, `${item.title} manga`);
       return caption;
     } catch {
       return 'Service anime indisponible, réessayez.';
@@ -118,9 +122,7 @@ async function handleAnimeCommand({ name, argsText, jid, sock, m }) {
       ].join('\n');
 
       const imgUrl = item.images?.jpg?.image_url;
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption }, { quoted: m });
-      }
+      await sendImageBufferOrFallback(sock, jid, m, imgUrl, caption, `${item.name} anime`);
       return caption;
     } catch {
       return 'Service anime indisponible, réessayez.';

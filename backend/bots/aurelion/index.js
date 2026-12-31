@@ -148,6 +148,20 @@ function attachHandlers(sock, options = {}) {
         if (cmd === 'salut') { await send(D.successBox('SALUT', ['◈ MESSAGE : Bonjou ! Mwen se AURELION 👑'])); continue; }
         if (cmd === 'test') { await send(D.successBox('TEST', ['◈ RESULTAT : Test mache !'])); continue; }
         if (cmd === 'bonjou') { await send(D.successBox('BONJOU', ['◈ MESSAGE : Bonjou frè m !'])); continue; }
+        if (['photo', 'wallpaper', 'wallpaper4k', 'image', 'img'].includes(cmd)) {
+          const { fetchRandomImageBuffer } = require('../../lib/imageFetcher');
+          const is4k = cmd === 'wallpaper4k';
+          const q = args.join(' ').trim() || (is4k ? 'anime dark 4k' : 'wallpaper');
+          const got = await fetchRandomImageBuffer(q, { botKey: 'aurelion', is4k });
+          if (got?.buffer) {
+            const label = is4k ? 'WALLPAPER 4K' : cmd === 'wallpaper' ? 'WALLPAPER' : 'PHOTO';
+            const lines = [`◈ ${q}`, got.source ? `✧ SOURCE : ${got.source}` : '', got.resolution ? `✧ RES : ${got.resolution}` : ''].filter(Boolean);
+            await sock.sendMessage(jid, { image: got.buffer, caption: D.royal(`AURELION • ${label}`, lines) }, { quoted: msg });
+          } else {
+            await send(D.errorBox('IMAGE INTROUVABLE', `Pa ka telechaje foto pou "${q}" kounya.`, 'Eseye ankò.'));
+          }
+          continue;
+        }
         await send(D.errorBox('COMMANDE INCONNUE', `La commande .${cmd} n'existe pas.`, 'Tape .menu'));
       } catch(e) { console.log('[HANDLER]', e.message); }
     }

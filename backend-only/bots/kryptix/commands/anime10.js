@@ -16,13 +16,28 @@ function replyCard(text) {
   ].join('\n');
 }
 
+const { downloadDirectMedia, fetchAnimeImageBuffer } = require('../../../lib/imageFetcher');
+
 async function fetchBuffer(url) {
+  const dl = await downloadDirectMedia(url, { allowAny: true, timeout: TIMEOUT });
+  if (dl?.buffer) return dl.buffer;
   const res = await axios.get(url, {
     responseType: 'arraybuffer',
     timeout: TIMEOUT,
     headers: { 'User-Agent': 'KRYPTIX-MD/1.0' }
   });
   return Buffer.from(res.data);
+}
+
+async function sendImageOrCard(sock, jid, m, imgUrl, infoText, fallbackQuery = '') {
+  let dl = imgUrl ? await downloadDirectMedia(imgUrl, { timeout: TIMEOUT }) : null;
+  if (!dl && fallbackQuery) dl = await fetchAnimeImageBuffer(fallbackQuery, { botKey: 'kryptix' });
+  if (dl?.buffer) {
+    await sock.sendMessage(jid, { image: dl.buffer, caption: replyCard(infoText) }, { quoted: m });
+    return true;
+  }
+  await sock.sendMessage(jid, { text: replyCard(infoText) }, { quoted: m });
+  return false;
 }
 
 // 1. .anime (Jikan top/anime -> fallback Kitsu)
@@ -48,11 +63,7 @@ async function cmdAnime(sock, jid, m, query) {
           `Synopsis : ${synopsis}`
         ].join('\n');
         const imgUrl = item.images && item.images.jpg && item.images.jpg.image_url;
-        if (imgUrl) {
-          await sock.sendMessage(jid, { image: { url: imgUrl }, caption: replyCard(info) }, { quoted: m });
-        } else {
-          await sock.sendMessage(jid, { text: replyCard(info) }, { quoted: m });
-        }
+        await sendImageOrCard(sock, jid, m, imgUrl, info, `${item.title} anime`);
         return;
       }
     } catch {}
@@ -89,11 +100,7 @@ async function cmdAnime(sock, jid, m, query) {
           `Synopsis : ${desc}`
         ].join('\n');
         const imgUrl = media.coverImage && media.coverImage.large;
-        if (imgUrl) {
-          await sock.sendMessage(jid, { image: { url: imgUrl }, caption: replyCard(info) }, { quoted: m });
-        } else {
-          await sock.sendMessage(jid, { text: replyCard(info) }, { quoted: m });
-        }
+        await sendImageOrCard(sock, jid, m, imgUrl, info, `${title} anime`);
         return;
       }
     } catch {}
@@ -122,11 +129,7 @@ async function cmdAnime(sock, jid, m, query) {
         `Synopsis : ${synopsis}`
       ].join('\n');
       const imgUrl = item.images && item.images.jpg && item.images.jpg.image_url;
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption: replyCard(info) }, { quoted: m });
-      } else {
-        await sock.sendMessage(jid, { text: replyCard(info) }, { quoted: m });
-      }
+      await sendImageOrCard(sock, jid, m, imgUrl, info, `${item.title} anime`);
       return;
     }
   } catch {}
@@ -147,11 +150,7 @@ async function cmdAnime(sock, jid, m, query) {
         `Synopsis : ${synopsis}`
       ].join('\n');
       const imgUrl = attr.posterImage && (attr.posterImage.large || attr.posterImage.original);
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption: replyCard(info) }, { quoted: m });
-      } else {
-        await sock.sendMessage(jid, { text: replyCard(info) }, { quoted: m });
-      }
+      await sendImageOrCard(sock, jid, m, imgUrl, info, `${title} anime`);
       return;
     }
   } catch {}
@@ -169,8 +168,8 @@ async function cmdWaifu(sock, jid, m) {
     const r = await axios.get('https://api.waifu.pics/sfw/waifu', { timeout: TIMEOUT });
     const url = r.data && r.data.url;
     if (url) {
-      await sock.sendMessage(jid, { image: { url }, caption: replyCard('Voici ta waifu !') }, { quoted: m });
-      return;
+      const ok = await sendImageOrCard(sock, jid, m, url, 'Voici ta waifu !', 'waifu anime');
+      if (ok) return;
     }
   } catch {}
 
@@ -178,8 +177,8 @@ async function cmdWaifu(sock, jid, m) {
     const r = await axios.get('https://api.waifu.im/search', { timeout: TIMEOUT });
     const url = r.data && r.data.images && r.data.images[0] && r.data.images[0].url;
     if (url) {
-      await sock.sendMessage(jid, { image: { url }, caption: replyCard('Voici ta waifu !') }, { quoted: m });
-      return;
+      const ok = await sendImageOrCard(sock, jid, m, url, 'Voici ta waifu !', 'waifu anime');
+      if (ok) return;
     }
   } catch {}
 
@@ -196,8 +195,8 @@ async function cmdNeko(sock, jid, m) {
     const r = await axios.get('https://api.waifu.pics/sfw/neko', { timeout: TIMEOUT });
     const url = r.data && r.data.url;
     if (url) {
-      await sock.sendMessage(jid, { image: { url }, caption: replyCard('Voici ton neko !') }, { quoted: m });
-      return;
+      const ok = await sendImageOrCard(sock, jid, m, url, 'Voici ton neko !', 'neko anime');
+      if (ok) return;
     }
   } catch {}
 
@@ -205,8 +204,8 @@ async function cmdNeko(sock, jid, m) {
     const r = await axios.get('https://nekos.best/api/v2/neko', { timeout: TIMEOUT });
     const url = r.data && r.data.results && r.data.results[0] && r.data.results[0].url;
     if (url) {
-      await sock.sendMessage(jid, { image: { url }, caption: replyCard('Voici ton neko !') }, { quoted: m });
-      return;
+      const ok = await sendImageOrCard(sock, jid, m, url, 'Voici ton neko !', 'neko anime');
+      if (ok) return;
     }
   } catch {}
 
@@ -225,8 +224,11 @@ async function cmdReaction(sock, jid, m, reaction) {
     const r = await axios.get(`https://api.waifu.pics/sfw/${act}`, { timeout: TIMEOUT });
     const url = r.data && r.data.url;
     if (url) {
-      await sock.sendMessage(jid, { image: { url }, caption: replyCard(`Réaction : ${act}`) }, { quoted: m });
-      return;
+      const dl = await downloadDirectMedia(url, { timeout: TIMEOUT });
+      if (dl?.buffer) {
+        await sock.sendMessage(jid, { image: dl.buffer, caption: replyCard(`Réaction : ${act}`) }, { quoted: m });
+        return;
+      }
     }
   } catch {}
 
@@ -274,11 +276,7 @@ async function cmdManga(sock, jid, m) {
         `Note : ${item.score ?? 'N/A'}/10`
       ].join('\n');
       const imgUrl = item.images && item.images.jpg && item.images.jpg.image_url;
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption: replyCard(info) }, { quoted: m });
-      } else {
-        await sock.sendMessage(jid, { text: replyCard(info) }, { quoted: m });
-      }
+      await sendImageOrCard(sock, jid, m, imgUrl, info, `${item.title} manga`);
       return;
     }
   } catch {}
@@ -305,11 +303,7 @@ async function cmdCharacter(sock, jid, m, query) {
         `Anime : ${q}`
       ].join('\n');
       const imgUrl = item.images && item.images.jpg && item.images.jpg.image_url;
-      if (imgUrl) {
-        await sock.sendMessage(jid, { image: { url: imgUrl }, caption: replyCard(info) }, { quoted: m });
-      } else {
-        await sock.sendMessage(jid, { text: replyCard(info) }, { quoted: m });
-      }
+      await sendImageOrCard(sock, jid, m, imgUrl, info, `${item.name} anime`);
       return;
     }
   } catch {}
@@ -381,8 +375,8 @@ async function cmdAnimeImage(sock, jid, m) {
     const valid = posts.filter((p) => p && p.file_url);
     if (valid.length > 0) {
       const post = valid[Math.floor(Math.random() * valid.length)];
-      await sock.sendMessage(jid, { image: { url: post.file_url }, caption: replyCard('Image Safebooru') }, { quoted: m });
-      return;
+      const ok = await sendImageOrCard(sock, jid, m, post.file_url, 'Image Safebooru', 'anime wallpaper');
+      if (ok) return;
     }
   } catch {}
 

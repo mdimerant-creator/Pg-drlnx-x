@@ -162,10 +162,29 @@ if(['antilink','antitag','antigroupmention','antichannelfwd','antigroupstatus','
     if(cmd==='teddy') return reply('🧸 *TEDDY*','➣ Men yon teddy pou ou 🧸💖');
     if(cmd==='lovemsg') return reply('💌 *LOVE MSG*',`➣ ${pick(flirts)}`);
 
-    // --- PIES / ANIME ---
-    if(['pies','india','china','japan','korea','thai','malaysia'].includes(cmd)) return reply('🖼️ *PIES*',`➣ *${cmd.toUpperCase()}* - Voye foto / itilize .animepic pou foto.\n➣ Egzanp: *.${cmd} bèl peyizaj*`);
+    // --- PIES / PHOTO / ANIME ---
+    const { fetchRandomImageBuffer, fetchAnimeImageBuffer } = require('../../../lib/imageFetcher');
+    if(['pies','india','china','japan','korea','thai','malaysia','photo','image','img'].includes(cmd)){
+      const query = q || (cmd === 'pies' ? 'nature aesthetic' : ['photo','image','img'].includes(cmd) ? 'wallpaper' : `${cmd} landscape`);
+      const got = await fetchRandomImageBuffer(query, { botKey: 'darlensv8', is4k: false });
+      if (got?.buffer) {
+        return await sock.sendMessage(jid, { image: got.buffer, caption: `🖼️ *${cmd.toUpperCase()}*\n➣ ${query}${got.source ? `\n➣ Sous: ${got.source}` : ''}` }, { quoted: msg });
+      }
+      return reply('🖼️ *PHOTO*',`➣ Pa ka telechaje foto pou "${query}" kounya. Eseye ankò.`);
+    }
     if(cmd==='pokemon') return reply('⚡ *POKEMON*',`➣ Pokemon ou: ${pick(['Pikachu','Charizard','Bulbasaur','Squirtle','Eevee','Mewtwo'])} ⚡`);
-    if(cmd==='pokepic'||cmd==='animepic'||cmd==='animewall'||cmd==='wallpaper'||cmd==='animenews'||cmd==='anime') return reply('🌸 *ANIME*',`➣ ${cmd}: Chèche foto anime...\n➣ Sèvi ak .imagine anime girl pou jenere imaj.`);
+    if(cmd==='pokepic'||cmd==='animepic'||cmd==='animewall'||cmd==='wallpaper'||cmd==='wallpaper4k'||cmd==='animenews'||cmd==='anime'){
+      const is4k = cmd === 'wallpaper4k';
+      const isGeneralWall = cmd === 'wallpaper' || cmd === 'wallpaper4k';
+      const query = q || (cmd === 'pokepic' ? 'pokemon' : is4k ? 'anime dark 4k' : isGeneralWall ? 'wallpaper hd' : 'anime wallpaper');
+      const got = isGeneralWall
+        ? await fetchRandomImageBuffer(query, { botKey: 'darlensv8', is4k })
+        : await fetchAnimeImageBuffer(query, { botKey: 'darlensv8', kind: cmd, is4k });
+      if (got?.buffer) {
+        return await sock.sendMessage(jid, { image: got.buffer, caption: `🌸 *${cmd.toUpperCase()}*\n➣ ${query}${got.source ? `\n➣ Sous: ${got.source}` : ''}` }, { quoted: msg });
+      }
+      return reply('🌸 *ANIME*',`➣ Pa ka telechaje foto pou "${query}" kounya. Eseye ankò.`);
+    }
 
     // --- AI ---
     if(['ai','ia','gpt','qwen','allam','ask','chat','explain'].includes(cmd)){

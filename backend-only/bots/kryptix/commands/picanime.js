@@ -265,8 +265,12 @@ async function downloadBestHdBuffer(candidates, onProgress) {
   return null;
 }
 
+const { fetchRandomImageBuffer, fetchAnimeImageBuffer } = require('../../../lib/imageFetcher');
+
 async function runThreeStepImage(sock, jid, m, query, kind = 'picanime') {
-  const label = String(query || kind).trim() || kind;
+  const isGeneral = ['photo', 'wallpaper', 'wallpaper4k', 'image', 'img'].includes(kind);
+  const is4k = kind === 'wallpaper4k';
+  const label = String(query || (is4k ? 'anime dark 4k' : isGeneral ? 'wallpaper' : kind)).trim() || kind;
 
   // ETAP 1 - RECHERCHE (AK KAD)
   await sock.sendMessage(jid, { text: formatSearchBox(label) }, { quoted: m });
@@ -282,10 +286,19 @@ async function runThreeStepImage(sock, jid, m, query, kind = 'picanime') {
     await sock.sendMessage(jid, { text: buildBarText(chosenBar, pct), edit: downloadMsg.key }).catch(() => {});
   };
 
-  const candidates = await resolveHdCandidates(label, kind);
   await updateBar(25);
+  let got = isGeneral
+    ? await fetchRandomImageBuffer(label, { botKey: 'kryptix', is4k })
+    : await fetchAnimeImageBuffer(label, { botKey: 'kryptix', kind, is4k });
 
-  const buffer = await downloadBestHdBuffer(candidates, updateBar);
+  await updateBar(65);
+  let buffer = got?.buffer || null;
+
+  if (!buffer) {
+    const candidates = await resolveHdCandidates(label, kind);
+    buffer = await downloadBestHdBuffer(candidates, updateBar);
+    if (buffer) got = { buffer, source: 'HD Cache', resolution: '' };
+  }
 
   if (!buffer || buffer.length === 0) {
     await sock.sendMessage(
@@ -296,13 +309,19 @@ async function runThreeStepImage(sock, jid, m, query, kind = 'picanime') {
     return;
   }
 
-  // ETAP 3 - 100% -> SIPRIME -> IMEDYATMAN PHOTO HD A (SAN CAPTION, SAN KAD)
+  // ETAP 3 - 100% -> SIPRIME -> VRE IMAGE A AK KAD SYS / KRYPTIX-MD
   await updateBar(100);
   if (downloadMsg?.key) {
     await sock.sendMessage(jid, { delete: downloadMsg.key }).catch(() => {});
   }
 
-  await sock.sendMessage(jid, { image: buffer }, { quoted: m });
+  const title =
+    kind === 'wallpaper4k' ? 'Wallpaper 4K'
+    : kind === 'wallpaper' ? 'Wallpaper'
+    : kind === 'photo' || kind === 'image' || kind === 'img' ? 'Photo'
+    : kind;
+  const info = [`${title} : ${label}`, got?.source ? `Source : ${got.source}` : '', got?.resolution ? `Résolution : ${got.resolution}` : ''].filter(Boolean).join('\n');
+  await sock.sendMessage(jid, { image: buffer, caption: replyCard(info) }, { quoted: m });
 }
 
 async function cmdPicAnime(sock, jid, m, argsText) {
@@ -311,6 +330,11 @@ async function cmdPicAnime(sock, jid, m, argsText) {
 
 async function handleAnimeMediaCommand(sock, jid, m, cmdName, argsText) {
   const map = {
+    photo: 'photo',
+    wallpaper: 'wallpaper',
+    wallpaper4k: 'wallpaper4k',
+    image: 'image',
+    img: 'img',
     picanime: 'picanime',
     photoanime: 'photoanime',
     waifu: 'waifu',
@@ -321,7 +345,8 @@ async function handleAnimeMediaCommand(sock, jid, m, cmdName, argsText) {
     character: 'personnage'
   };
   const kind = map[cmdName] || 'picanime';
-  await runThreeStepImage(sock, jid, m, argsText || kind, kind);
+  const defaultQuery = ['photo', 'wallpaper', 'wallpaper4k', 'image', 'img'].includes(kind) ? '' : kind;
+  await runThreeStepImage(sock, jid, m, argsText || defaultQuery, kind);
 }
 
 module.exports = { cmdPicAnime, handleAnimeMediaCommand };
