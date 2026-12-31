@@ -276,7 +276,7 @@ function getWelcomeMessage(botName, headerBotName) {
   const welcomeMessage = `▰▰▰▰▰▰▰▰▰▰▰▰
       ✧ [ ${HEADER_NAME} ] ✧
 ▰▰▰▰▰▰▰▰▰▰▰▰
- ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 
+ ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚
 ${BOT_NAME}
  ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 /
 +18092508472
