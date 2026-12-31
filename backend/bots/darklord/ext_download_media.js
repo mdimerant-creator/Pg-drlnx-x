@@ -1,87 +1,70 @@
 const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const sharp = require("sharp");
+const { handlePlay } = require("./play");
+const { handleVideo } = require("./video");
 const { findMediaInMessage, downloadMediaBuffer } = require("./media");
 const { L, formatBytes, runBin, makeTempPath, rmSafe } = require("./ext_helpers");
+const {
+  dlBannerCaption,
+  downloadDirectMedia,
+  fetchWallpaperImage,
+  fetchGifMedia,
+  fetchYoutubeThumbByIdOrQuery,
+  fetchEntityWithImage,
+} = require("./ext_dl_fetchers");
 
-// 77 real download / search / metadata / media-link commands (23 existing + 77 = 100)
-const DL_SEARCH_SPECS = {
-  ytsearch: ["YouTube", (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`],
-  ytchannel: ["YouTube Channel", (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgIQAg%253D%253D`],
-  ytlive: ["YouTube Live", (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgJAAQ%253D%253D`],
-  ytmusic: ["YouTube Music", (q) => `https://music.youtube.com/search?q=${encodeURIComponent(q)}`],
-  spotify: ["Spotify", (q) => `https://open.spotify.com/search/${encodeURIComponent(q)}`],
-  deezer: ["Deezer", (q) => `https://www.deezer.com/search/${encodeURIComponent(q)}`],
-  applemusic: ["Apple Music", (q) => `https://music.apple.com/us/search?term=${encodeURIComponent(q)}`],
-  audiomack: ["Audiomack", (q) => `https://audiomack.com/search?q=${encodeURIComponent(q)}`],
-  bandcamp: ["Bandcamp", (q) => `https://bandcamp.com/search?q=${encodeURIComponent(q)}`],
-  mixcloud: ["Mixcloud", (q) => `https://www.mixcloud.com/search/?q=${encodeURIComponent(q)}`],
-  boomplay: ["Boomplay", (q) => `https://www.boomplay.com/search/default/${encodeURIComponent(q)}`],
-  tidal: ["Tidal", (q) => `https://listen.tidal.com/search?q=${encodeURIComponent(q)}`],
-  lyrics: ["Lyrics", (q) => `https://genius.com/search?q=${encodeURIComponent(q)}`],
-  genius: ["Genius", (q) => `https://genius.com/search?q=${encodeURIComponent(q)}`],
-  azlyrics: ["AZLyrics", (q) => `https://search.azlyrics.com/search.php?q=${encodeURIComponent(q)}`],
-  chords: ["Chords", (q) => `https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(q)}`],
-  podcast: ["Podcast", (q) => `https://podcasts.apple.com/search?term=${encodeURIComponent(q)}`],
-  radio: ["Radio", (q) => `https://tunein.com/search/?query=${encodeURIComponent(q)}`],
-  ringtone: ["Ringtone", (q) => `https://www.zedge.net/find/ringtones/${encodeURIComponent(q)}`],
-  wallpaper: ["Wallpaper", (q) => `https://unsplash.com/s/photos/${encodeURIComponent(q)}`],
-  wallpaper4k: ["Wallpaper 4K", (q) => `https://wallhaven.cc/search?q=${encodeURIComponent(q)}`],
-  pexels: ["Pexels", (q) => `https://www.pexels.com/search/${encodeURIComponent(q)}/`],
-  pixabay: ["Pixabay", (q) => `https://pixabay.com/images/search/${encodeURIComponent(q)}/`],
-  unsplash: ["Unsplash", (q) => `https://unsplash.com/s/photos/${encodeURIComponent(q)}`],
-  imgur: ["Imgur", (q) => `https://imgur.com/search?q=${encodeURIComponent(q)}`],
-  tenor: ["Tenor GIF", (q) => `https://tenor.com/search/${encodeURIComponent(q)}-gifs`],
-  giphy: ["Giphy GIF", (q) => `https://giphy.com/search/${encodeURIComponent(q)}`],
-  flaticon: ["Flaticon", (q) => `https://www.flaticon.com/search?word=${encodeURIComponent(q)}`],
-  freepik: ["Freepik", (q) => `https://www.freepik.com/search?query=${encodeURIComponent(q)}`],
-  fonts: ["Google Fonts", (q) => `https://fonts.google.com/?query=${encodeURIComponent(q)}`],
-  dafont: ["DaFont", (q) => `https://www.dafont.com/search.php?q=${encodeURIComponent(q)}`],
-  apk: ["APKMirror", (q) => `https://www.apkmirror.com/?s=${encodeURIComponent(q)}`],
-  apkpure: ["APKPure", (q) => `https://apkpure.com/search?q=${encodeURIComponent(q)}`],
-  fdroid: ["F-Droid", (q) => `https://search.f-droid.org/?q=${encodeURIComponent(q)}`],
-  githubdl: ["GitHub", (q) => `https://github.com/search?q=${encodeURIComponent(q)}`],
-  gitlabdl: ["GitLab", (q) => `https://gitlab.com/search?search=${encodeURIComponent(q)}`],
-  npmpkg: ["NPM", (q) => `https://www.npmjs.com/search?q=${encodeURIComponent(q)}`],
-  pypipkg: ["PyPI", (q) => `https://pypi.org/search/?q=${encodeURIComponent(q)}`],
-  dockerhub: ["Docker Hub", (q) => `https://hub.docker.com/search?q=${encodeURIComponent(q)}`],
-  archiveorg: ["Archive.org", (q) => `https://archive.org/search?query=${encodeURIComponent(q)}`],
-  gutenberg: ["Project Gutenberg", (q) => `https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(q)}`],
-  openlibrary: ["OpenLibrary", (q) => `https://openlibrary.org/search?q=${encodeURIComponent(q)}`],
-  pdfsearch: ["PDF Search", (q) => `https://duckduckgo.com/?q=${encodeURIComponent(q + " filetype:pdf")}`],
-  scholar: ["Google Scholar", (q) => `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}`],
-  wiki: ["Wikipedia", (q) => `https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}`],
-  imdb: ["IMDb", (q) => `https://www.imdb.com/find/?q=${encodeURIComponent(q)}`],
-  tmdb: ["TMDB", (q) => `https://www.themoviedb.org/search?query=${encodeURIComponent(q)}`],
-  mal: ["MyAnimeList", (q) => `https://myanimelist.net/search/all?q=${encodeURIComponent(q)}`],
-  anilist: ["AniList", (q) => `https://anilist.co/search/anime?search=${encodeURIComponent(q)}`],
-  mangadex: ["MangaDex", (q) => `https://mangadex.org/search?q=${encodeURIComponent(q)}`],
-  subtitles: ["OpenSubtitles", (q) => `https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-${encodeURIComponent(q)}`],
-  twitchsearch: ["Twitch", (q) => `https://www.twitch.tv/search?term=${encodeURIComponent(q)}`],
-  kicksearch: ["Kick", (q) => `https://kick.com/search?query=${encodeURIComponent(q)}`],
-  rumble: ["Rumble", (q) => `https://rumble.com/search/video?q=${encodeURIComponent(q)}`],
-  bilibili: ["Bilibili", (q) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}`],
-  odyssey: ["Odysee", (q) => `https://odysee.com/$/search?q=${encodeURIComponent(q)}`],
-  steam: ["Steam", (q) => `https://store.steampowered.com/search/?term=${encodeURIComponent(q)}`],
-  itchio: ["Itch.io", (q) => `https://itch.io/search?q=${encodeURIComponent(q)}`],
-  curseforge: ["CurseForge", (q) => `https://www.curseforge.com/search?search=${encodeURIComponent(q)}`],
-  modrinth: ["Modrinth", (q) => `https://modrinth.com/mods?q=${encodeURIComponent(q)}`],
-  soundcloudsearch: ["SoundCloud", (q) => `https://soundcloud.com/search?q=${encodeURIComponent(q)}`],
-  ttsearch: ["TikTok", (q) => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}`],
-  igsearch: ["Instagram", (q) => `https://www.instagram.com/explore/tags/${encodeURIComponent(q.replace(/\s+/g, ""))}/`],
-  fbsearch: ["Facebook", (q) => `https://www.facebook.com/search/top?q=${encodeURIComponent(q)}`],
-  xsearch: ["X / Twitter", (q) => `https://x.com/search?q=${encodeURIComponent(q)}`],
-  redditsearch: ["Reddit", (q) => `https://www.reddit.com/search/?q=${encodeURIComponent(q)}`],
-  pinsearch: ["Pinterest", (q) => `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`],
-  wikimedia: ["Wikimedia", (q) => `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(q)}`],
-  soundcloudtracks: ["SC Tracks", (q) => `https://soundcloud.com/search/sounds?q=${encodeURIComponent(q)}`],
-  ytshortssearch: ["YT Shorts", (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q + " #shorts")}`],
+// 77 real download commands (23 existing + 77 = 100) — ALWAYS sends real media, never bare links
+const DL_IMAGE_CMDS = {
+  wallpaper: { label: "Wallpaper", is4k: false, preferred: "wallhaven" },
+  wallpaper4k: { label: "Wallpaper 4K", is4k: true, preferred: "wallhaven" },
+  pexels: { label: "Pexels", is4k: false, preferred: "unsplash" },
+  pixabay: { label: "Pixabay", is4k: false, preferred: "openverse" },
+  unsplash: { label: "Unsplash", is4k: false, preferred: "unsplash" },
+  imgur: { label: "Imgur", is4k: false, preferred: "imgur" },
+  flaticon: { label: "Flaticon", is4k: false, preferred: "openverse" },
+  freepik: { label: "Freepik", is4k: false, preferred: "unsplash" },
+  pinsearch: { label: "Pinterest", is4k: false, preferred: "pinsearch" },
+  wikimedia: { label: "Wikimedia", is4k: false, preferred: "wikimedia" },
 };
+
+const DL_GIF_CMDS = ["tenor", "giphy"];
+
+const DL_AUDIO_CMDS = [
+  "ytmusic", "spotify", "deezer", "applemusic", "audiomack", "bandcamp",
+  "mixcloud", "boomplay", "tidal", "podcast", "radio", "ringtone",
+  "soundcloudsearch", "soundcloudtracks",
+];
+
+const DL_VIDEO_CMDS = [
+  "ytsearch", "ytshortssearch", "ttsearch", "igsearch", "fbsearch",
+  "xsearch", "redditsearch", "rumble", "bilibili", "odyssey",
+];
+
+const DL_CHANNEL_THUMB_CMDS = ["ytchannel", "ytlive", "twitchsearch", "kicksearch"];
+
+const DL_ENTITY_CMDS = [
+  "lyrics", "genius", "azlyrics", "chords", "fonts", "dafont",
+  "apk", "apkpure", "fdroid", "githubdl", "gitlabdl", "npmpkg",
+  "pypipkg", "dockerhub", "archiveorg", "gutenberg", "openlibrary",
+  "pdfsearch", "scholar", "wiki", "imdb", "tmdb", "mal", "anilist",
+  "mangadex", "subtitles", "steam", "itchio", "curseforge", "modrinth",
+];
 
 const DL_META_CMDS = [
   "ytinfo", "ytthumb", "ytid", "ytformats", "yturl", "dlinfo", "dlsize",
 ];
 
-const EXT_DL_LIST = [...Object.keys(DL_SEARCH_SPECS), ...DL_META_CMDS];
+const EXT_DL_LIST = [
+  ...Object.keys(DL_IMAGE_CMDS),
+  ...DL_GIF_CMDS,
+  ...DL_AUDIO_CMDS,
+  ...DL_VIDEO_CMDS,
+  ...DL_CHANNEL_THUMB_CMDS,
+  ...DL_ENTITY_CMDS,
+  ...DL_META_CMDS,
+];
 
 // 63 real media commands (37 existing + 63 = 100)
 const EXT_MEDIA_IMG_SVG = [
@@ -149,59 +132,156 @@ function extractYtId(url) {
   return m ? m[1] : "";
 }
 
+async function sendSoundCloudOrPlay(ctx) {
+  const { sock, from, m, text, reply, rechercheCard, downloadCard, progressBar, lang } = ctx;
+  const tmpPrefix = `sc_dl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const outTpl = path.join(os.tmpdir(), `${tmpPrefix}.%(ext)s`);
+  const res = await runBin("yt-dlp", ["-x", "--audio-format", "mp3", "--no-playlist", "--no-warnings", "-o", outTpl, `scsearch1:${text}`], 60000);
+  const files = fs.readdirSync(os.tmpdir()).filter((x) => x.startsWith(tmpPrefix) && /\.(mp3|m4a|opus|webm)$/i.test(x));
+  if (res.code === 0 && files.length) {
+    const full = path.join(os.tmpdir(), files[0]);
+    try {
+      const buf = fs.readFileSync(full);
+      return await sock.sendMessage(from, { audio: buf, mimetype: "audio/mpeg", ptt: false }, { quoted: m });
+    } finally {
+      rmSafe(full);
+    }
+  }
+  for (const f of files) rmSafe(path.join(os.tmpdir(), f));
+  return handlePlay({ sock, from, m, cmd: "play", text, reply, rechercheCard, downloadCard, progressBar, lang });
+}
+
 async function handleExtDownload(ctx) {
-  const { cmd, text, reply, lang } = ctx;
-  if (DL_SEARCH_SPECS[cmd]) {
-    if (!text) return reply(L(lang, `Itilize: .${cmd} [tèks]`, `Utilisation : .${cmd} [texte]`, `Usage: .${cmd} [query]`));
-    const [label, fn] = DL_SEARCH_SPECS[cmd];
-    return reply(`🔎 *${label}*\n${fn(text)}`);
+  const { sock, from, m, cmd, text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang } = ctx;
+  if (!text) {
+    return reply(L(lang, `Itilize: .${cmd} [non / tèks]`, `Utilisation : .${cmd} [nom / texte]`, `Usage: .${cmd} [query]`));
   }
 
-  if (!text) return reply(L(lang, `Itilize: .${cmd} [url oswa tit]`, `Utilisation : .${cmd} [url ou titre]`, `Usage: .${cmd} [url or title]`));
-
-  if (cmd === "ytid") {
-    const id = extractYtId(text);
-    return reply(id ? `ID: ${id}` : L(lang, "ID YouTube pa jwenn.", "ID YouTube introuvable.", "YouTube ID not found."));
+  // 1) Wallpapers & direct image download commands -> ALWAYS send { image: buffer, caption }
+  if (DL_IMAGE_CMDS[cmd]) {
+    const spec = DL_IMAGE_CMDS[cmd];
+    const got = await fetchWallpaperImage(text, spec);
+    if (!got?.buffer) {
+      return reply(dlBannerCaption(spec.label, [L(lang, `Pa ka telechaje imaj pou "${text}".`, `Impossible de télécharger l'image pour "${text}".`, `Could not download image for "${text}".`)]));
+    }
+    const details = [
+      `${L(lang, "Rechèch", "Recherche", "Query")}: ${text}`,
+      got.resolution ? `${L(lang, "Kalite", "Qualité", "Quality")}: ${got.resolution}` : "",
+      `${L(lang, "Sous", "Source", "Source")}: ${got.source}`,
+    ];
+    return sock.sendMessage(from, { image: got.buffer, caption: dlBannerCaption(spec.label, details) }, { quoted: m });
   }
+
+  // 2) GIF download commands -> real GIF/MP4 media buffer
+  if (DL_GIF_CMDS.includes(cmd)) {
+    const got = await fetchGifMedia(text);
+    if (!got?.buffer) {
+      return reply(dlBannerCaption(cmd.toUpperCase(), [L(lang, `Pa ka telechaje GIF pou "${text}".`, `Impossible de télécharger le GIF pour "${text}".`, `Could not download GIF for "${text}".`)]));
+    }
+    const caption = dlBannerCaption(`${cmd.toUpperCase()} GIF`, [text, `${L(lang, "Sous", "Source", "Source")}: ${got.source}`]);
+    if (got.isVideo) {
+      return sock.sendMessage(from, { video: got.buffer, gifPlayback: true, mimetype: "video/mp4", caption }, { quoted: m });
+    }
+    return sock.sendMessage(from, { image: got.buffer, caption }, { quoted: m });
+  }
+
+  // 3) Audio search & download commands -> real audio file via yt-dlp / play.js
+  if (DL_AUDIO_CMDS.includes(cmd)) {
+    if (cmd === "soundcloudsearch" || cmd === "soundcloudtracks") {
+      return sendSoundCloudOrPlay(ctx);
+    }
+    const q = cmd === "ringtone" ? `${text} ringtone` : cmd === "podcast" ? `${text} podcast` : text;
+    return handlePlay({ sock, from, m, cmd: "play", text: q, reply, rechercheCard, downloadCard, progressBar });
+  }
+
+  // 4) Video search & download commands -> real video file via video.js (480p/360p cached)
+  if (DL_VIDEO_CMDS.includes(cmd)) {
+    const q = cmd === "ytshortssearch" ? `${text} shorts` : text;
+    return handleVideo({ sock, from, m, cmd: "video", text: q, reply, replyCard, rechercheCard, downloadCard, progressBar, lang });
+  }
+
+  // 5) Channel / live stream preview commands -> real thumbnail image buffer
+  if (DL_CHANNEL_THUMB_CMDS.includes(cmd)) {
+    const got = await fetchYoutubeThumbByIdOrQuery(text);
+    if (!got?.buffer) {
+      const fb = await fetchWallpaperImage(text, { is4k: false });
+      if (!fb?.buffer) {
+        return reply(dlBannerCaption(cmd.toUpperCase(), [L(lang, "Pa ka telechaje apèsi a.", "Impossible de télécharger l'aperçu.", "Could not download preview.")]));
+      }
+      return sock.sendMessage(from, { image: fb.buffer, caption: dlBannerCaption(cmd.toUpperCase(), [text]) }, { quoted: m });
+    }
+    return sock.sendMessage(from, { image: got.buffer, caption: dlBannerCaption(cmd.toUpperCase(), [got.title || text]) }, { quoted: m });
+  }
+
+  // 6) Knowledge / anime / movie / app / code / lyrics commands -> real image + info caption (never bare URL)
+  if (DL_ENTITY_CMDS.includes(cmd)) {
+    const info = await fetchEntityWithImage(cmd, text);
+    const caption = dlBannerCaption(info.title, info.lines);
+    if (info.media?.buffer) {
+      return sock.sendMessage(from, { image: info.media.buffer, caption }, { quoted: m });
+    }
+    const cardPng = await sharp(buildSvgCard("titleimg", info.title)).png().toBuffer();
+    return sock.sendMessage(from, { image: cardPng, caption }, { quoted: m });
+  }
+
+  // 7) Meta / Thumbnail / URL commands -> ALWAYS send real media (image/video), never bare URL
   if (cmd === "yturl") {
-    const id = extractYtId(text);
-    if (id) return reply(`https://www.youtube.com/watch?v=${id}`);
-    return reply(`https://www.youtube.com/results?search_query=${encodeURIComponent(text)}`);
+    return handleVideo({ sock, from, m, cmd: "video", text, reply, replyCard, rechercheCard, downloadCard, progressBar, lang });
   }
   if (cmd === "ytthumb") {
-    const id = extractYtId(text);
-    if (!id) return reply(L(lang, "Mete yon lyen YouTube valid.", "Entrez un lien YouTube valide.", "Provide a valid YouTube link."));
-    return reply(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
+    const got = await fetchYoutubeThumbByIdOrQuery(text);
+    if (!got?.buffer) {
+      return reply(dlBannerCaption("YT THUMB", [L(lang, "Pa ka telechaje miniature a.", "Impossible de télécharger la miniature.", "Could not download thumbnail.")]));
+    }
+    return sock.sendMessage(from, { image: got.buffer, caption: dlBannerCaption("YT THUMB", [got.title || text, `ID: ${got.id}`]) }, { quoted: m });
+  }
+  if (cmd === "ytid") {
+    const got = await fetchYoutubeThumbByIdOrQuery(text);
+    const id = extractYtId(text) || got?.id || "";
+    if (!id) return reply(dlBannerCaption("YT ID", [L(lang, "ID YouTube pa jwenn.", "ID YouTube introuvable.", "YouTube ID not found.")]));
+    if (got?.buffer) {
+      return sock.sendMessage(from, { image: got.buffer, caption: dlBannerCaption("YT ID", [got.title || text, `ID: ${id}`]) }, { quoted: m });
+    }
+    const cardPng = await sharp(buildSvgCard("badge", `ID: ${id}`)).png().toBuffer();
+    return sock.sendMessage(from, { image: cardPng, caption: dlBannerCaption("YT ID", [`ID: ${id}`]) }, { quoted: m });
   }
 
-  // ytinfo / ytformats / dlinfo / dlsize via yt-dlp --dump-json
+  // ytinfo / ytformats / dlinfo / dlsize via yt-dlp --dump-json + real thumbnail image
   const target = /^https?:\/\//i.test(text) ? text : `ytsearch1:${text}`;
   const flags = cmd === "ytformats"
     ? ["-F", "--no-playlist", "--no-warnings", target]
     : ["--dump-json", "--no-playlist", "--no-warnings", target];
   const res = await runBin("yt-dlp", flags, 30000);
   if (res.code !== 0 || !res.stdout.trim()) {
-    return reply(L(lang, "Pa ka jwenn enfòmasyon medya a.", "Impossible de récupérer les infos média.", "Could not fetch media info."));
+    return reply(dlBannerCaption(cmd.toUpperCase(), [L(lang, "Pa ka jwenn enfòmasyon medya a.", "Impossible de récupérer les infos média.", "Could not fetch media info.")]));
   }
   if (cmd === "ytformats") {
-    return reply(res.stdout.trim().slice(0, 1800));
+    const thumb = await fetchYoutubeThumbByIdOrQuery(text);
+    const caption = dlBannerCaption("YT FORMATS", [res.stdout.trim().slice(0, 900)]);
+    if (thumb?.buffer) return sock.sendMessage(from, { image: thumb.buffer, caption }, { quoted: m });
+    return reply(caption);
   }
   try {
     const info = JSON.parse(res.stdout.trim().split("\n")[0]);
-    if (cmd === "dlsize") {
-      const sz = info.filesize || info.filesize_approx || 0;
-      return reply(`📦 *${info.title || text}*\n${L(lang, "Gwosè", "Taille", "Size")}: ${sz ? formatBytes(sz) : "N/A"}`);
+    const thumbUrl = info.thumbnail || (info.id ? `https://i.ytimg.com/vi/${info.id}/hqdefault.jpg` : "");
+    const thumb = thumbUrl ? await downloadDirectMedia(thumbUrl) : await fetchYoutubeThumbByIdOrQuery(text);
+    const sz = info.filesize || info.filesize_approx || 0;
+    const lines = cmd === "dlsize"
+      ? [info.title || text, `${L(lang, "Gwosè", "Taille", "Size")}: ${sz ? formatBytes(sz) : "N/A"}`, `${L(lang, "Dire", "Durée", "Duration")}: ${info.duration_string || "N/A"}`]
+      : [
+          info.title || text,
+          `👤 ${info.uploader || info.channel || "N/A"}`,
+          `⏱ ${info.duration_string || "N/A"}`,
+          `👁 ${info.view_count != null ? info.view_count : "N/A"}`,
+          sz ? `📦 ${formatBytes(sz)}` : "",
+        ];
+    const caption = dlBannerCaption(cmd.toUpperCase(), lines);
+    if (thumb?.buffer) {
+      return sock.sendMessage(from, { image: thumb.buffer, caption }, { quoted: m });
     }
-    const lines = [
-      `🎬 *${info.title || text}*`,
-      `👤 ${info.uploader || info.channel || "N/A"}`,
-      `⏱ ${info.duration_string || "N/A"}`,
-      `👁 ${info.view_count != null ? info.view_count : "N/A"}`,
-      `🔗 ${info.webpage_url || text}`,
-    ];
-    return reply(lines.join("\n"));
+    return reply(caption);
   } catch {
-    return reply(L(lang, "Erè lekti metadata.", "Erreur lecture métadonnées.", "Metadata parse error."));
+    return reply(dlBannerCaption(cmd.toUpperCase(), [L(lang, "Erè lekti metadata.", "Erreur lecture métadonnées.", "Metadata parse error.")]));
   }
 }
 
