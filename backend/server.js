@@ -270,17 +270,20 @@ function clearWelcomeSession(entry, sock) {
   }
 }
 
-function getWelcomeMessage(botName) {
-  const BOT_NAME = String(botName || "DARKLORD").trim().toUpperCase();
-  return [
-    "▰▰▰▰▰▰▰▰▰▰▰▰",
-    `      ✧ [ ${BOT_NAME} ] ✧`,
-    "▰▰▰▰▰▰▰▰▰▰▰▰",
-    ` ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 ${BOT_NAME}`,
-    " ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472",
-    " ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘",
-    "▱▱▱▱▱▱▱▱▱▱▱▱",
-  ].join("\n");
+function getWelcomeMessage(botName, headerBotName) {
+  const HEADER_NAME = String(headerBotName || botName || "DARKLORD").trim().toUpperCase();
+  const BOT_NAME = String(botName || "DARKLORD").trim();
+  const welcomeMessage = `▰▰▰▰▰▰▰▰▰▰▰▰
+      ✧ [ ${HEADER_NAME} ] ✧
+▰▰▰▰▰▰▰▰▰▰▰▰
+ ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 
+${BOT_NAME}
+ ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 /
++18092508472
+ ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘
+𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘
+▱▱▱▱▱▱▱▱▱▱▱▱`;
+  return welcomeMessage;
 }
 
 async function maybeSendWelcomeOnce(sock, entry) {
@@ -295,7 +298,6 @@ async function maybeSendWelcomeOnce(sock, entry) {
   entry.welcomeError = "";
 
   const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
-  const welcomeText = getWelcomeMessage(botDisplayName);
   const targetJid = `${cleanNum}@s.whatsapp.net`;
   const retryDelays = [1000, 2000, 4000];
 
@@ -305,11 +307,19 @@ async function maybeSendWelcomeOnce(sock, entry) {
       if (!entry.connected || entry.sock !== sock) return;
       if (hasWelcomeBeenSent(entry, sessionKey)) return;
 
+      const botName =
+        sock.user?.name ||
+        sock.user?.notify ||
+        sock.authState?.creds?.me?.name ||
+        botDisplayName ||
+        "DARKLORD";
+      const welcomeMessage = getWelcomeMessage(botName, botDisplayName);
+
       try {
-        await sock.sendMessage(targetJid, { text: welcomeText });
+        await sock.sendMessage(targetJid, { text: welcomeMessage });
         markWelcomeSent(entry, sessionKey);
         entry.welcomeError = "";
-        logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to connected WhatsApp number");
+        logger.info({ session: entry.key, bot: botName, to: targetJid }, "Sent pairing welcome to connected WhatsApp number");
         return;
       } catch (err) {
         entry.welcomeError = String(err?.message || err);

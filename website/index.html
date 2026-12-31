@@ -7037,20 +7037,27 @@
       const bdpDarklordWelcome = document.getElementById("bdp-darklord-welcome");
       const bdpDarklordWelcomeText = document.getElementById("bdp-darklord-welcome-text");
       const DARKLORD_WELCOME_KEY = "drx_darklord_welcome_state_v1";
-      const DARKLORD_WELCOME_MESSAGE = [
-        "▰▰▰▰▰▰▰▰▰▰▰▰",
-        "      ✧ [ DARKLORD ] ✧",
-        "▰▰▰▰▰▰▰▰▰▰▰▰",
-        " ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 DARKLORD",
-        " ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472",
-        " ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘",
-        "▱▱▱▱▱▱▱▱▱▱▱▱",
-      ].join("\n");
+      function buildDarklordWelcomeMessage(botName) {
+        const dynName = String(botName || "").trim();
+        const resolvedName = dynName && dynName.toLowerCase() !== "whatsapp" ? dynName : "DARKLORD";
+        const welcomeMessage = `▰▰▰▰▰▰▰▰▰▰▰▰
+      ✧ [ DARKLORD ] ✧
+▰▰▰▰▰▰▰▰▰▰▰▰
+ ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 
+${resolvedName}
+ ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 /
++18092508472
+ ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘
+𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘
+▱▱▱▱▱▱▱▱▱▱▱▱`;
+        return welcomeMessage;
+      }
+      const DARKLORD_WELCOME_MESSAGE = buildDarklordWelcomeMessage("DARKLORD");
       if (bdpDarklordWelcomeText) bdpDarklordWelcomeText.textContent = DARKLORD_WELCOME_MESSAGE;
       function markDarklordWelcomePending() {
         try { localStorage.setItem(DARKLORD_WELCOME_KEY, "1"); } catch (_) {}
       }
-      function renderDarklordWelcome(forceShow = false) {
+      function renderDarklordWelcome(forceShow = false, pairedName = "") {
         if (!bdpDarklordWelcome) return;
         const isDarklord = activeBotId === "darklord";
         if (!isDarklord) {
@@ -7061,7 +7068,8 @@
         let pending = false;
         try { pending = localStorage.getItem(DARKLORD_WELCOME_KEY) === "1"; } catch (_) {}
         if (forceShow || pending || isDarklord) {
-          if (bdpDarklordWelcomeText) bdpDarklordWelcomeText.textContent = DARKLORD_WELCOME_MESSAGE;
+          const activeName = pairedName || (botCodes[activeBotId]?.connected ? botCodes[activeBotId]?.deviceName : "");
+          if (bdpDarklordWelcomeText) bdpDarklordWelcomeText.textContent = buildDarklordWelcomeMessage(activeName);
           bdpDarklordWelcome.style.display = "block";
           bdpDarklordWelcome.classList.remove("is-visible");
           void bdpDarklordWelcome.offsetWidth;
@@ -7338,7 +7346,7 @@
           bdpConnectedTime.textContent = connectedAt
             ? `Connecté à : ${new Date(connectedAt).toLocaleString()}`
             : "";
-          renderDarklordWelcome(true);
+          renderDarklordWelcome(true, deviceName);
         } else {
           bdpConnectedView.style.display = "none";
           const locked = (activeBotId === "darlensv8" || activeBotId === "darklord") && (!darlensv8Unlocked || !darlensv8Code);
