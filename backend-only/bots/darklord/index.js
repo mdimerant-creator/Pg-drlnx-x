@@ -26,13 +26,65 @@ const {
   handleFunCommand,
 } = require("./handlers_owner_media");
 
+const {
+  EXT_DL_LIST,
+  EXT_MEDIA_LIST,
+  handleExtDownload,
+  handleExtMedia,
+} = require("./ext_download_media");
+const {
+  EXT_OWNER_LIST,
+  EXT_FUN_LIST,
+  handleExtOwner,
+  handleExtFun,
+} = require("./ext_owner_fun");
+const {
+  EXT_GROUP_LIST,
+  EXT_MOD_LIST,
+  handleExtGroup,
+  handleExtMod,
+} = require("./ext_group_mod");
+const {
+  EXT_WELCOME_LIST,
+  EXT_SEC_LIST,
+  handleExtWelcome,
+  handleExtSec,
+} = require("./ext_welcome_sec");
+const {
+  EXT_TAG_LIST,
+  EXT_VOTE_LIST,
+  handleExtTag,
+  handleExtVote,
+} = require("./ext_tag_vote");
+
+const FULL_DL_LIST = [...DL_LIST, ...EXT_DL_LIST];
+const FULL_MEDIA_LIST = [...MEDIA_LIST, ...EXT_MEDIA_LIST];
+const FULL_OWNER_LIST = [...OWNER_LIST, ...EXT_OWNER_LIST];
+const FULL_FUN_LIST = [...FUN_LIST, ...EXT_FUN_LIST];
+const FULL_GROUP_LIST = [...GROUP_LIST, ...EXT_GROUP_LIST];
+const FULL_MOD_LIST = [...MOD_LIST, ...EXT_MOD_LIST];
+const FULL_WELCOME_LIST = [...WELCOME_LIST, ...EXT_WELCOME_LIST];
+const FULL_SECURITY_LIST = [...SECURITY_LIST, ...EXT_SEC_LIST];
+const FULL_TAG_LIST = [...TAG_LIST, ...EXT_TAG_LIST];
+const FULL_VOTE_LIST = [...VOTE_LIST, ...EXT_VOTE_LIST];
+
 const ALL_MENUS = [
   "menu", "downloadmenu", "mediamenu", "ownermenu", "funmenu",
   "groupmenu", "moderationmenu", "welcomemenu", "securitymenu", "tagmenu", "votemenu",
 ];
 
 const COMMANDS_COUNT = new Set([
-  ...ALL_MENUS, ...DL_LIST, ...MEDIA_LIST, ...OWNER_LIST, ...FUN_LIST, ...GROUP_ALL,
+  ...ALL_MENUS,
+  ...FULL_DL_LIST,
+  ...FULL_MEDIA_LIST,
+  ...FULL_OWNER_LIST,
+  ...FULL_FUN_LIST,
+  ...FULL_GROUP_LIST,
+  ...FULL_MOD_LIST,
+  ...FULL_WELCOME_LIST,
+  ...FULL_SECURITY_LIST,
+  ...FULL_TAG_LIST,
+  ...FULL_VOTE_LIST,
 ]).size;
 
 function fancyCouple(s) {
@@ -387,19 +439,19 @@ function attachHandlers(sock, options = {}) {
           { quoted: m },
         );
       }
-      if (cmd === "downloadmenu") return sock.sendMessage(from, { text: menuCard(DL_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "mediamenu") return sock.sendMessage(from, { text: menuCard(MEDIA_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "downloadmenu") return sock.sendMessage(from, { text: menuCard(FULL_DL_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "mediamenu") return sock.sendMessage(from, { text: menuCard(FULL_MEDIA_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
       if (cmd === "ownermenu") {
         if (!ownerSender) return reply(t(lang, "ownerOnly"));
-        return sock.sendMessage(from, { text: menuCard(OWNER_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+        return sock.sendMessage(from, { text: menuCard(FULL_OWNER_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
       }
-      if (cmd === "groupmenu") return sock.sendMessage(from, { text: menuCard(GROUP_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "moderationmenu") return sock.sendMessage(from, { text: menuCard(MOD_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "welcomemenu") return sock.sendMessage(from, { text: menuCard(WELCOME_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "securitymenu") return sock.sendMessage(from, { text: menuCard(SECURITY_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "tagmenu") return sock.sendMessage(from, { text: menuCard(TAG_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "votemenu") return sock.sendMessage(from, { text: menuCard(VOTE_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
-      if (cmd === "funmenu") return sock.sendMessage(from, { text: menuCard(FUN_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "groupmenu") return sock.sendMessage(from, { text: menuCard(FULL_GROUP_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "moderationmenu") return sock.sendMessage(from, { text: menuCard(FULL_MOD_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "welcomemenu") return sock.sendMessage(from, { text: menuCard(FULL_WELCOME_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "securitymenu") return sock.sendMessage(from, { text: menuCard(FULL_SECURITY_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "tagmenu") return sock.sendMessage(from, { text: menuCard(FULL_TAG_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "votemenu") return sock.sendMessage(from, { text: menuCard(FULL_VOTE_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
+      if (cmd === "funmenu") return sock.sendMessage(from, { text: menuCard(FULL_FUN_LIST.map((c) => `${activePrefix}${c}`), bName) }, { quoted: m });
 
       const ctx = {
         sock,
@@ -423,6 +475,7 @@ function attachHandlers(sock, options = {}) {
         msgCache,
         secretNumbers,
         activeTimers,
+        commandsCount: COMMANDS_COUNT,
       };
 
       if (DL_LIST.includes(cmd)) return handleDownloadCommand(ctx);
@@ -430,6 +483,17 @@ function attachHandlers(sock, options = {}) {
       if (OWNER_LIST.includes(cmd)) return handleOwnerCommand(ctx);
       if (GROUP_ALL.includes(cmd)) return handleGroupCommand(ctx);
       if (FUN_LIST.includes(cmd)) return handleFunCommand(ctx);
+
+      if (EXT_DL_LIST.includes(cmd)) return handleExtDownload(ctx);
+      if (EXT_MEDIA_LIST.includes(cmd)) return handleExtMedia(ctx);
+      if (EXT_OWNER_LIST.includes(cmd)) return handleExtOwner(ctx);
+      if (EXT_GROUP_LIST.includes(cmd)) return handleExtGroup(ctx);
+      if (EXT_MOD_LIST.includes(cmd)) return handleExtMod(ctx);
+      if (EXT_WELCOME_LIST.includes(cmd)) return handleExtWelcome(ctx);
+      if (EXT_SEC_LIST.includes(cmd)) return handleExtSec(ctx);
+      if (EXT_TAG_LIST.includes(cmd)) return handleExtTag(ctx);
+      if (EXT_VOTE_LIST.includes(cmd)) return handleExtVote(ctx);
+      if (EXT_FUN_LIST.includes(cmd)) return handleExtFun(ctx);
 
       return reply(t(lang, "unknownCmd"));
     } catch (err) {
@@ -445,14 +509,14 @@ module.exports = {
   attachHandlers,
   config,
   COMMANDS_COUNT,
-  DL_LIST,
-  MEDIA_LIST,
-  OWNER_LIST,
-  FUN_LIST,
-  GROUP_LIST,
-  MOD_LIST,
-  WELCOME_LIST,
-  SECURITY_LIST,
-  TAG_LIST,
-  VOTE_LIST,
+  DL_LIST: FULL_DL_LIST,
+  MEDIA_LIST: FULL_MEDIA_LIST,
+  OWNER_LIST: FULL_OWNER_LIST,
+  FUN_LIST: FULL_FUN_LIST,
+  GROUP_LIST: FULL_GROUP_LIST,
+  MOD_LIST: FULL_MOD_LIST,
+  WELCOME_LIST: FULL_WELCOME_LIST,
+  SECURITY_LIST: FULL_SECURITY_LIST,
+  TAG_LIST: FULL_TAG_LIST,
+  VOTE_LIST: FULL_VOTE_LIST,
 };
