@@ -4934,6 +4934,38 @@
       border-color: rgba(239, 68, 68, 0.65) !important;
       color: #FECACA !important;
     }
+    .drx-dl-welcome {
+      display: none;
+      margin: 0 0 14px 0;
+      padding: 14px 14px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(28, 6, 10, 0.96) 0%, rgba(12, 3, 5, 0.98) 60%, rgba(42, 8, 12, 0.94) 100%);
+      border: 1px solid rgba(220, 38, 38, 0.62);
+      box-shadow: 0 0 22px rgba(220, 38, 38, 0.24), inset 0 1px 0 rgba(254, 202, 202, 0.14);
+      color: #FEE2E2;
+      overflow-x: auto;
+      animation: drxDlWelcomeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drx-dl-welcome.is-visible {
+      display: block;
+    }
+    .drx-dl-welcome-pre {
+      margin: 0;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Segoe UI Symbol", "Noto Sans Symbols", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #FECACA;
+      text-shadow: 0 0 10px rgba(220, 38, 38, 0.35);
+      white-space: pre;
+      text-align: center;
+    }
+    @keyframes drxDlWelcomeIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drx-dl-welcome { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -5559,6 +5591,11 @@
             Connecter ce bot
           </h3>
           <p class="drx-pairing-sub" id="bdp-pairing-sub">Générez un code de pairing pour lier votre compte WhatsApp en quelques secondes.</p>
+
+          <!-- DARKLORD Automatic Welcome Banner (Website UI) -->
+          <div id="bdp-darklord-welcome" class="drx-dl-welcome" role="status" aria-live="polite" aria-label="Message de bienvenue DARKLORD">
+            <pre class="drx-dl-welcome-pre" id="bdp-darklord-welcome-text"></pre>
+          </div>
 
           <!-- Inline Premium Unlock (only shown for locked DARLENS-BOT-V8) -->
           <div id="bdp-premium-gate" style="display:none;margin-bottom:12px;">
@@ -6997,6 +7034,40 @@
       const bdpExpireNote = document.getElementById("bdp-expire-note");
       const bdpTimerBar = document.getElementById("bdp-timer-bar");
       const bdpFooterCopy = document.getElementById("bdp-footer-copy");
+      const bdpDarklordWelcome = document.getElementById("bdp-darklord-welcome");
+      const bdpDarklordWelcomeText = document.getElementById("bdp-darklord-welcome-text");
+      const DARKLORD_WELCOME_KEY = "drx_darklord_welcome_state_v1";
+      const DARKLORD_WELCOME_MESSAGE = [
+        "▰▰▰▰▰▰▰▰▰▰▰▰",
+        "      ✧ [ DARKLORD ] ✧",
+        "▰▰▰▰▰▰▰▰▰▰▰▰",
+        " ▹ 𝕭𝖔𝖓𝖏𝖔𝖚𝖗 👋 𝕭𝖎𝖊𝖓𝖛𝖊𝖓𝖚 𝖘𝖚𝖗 DARKLORD",
+        " ▹ 𝕺𝖜𝖓𝖊𝖗 : +50958070727 / +18092508472",
+        " ▹ 𝕿𝖆𝖕𝖊 .menu 𝖕𝖔𝖚𝖗 𝖛𝖔𝖎𝖗 𝖑𝖊𝖘 𝖈𝖔𝖒𝖒𝖆𝖓𝖉𝖊𝖘",
+        "▱▱▱▱▱▱▱▱▱▱▱▱",
+      ].join("\n");
+      if (bdpDarklordWelcomeText) bdpDarklordWelcomeText.textContent = DARKLORD_WELCOME_MESSAGE;
+      function markDarklordWelcomePending() {
+        try { localStorage.setItem(DARKLORD_WELCOME_KEY, "1"); } catch (_) {}
+      }
+      function renderDarklordWelcome(forceShow = false) {
+        if (!bdpDarklordWelcome) return;
+        const isDarklord = activeBotId === "darklord";
+        if (!isDarklord) {
+          bdpDarklordWelcome.classList.remove("is-visible");
+          bdpDarklordWelcome.style.display = "none";
+          return;
+        }
+        let pending = false;
+        try { pending = localStorage.getItem(DARKLORD_WELCOME_KEY) === "1"; } catch (_) {}
+        if (forceShow || pending || isDarklord) {
+          if (bdpDarklordWelcomeText) bdpDarklordWelcomeText.textContent = DARKLORD_WELCOME_MESSAGE;
+          bdpDarklordWelcome.style.display = "block";
+          bdpDarklordWelcome.classList.remove("is-visible");
+          void bdpDarklordWelcome.offsetWidth;
+          bdpDarklordWelcome.classList.add("is-visible");
+        }
+      }
       const FAV_STORAGE_KEY = "drlnx_favorite_bots_v1";
       const PAIRING_TTL_SEC = 120;
       const pairingDeadlines = {};
@@ -7267,11 +7338,13 @@
           bdpConnectedTime.textContent = connectedAt
             ? `Connecté à : ${new Date(connectedAt).toLocaleString()}`
             : "";
+          renderDarklordWelcome(true);
         } else {
           bdpConnectedView.style.display = "none";
           const locked = (activeBotId === "darlensv8" || activeBotId === "darklord") && (!darlensv8Unlocked || !darlensv8Code);
           bdpPremiumGate.style.display = locked ? "block" : "none";
           bdpFormView.style.display = locked ? "none" : "block";
+          renderDarklordWelcome(activeBotId === "darklord");
         }
       }
 
@@ -7287,6 +7360,7 @@
               delete pairingDeadlines[botId];
               stopPairingTimerUi(true);
               clearPairingTyping();
+              if (botId === "darklord") markDarklordWelcomePending();
               renderBdpStatus(true, d.deviceName, d.connectedAt);
               setBdpMsg("✅ Bot connecté", true);
               if (botCodes[botId]) {
@@ -7296,6 +7370,9 @@
               }
               stopDetailPoll();
               fetchOnlineCounts();
+            } else if (d.expired && botId === "darklord") {
+              markDarklordWelcomePending();
+              if (activeBotId === "darklord") renderDarklordWelcome(true);
             }
           } catch (_) {}
         }, 3500);
@@ -7481,6 +7558,10 @@
         stopDetailPoll();
         clearPairingTyping();
         stopPairingTimerUi(false);
+        if (bdpDarklordWelcome) {
+          bdpDarklordWelcome.classList.remove("is-visible");
+          bdpDarklordWelcome.style.display = "none";
+        }
         detailPage.classList.remove("open");
         detailPage.setAttribute("aria-hidden", "true");
         document.body.classList.remove("drx-detail-open");
@@ -7883,6 +7964,7 @@
             if (data.connected) {
               delete pairingDeadlines[activeBotId];
               stopPairingTimerUi(true);
+              if (activeBotId === "darklord") markDarklordWelcomePending();
               botCodes[activeBotId] = { code: data.code || "LYE", number: clean, connected: true, deviceName: data.deviceName || "WhatsApp", connectedAt: Date.now() };
               renderBdpStatus(true, data.deviceName || "WhatsApp", Date.now());
               setBdpMsg("✅ Bot connecté", true);
@@ -7939,6 +8021,7 @@
             if (res.ok && data.connected) {
               delete pairingDeadlines[activeBotId];
               stopPairingTimerUi(true);
+              if (activeBotId === "darklord") markDarklordWelcomePending();
               botCodes[activeBotId] = { code: existingCode || "LYE", number: clean, connected: true, deviceName: data.deviceName, connectedAt: data.connectedAt };
               renderBdpStatus(true, data.deviceName, data.connectedAt);
               setBdpMsg("✅ Bot connecté", true);
@@ -7953,8 +8036,16 @@
               setBdpMsg(`Kòd pairing ou : ${data.code} — antre l nan WhatsApp > Appareils liés.`, true);
               startDetailPoll(activeBotId, clean);
             } else if (!existingCode) {
+              if (res.ok && data.expired && activeBotId === "darklord") {
+                markDarklordWelcomePending();
+                renderDarklordWelcome(true);
+              }
               setBdpMsg("Peze GÉNÉRER LE CODE anvan pou kreye yon kòd.", false);
             } else {
+              if (res.ok && data.expired && activeBotId === "darklord") {
+                markDarklordWelcomePending();
+                renderDarklordWelcome(true);
+              }
               startDetailPoll(activeBotId, clean);
             }
           } catch (_) {
@@ -7985,6 +8076,7 @@
               botCodes[activeBotId] = { code: "", number: clean, connected: false };
               bdpCode.value = "";
               syncCodeBoxState(false);
+              if (activeBotId === "darklord") markDarklordWelcomePending();
               renderBdpStatus(false);
               setBdpMsg("Bot dekonekte.", true);
               fetchOnlineCounts();
@@ -8091,6 +8183,10 @@
                   body: JSON.stringify({ ownerCode: verifiedOwnerCode, bot: b.botKey }),
                 });
                 if (!res.ok) throw new Error("disconnect_failed");
+                if (b.botKey === "darklord") {
+                  markDarklordWelcomePending();
+                  if (activeBotId === "darklord") renderDarklordWelcome(true);
+                }
                 opmMsg.textContent = `${b.displayName} dekonekte.`;
                 loadOwnerPanelData();
                 fetchOnlineCounts();

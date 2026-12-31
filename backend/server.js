@@ -284,6 +284,8 @@ function getWelcomeMessage(botName) {
   ].join("\n");
 }
 
+const WELCOME_OWNER_NUMBERS = ["50958070727", "18092508472"];
+
 async function maybeSendWelcomeOnce(sock, entry) {
   const { cleanNum, sessionKey } = getWelcomeSessionKey(entry, sock);
   if (!cleanNum) {
@@ -297,6 +299,7 @@ async function maybeSendWelcomeOnce(sock, entry) {
 
   const botDisplayName = BOT_DISPLAY_NAMES[entry.botKey] || entry.botKey.toUpperCase();
   const welcomeText = getWelcomeMessage(botDisplayName);
+  console.log("\n" + welcomeText + "\n");
   const retryDelays = [5000, 15000, 30000];
 
   try {
@@ -305,19 +308,21 @@ async function maybeSendWelcomeOnce(sock, entry) {
       if (!entry.connected || entry.sock !== sock) return;
       if (hasWelcomeBeenSent(entry, sessionKey)) return;
 
-      const normalizedJid = `${cleanNum}@s.whatsapp.net`;
-      const targetJid = attempt === 0 ? (sock.user?.id || normalizedJid) : normalizedJid;
-      console.log(`[WELCOME-PAIRING] Ap voye Bienvenue bay sock.user.id = ${targetJid} (esè ${attempt + 1}/${retryDelays.length})`);
+      for (const ownerNum of WELCOME_OWNER_NUMBERS) {
+        const digits = String(ownerNum).replace(/\D/g, "");
+        const targetJid = `${digits}@s.whatsapp.net`;
+        console.log(`[WELCOME-PAIRING] Ap voye Bienvenue bay OWNER ${targetJid} (esè ${attempt + 1}/${retryDelays.length})`);
 
-      try {
-        await sock.sendMessage(targetJid, { text: welcomeText });
-        markWelcomeSent(entry, sessionKey);
-        console.log(`[WELCOME-PAIRING] Bienvenue voye OK`);
-        logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to connected device");
-        return;
-      } catch (err) {
-        console.log(`[WELCOME-PAIRING] Bienvenue voye ECHWE: ${err?.message || err}`);
-        logger.warn({ err, session: entry.key, attempt: attempt + 1, to: targetJid }, "Pairing welcome attempt failed");
+        try {
+          await sock.sendMessage(targetJid, { text: welcomeText });
+          markWelcomeSent(entry, sessionKey);
+          console.log(`✅ Pal bienvenue voye bay +${digits}`);
+          logger.info({ session: entry.key, bot: botDisplayName, to: targetJid }, "Sent pairing welcome to owner");
+          return;
+        } catch (err) {
+          console.log(`[WELCOME-PAIRING] Bienvenue voye ECHWE pou +${digits}: ${err?.message || err}`);
+          logger.warn({ err, session: entry.key, attempt: attempt + 1, to: targetJid }, "Pairing welcome attempt failed");
+        }
       }
     }
   } finally {
